@@ -1,5 +1,26 @@
 # Changelog
 
+## Unveröffentlicht
+
+- **Startkarte:** Beim Start liegt eine Karte über dem Fenster: Logo, Version und Build, Links zur
+  Website, zum Changelog und zum Quellcode, die Feedback-Adresse `report@fk-audiosuite.com` und
+  darunter FK Rig, FK Grand, FK Drums und FK Wave mit Logo und Link (Deutsch oder Englisch nach der
+  eingestellten Sprache), FK Orchestra als „Coming soon“. Sie blendet nach dem Ladebalken aus; die
+  Maus auf der Karte hält sie offen. Dieselbe Karte (`fk::plugins::ui::StartCard` im Fundament)
+  zeigen die Plugins mit ihrem Inhalt.
+- **Plugin-Menü:** Gruppe „FK Plugins“ ganz oben mit FK Rig, FK Drums, FK Grand und FK Wave statt
+  nur unter dem Hersteller. Liegt ein Plugin mehrfach vor (mitgeliefert und selbst installiert),
+  steht dort die neueste Version; alle Fassungen bleiben unter „By vendor“ und im Plugin-Manager.
+- **Marken:** README und `resources/brand/README.md` halten fest, dass Namen und Logos nicht unter
+  der GPL stehen (GPLv3 § 7 Buchstabe e).
+- **PanelView: bündige Reihen füllen die Fläche** (`src/plugins/fk/plugins/ui/PanelView`): Mit `setJustified (true)` strecken sich die Reihen bis zur rechten Kante der Komponente, wenn sie breiter ist als der Inhalt braucht (`planLayout (fillWidth)`). Umbruch und bevorzugte Größe bleiben, wie sie waren; ohne `setJustified` ändert sich nichts.
+- **Content-Manager unter Linux:** Bibliotheken lassen sich wieder herunterladen. Die Linux-Fassung
+  konnte kein HTTPS und brach jeden Download sofort ab; dasselbe betraf die Update-Prüfung.
+  Sie nutzt jetzt die libcurl des Systems.
+- **Eigene Bibliotheken:** Der Content-Manager nimmt Ordner mit eigenen SFZ-Instrumenten auf.
+  Sie erscheinen unter Spur > Instrument aus Bibliothek und im Instrumenten-Browser; die Dateien
+  bleiben, wo sie sind.
+
 ## 0.7.1 beta (2026-10-28)
 
 - **FK Rig Lite 1.1.0 mitgeliefert:** deutlich besserer Klang der Amps (Tweed 59, British 800),

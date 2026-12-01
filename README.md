@@ -31,3 +31,15 @@ Bauen: siehe [docs/SETUP.md](docs/SETUP.md). Lernen: [docs/LEARNING.md](docs/LEA
 ## Lizenz
 
 GPLv3 (siehe [ADR 0003](docs/adr/0003-lizenz-gplv3.md)).
+
+## Marken
+
+Die GPLv3 gilt für den Quellcode. **Namen und Logos sind davon ausgenommen:** „FK Audio“, „FK Audio
+Suite“, „FK Rig“, „FK Grand“, „FK Drums“, „FK Wave“ und „FK Orchestra“ sowie die Logos in
+`resources/brand/` und `resources/icons/` sind Kennzeichen der FK-Onlineservices UG
+(haftungsbeschränkt). Es werden keine Markenrechte eingeräumt (GPLv3 § 7 Buchstabe e). Wer eine
+veränderte Fassung weitergibt, gibt ihr einen eigenen Namen und eigene Logos und entfernt die
+Startkarte oder ersetzt ihren Inhalt.
+
+The GPLv3 covers the source code. Names and logos are excluded: no rights under trademark law are
+granted (GPLv3 section 7(e)). Modified versions must use their own name and logos.

@@ -475,3 +475,43 @@ TEST_CASE ("B1: Inspector zeigt Rack-Kanal und Ausgänge", "[ui][b1][rack]")
     REQUIRE_FALSE (channelBox->isVisible());
     REQUIRE (findChild ("Enable outputs")->isVisible());
 }
+
+TEST_CASE ("Plugin-Menü: FK Plugins als eigene Gruppe oben, je Produkt die neueste Version", "[ui][plugins][fkplugins]")
+{
+    const auto plugin = [] (const char* name, const char* format, const char* version, const char* id)
+    {
+        fk::services::PluginInfo info;
+        info.id = id;
+        info.name = name;
+        info.format = format;
+        info.manufacturer = "FK Online Services";
+        info.version = version;
+        return info;
+    };
+
+    // FK Rig liegt zweimal vor (mitgeliefert 1.1.0, selbst installiert 1.10.2); dazu ein fremdes Plugin.
+    const std::vector<fk::services::PluginInfo> plugins { plugin ("FK Rig", "VST3", "1.1.0", "rig-alt"), plugin ("Other Synth", "VST3", "3.0", "fremd"),
+                                                          plugin ("FK Wave", "VST3", "1.0.0", "wave"), plugin ("FK Rig", "VST3", "1.10.2", "rig-neu"),
+                                                          plugin ("FK Grand", "VST3", "1.0.0", "grand") };
+    const auto menu = fk::ui::buildPluginMenu (plugins);
+    juce::PopupMenu::MenuItemIterator items (menu);
+    REQUIRE (items.next());
+    REQUIRE (items.getItem().text == "FK Plugins");
+    REQUIRE (items.getItem().subMenu != nullptr);
+
+    juce::StringArray shown;
+    juce::PopupMenu::MenuItemIterator products (*items.getItem().subMenu);
+
+    while (products.next())
+        shown.add (plugins[static_cast<std::size_t> (products.getItem().itemID - 1)].id);
+
+    // Reihenfolge des Brand-Kits (Rig, Drums, Grand, Wave), von FK Rig nur die neueste Version, nichts Fremdes.
+    REQUIRE (shown == juce::StringArray { "rig-neu", "grand", "wave" });
+
+    // Ohne FK-Produkte gibt es die Gruppe nicht.
+    const std::vector<fk::services::PluginInfo> foreign { plugin ("Other Synth", "VST3", "3.0", "fremd") };
+    const auto foreignMenu = fk::ui::buildPluginMenu (foreign); // der Iterator hält nur einen Verweis
+    juce::PopupMenu::MenuItemIterator first (foreignMenu);
+    REQUIRE (first.next());
+    REQUIRE (first.getItem().text != "FK Plugins");
+}

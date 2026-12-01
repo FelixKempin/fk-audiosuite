@@ -34,7 +34,12 @@ target_compile_definitions(fk_juce PUBLIC
   JUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1
   JUCE_STANDALONE_APPLICATION=1
   JUCE_WEB_BROWSER=0
-  JUCE_USE_CURL=0
+  # HTTPS unter Linux (Content-Manager, Update-Prüfung): JUCEs eigener Ersatz ohne curl kann nur http://.
+  # libcurl wird erst beim ersten Abruf zur Laufzeit geladen (wie libmp3lame), nicht gelinkt: das
+  # AppImage bringt sie nicht mit und nutzt die des Systems samt dessen Zertifikaten. Fehlt sie, schlägt
+  # nur der Abruf fehl. Zum Bauen braucht es die Header (libcurl4-openssl-dev). Windows nutzt WinINet.
+  $<IF:$<PLATFORM_ID:Linux>,JUCE_USE_CURL=1,JUCE_USE_CURL=0>
+  $<$<PLATFORM_ID:Linux>:JUCE_LOAD_CURL_SYMBOLS_LAZILY=1>
   # JACK und ALSA nur unter Linux: unter Windows bindet JUCE mit JUCE_JACK=1
   # jack/jack.h ein, das es dort nicht gibt.
   $<$<PLATFORM_ID:Linux>:JUCE_JACK=1>

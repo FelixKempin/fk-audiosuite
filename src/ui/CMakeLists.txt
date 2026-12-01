@@ -105,6 +105,8 @@ set(FK_UI_SOURCES
   fk/ui/ZoneSplitter.cpp
   fk/ui/ProjectComponent.h
   fk/ui/ProjectComponent.cpp
+  fk/ui/StartCardContent.h
+  fk/ui/StartCardContent.cpp
   fk/ui/ProjectWindow.h
   fk/ui/ProjectWindow.cpp)
 
@@ -112,6 +114,19 @@ add_library(fk_ui STATIC ${FK_UI_SOURCES})
 add_library(fk::ui ALIAS fk_ui)
 
 target_include_directories(fk_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(fk_ui PUBLIC fk::core fk::services)
+# Logos der Startkarte (resources/brand, nicht unter der GPL: siehe README dort), eingebettet.
+juce_add_binary_data(fk_brand
+  HEADER_NAME FkBrand.h
+  NAMESPACE FkBrand
+  SOURCES
+    ../../resources/brand/fk_audiosuite.png
+    ../../resources/brand/fk_rig.png
+    ../../resources/brand/fk_grand.png
+    ../../resources/brand/fk_drums.png
+    ../../resources/brand/fk_wave.png
+    ../../resources/brand/fk_orchestra.png)
+set_target_properties(fk_brand PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+target_link_libraries(fk_ui PUBLIC fk::core fk::services PRIVATE fk_brand)
 
 fk_set_warnings_for_sources(fk_ui ${FK_UI_SOURCES})

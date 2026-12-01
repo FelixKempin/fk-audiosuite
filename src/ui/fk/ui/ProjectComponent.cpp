@@ -1955,20 +1955,29 @@ juce::PopupMenu ProjectComponent::getMenuForIndex (int menuIndex, const juce::St
             const auto available = services.plugins.getAvailableInstruments();
             menu.addSubMenu (TRANS ("Instrument track"), buildPluginMenu (available, instrumentMenuBase), hasProject);
             {
-                // Instrumente aus installierten Bibliotheken, je Paket ein Untermenü.
+                // Instrumente aus Bibliotheken, je Paket oder eigenem Ordner ein Untermenü.
                 juce::PopupMenu library;
                 const auto instruments = services.content.getInstruments();
-                std::map<juce::String, juce::PopupMenu> byPackage;
+                std::vector<std::pair<juce::String, juce::PopupMenu>> byLibrary; // in der Reihenfolge von getInstruments
 
                 for (std::size_t i = 0; i < instruments.size(); ++i)
-                    byPackage[instruments[i].packageId].addItem (
+                {
+                    if (byLibrary.empty() || byLibrary.back().first != instruments[i].packageId)
+                        byLibrary.emplace_back (instruments[i].packageId, juce::PopupMenu());
+
+                    byLibrary.back().second.addItem (
                         contentMenuBase + static_cast<int> (i),
                         instruments[i].category.isNotEmpty() ? instruments[i].category + " / " + instruments[i].name
                                                              : instruments[i].name);
+                }
 
-                for (const auto& package : services.content.getPackages())
-                    if (const auto found = byPackage.find (package.id); found != byPackage.end())
-                        library.addSubMenu (package.name, found->second);
+                std::size_t first = 0;
+
+                for (const auto& [id, submenu] : byLibrary)
+                {
+                    library.addSubMenu (instruments[first].library, submenu);
+                    first += static_cast<std::size_t> (submenu.getNumItems());
+                }
 
                 if (instruments.empty())
                     library.addItem (-1, TRANS ("No library installed yet (Studio > Content Manager)"), false);

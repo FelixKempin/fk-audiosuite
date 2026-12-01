@@ -10,6 +10,9 @@ namespace fk::ui
 namespace
 {
 constexpr int rowHeight = 70;
+constexpr int userHeaderHeight = 34;
+constexpr int userRowHeight = 44;
+constexpr int userHintHeight = 40;
 } // namespace
 
 ContentManagerDialog::Worker::Worker (services::ContentService& service, juce::String id)
@@ -32,6 +35,9 @@ void ContentManagerDialog::Worker::run()
 
 ContentManagerDialog::ContentManagerDialog (services::ContentService& contentService)
     : content (contentService)
+    , addFolderButton (Icon::folder,
+                       TRANS ("Add a folder with your own SFZ libraries; its instruments appear in the Instrument Browser"),
+                       TRANS ("Add folder"))
 {
     for (const auto& package : content.getPackages())
     {
@@ -77,8 +83,21 @@ ContentManagerDialog::ContentManagerDialog (services::ContentService& contentSer
     hint.setColour (juce::Label::textColourId, theme::textSecondary);
     addAndMakeVisible (hint);
 
+    userTitle.setText (TRANS ("Your own libraries"), juce::dontSendNotification);
+    userTitle.setFont (juce::FontOptions (14.0f, juce::Font::bold));
+    addAndMakeVisible (userTitle);
+
+    userHint.setText (TRANS ("No folder added yet. Add folder takes any folder with SFZ instruments, including its subfolders; the files stay where they are."),
+                      juce::dontSendNotification);
+    userHint.setColour (juce::Label::textColourId, theme::textSecondary);
+    userHint.setJustificationType (juce::Justification::topLeft);
+    addChildComponent (userHint);
+
+    addFolderButton.onClick = [this] { chooseUserFolder(); };
+    addAndMakeVisible (addFolderButton);
+
     refreshRows();
-    setSize (620, 120 + static_cast<int> (rows.size()) * rowHeight);
+    rebuildUserRows();
 }
 
 ContentManagerDialog::~ContentManagerDialog()
@@ -136,6 +155,80 @@ void ContentManagerDialog::removePackage (const juce::String& packageId)
     refreshRows();
 }
 
+void ContentManagerDialog::rebuildUserRows()
+{
+    userRows.clear();
+
+    for (const auto& folder : content.getUserFolders())
+    {
+        auto row = std::make_unique<UserRow>();
+        row->folder = folder;
+        row->path.setText (folder.getFullPathName(), juce::dontSendNotification);
+        row->path.setTooltip (folder.getFullPathName());
+
+        const bool exists = folder.isDirectory();
+        row->status.setText (exists ? plugins::i18n::plural (content.getNumInstruments (folder), "{count} instrument", "{count} instruments")
+                                    : TRANS ("Folder not found (drive not connected?)"),
+                             juce::dontSendNotification);
+        row->status.setColour (juce::Label::textColourId, exists ? theme::textSecondary : theme::meterHigh);
+
+        row->remove.setLabel (TRANS ("Remove"));
+        row->remove.setTooltip (TRANS ("Take the folder off the list; the files stay on disk"));
+        // Entfernen baut die Zeilen neu und zerstört damit diesen Button: erst nach dem Klick ausführen.
+        row->remove.onClick = [this, folder]
+        {
+            juce::MessageManager::callAsync ([safeThis = juce::Component::SafePointer<ContentManagerDialog> (this), folder]
+                                             {
+                                                 if (safeThis != nullptr)
+                                                     safeThis->removeUserFolder (folder);
+                                             });
+        };
+
+        for (auto* component : std::initializer_list<juce::Component*> { &row->path, &row->status, &row->remove })
+            addAndMakeVisible (component);
+
+        userRows.push_back (std::move (row));
+    }
+
+    userHint.setVisible (userRows.empty());
+    const int userArea = userRows.empty() ? userHintHeight : static_cast<int> (userRows.size()) * userRowHeight;
+    setSize (620, 120 + static_cast<int> (rows.size()) * rowHeight + userHeaderHeight + userArea);
+    resized();
+}
+
+void ContentManagerDialog::chooseUserFolder()
+{
+    auto chooser = std::make_shared<juce::FileChooser> (TRANS ("Folder with your own SFZ libraries"),
+                                                        juce::File::getSpecialLocation (juce::File::userHomeDirectory));
+    chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
+                          [safeThis = juce::Component::SafePointer<ContentManagerDialog> (this), chooser] (const juce::FileChooser& fc)
+                          {
+                              if (safeThis != nullptr && fc.getResult() != juce::File())
+                                  safeThis->addUserFolder (fc.getResult());
+                          });
+}
+
+void ContentManagerDialog::addUserFolder (const juce::File& folder)
+{
+    report (content.addUserFolder (folder));
+}
+
+void ContentManagerDialog::removeUserFolder (const juce::File& folder)
+{
+    report (content.removeUserFolder (folder));
+}
+
+void ContentManagerDialog::report (const core::Result<void>& result)
+{
+    if (! result)
+        juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, TRANS ("Content Manager"),
+                                                services::errorText (result.error()));
+    else if (onContentChanged)
+        onContentChanged();
+
+    rebuildUserRows();
+}
+
 void ContentManagerDialog::timerCallback()
 {
     if (worker == nullptr)
@@ -180,6 +273,22 @@ void ContentManagerDialog::resized()
         row->status.setBounds (right.removeFromTop (20));
         row->title.setBounds (line.removeFromTop (20));
         row->details.setBounds (line);
+    }
+
+    auto header = area.removeFromTop (userHeaderHeight).withTrimmedTop (4);
+    addFolderButton.setBounds (header.removeFromRight (150).reduced (0, 1));
+    userTitle.setBounds (header);
+
+    if (userRows.empty())
+        userHint.setBounds (area.removeFromTop (userHintHeight));
+
+    for (auto& row : userRows)
+    {
+        auto line = area.removeFromTop (userRowHeight);
+        row->remove.setBounds (line.removeFromRight (150).removeFromTop (30).reduced (0, 2));
+        line.removeFromRight (theme::spacingSmall);
+        row->path.setBounds (line.removeFromTop (20));
+        row->status.setBounds (line.removeFromTop (20));
     }
 
     auto bottom = area.removeFromBottom (28);

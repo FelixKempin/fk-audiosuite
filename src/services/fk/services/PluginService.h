@@ -28,6 +28,7 @@ struct PluginInfo
     juce::String group;     ///< eigene Kategorie fürs Menü ("Dynamik", "EQ" ...), automatisch oder vom Nutzer
     bool favourite = false; ///< steht im Menü ganz oben
     bool hidden = false;    ///< fehlt in den Menüs, bleibt im Plugin-Manager
+    juce::String version;   ///< wie das Plugin sie meldet ("1.3.0"); leer bei eigenen
 };
 
 /// Ein eigenes Preset eines Plugins (für den Instrumenten-Browser).

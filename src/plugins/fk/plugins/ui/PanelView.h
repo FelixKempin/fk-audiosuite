@@ -29,6 +29,10 @@ public:
                edition::FeatureGate* featureGate = nullptr);
     ~PanelView() override;
 
+    /// true: Jede Reihe füllt die ganze Breite; die Abschnitte einer Reihe teilen sich den freien Platz, ihre
+    /// Bausteine stehen gleichmäßig verteilt. Vorgabe false (Abschnitte so breit wie ihr Inhalt, wie bisher).
+    void setJustified (bool shouldBeJustified);
+
     /// Breite und Höhe, die der Inhalt braucht (ohne Kopfzeile).
     [[nodiscard]] int getPreferredWidth() const;
     [[nodiscard]] int getPreferredHeight() const;
@@ -76,7 +80,9 @@ private:
     void applyLocks();
 
     BuiltControl build (const Control& control);
-    [[nodiscard]] Layout planLayout() const;
+    /// fillWidth: bündige Reihen (setJustified) nutzen die ganze Breite der Komponente, wenn sie breiter ist als der
+    /// Inhalt braucht. Die bevorzugte Größe rechnet ohne (sie hängt nicht von der gesetzten Breite ab).
+    [[nodiscard]] Layout planLayout (bool fillWidth = false) const;
     [[nodiscard]] static int widthFor (const juce::Component& component);
     [[nodiscard]] static int sectionHeight();
 
@@ -85,6 +91,7 @@ private:
     edition::FeatureGate* gate;
     std::vector<BuiltSection> sections;
     int unresolvedControls = 0;
+    bool justified = false;
 };
 
 } // namespace fk::plugins::ui

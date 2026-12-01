@@ -72,21 +72,17 @@ std::vector<LibraryItem> LibraryService::getItems() const
 
     for (const auto& instrument : content.getInstruments())
     {
-        juce::String packageName = instrument.packageId;
-
-        for (const auto& package : content.getPackages())
-            if (package.id == instrument.packageId)
-                packageName = package.name;
+        const auto& packageName = instrument.library;
 
         LibraryItem item { sfzPrefix + instrument.sfzFile.getFullPathName(), LibraryItem::Kind::sfz, instrument.name, packageName, {}, false };
         item.tags.add (TRANS ("Library"));
         item.tags.add (packageName);
 
-        // Ordner des Pakets als Tags ("Strings", "Woodwinds" ...), ohne den Archiv-Hauptordner.
+        // Ordner als Tags ("Strings", "Woodwinds" ...); bei Paketen ohne den Archiv-Hauptordner.
         juce::StringArray folders;
         folders.addTokens (instrument.category, "/", {});
 
-        for (int i = 1; i < folders.size(); ++i)
+        for (int i = ContentService::isUserLibrary (instrument.packageId) ? 0 : 1; i < folders.size(); ++i)
             item.tags.addIfNotAlreadyThere (folders[i]);
 
         addUserData (item);

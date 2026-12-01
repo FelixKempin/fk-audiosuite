@@ -374,6 +374,15 @@ Automatisch geprüft (hier nicht nötig): Service-Logik, Speichern und Laden, Un
 - [ ] Entfernen: Paket weg, Menü zeigt den Hinweis auf den Content-Manager.
 - [ ] Ohne Internet: verständliche Fehlermeldung, nichts bleibt liegen.
 - [ ] VSCO 2 nur installieren, wenn genug Platz ist (ca. 5 GB frei nötig); sonst muss die Platzprüfung mit Meldung abbrechen.
+- [ ] **Linux, AppImage:** Salamander oder VSCO 2 installieren: Download startet und läuft durch (bis 0.7.1 brach er sofort mit „Download nicht möglich (0)“ ab, weil die DAW kein HTTPS konnte).
+- [ ] **Linux:** „Nach Updates suchen...“ meldet einen Stand vom Server statt eines Fehlers (gleicher Abrufweg).
+- [ ] Eigene Bibliotheken, leerer Zustand: Hinweistext erklärt „Ordner hinzufügen“.
+- [ ] „Ordner hinzufügen“ mit einem Ordner voller SFZ-Dateien (auch in Unterordnern): Zeile mit Pfad und Anzahl der Instrumente; Fenster wächst um eine Zeile.
+- [ ] Spur > Instrument aus Bibliothek: eigenes Untermenü mit dem Ordnernamen; ein Instrument wählen: Spur spielt. Instrumenten-Browser (F10): Einträge mit dem Ordnernamen als Quelle, Unterordner als Tags.
+- [ ] Denselben Ordner noch einmal hinzufügen: kein zweiter Eintrag. Den Ordner Content/ wählen: Meldung, kein Eintrag.
+- [ ] Programm neu starten: eigene Ordner stehen wieder in der Liste.
+- [ ] Ordner umbenennen oder Laufwerk abziehen: Zeile bleibt, rot „Ordner nicht gefunden“; Ordner wieder da: Anzahl kommt zurück.
+- [ ] „Entfernen“ in der Zeile eines eigenen Ordners: Zeile weg, Instrumente aus Menü und Browser weg, Dateien auf der Platte unverändert.
 
 ### Instrumenten-Browser (B5b)
 - [ ] F10 oder Ansicht > Instrumenten-Browser: Liste mit FK Synth, FK Sampler, fremden Instrumenten, Bibliotheksinstrumenten und eigenen Presets; jede Zeile mit Art, Quelle, Tags.

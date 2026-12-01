@@ -124,6 +124,55 @@ TEST_CASE ("B5a: Content-Paket laden, Instrumente finden, entfernen", "[services
     }
 }
 
+TEST_CASE ("B5a: Eigene Bibliotheksordner aufnehmen, Instrumente finden, aus der Liste nehmen", "[services][ui][content][b5]")
+{
+    TestEnvironment env;
+    const auto own = env.tempFolder.getChildFile ("Meine Bibliothek");
+    REQUIRE (own.getChildFile ("Brass").createDirectory());
+    REQUIRE (own.getChildFile ("Brass/Horn.sfz").replaceWithText ("<region> sample=horn.wav key=60\n"));
+    REQUIRE (own.getChildFile ("Flöte.sfz").replaceWithText ("<region> sample=floete.wav key=60\n"));
+
+    const auto contentFolder = env.tempFolder.getChildFile ("Content");
+    ContentService content { contentFolder, {} };
+    REQUIRE (content.getUserFolders().empty());
+
+    // Abgelehnt: kein Ordner, und der Content-Ordner selbst (dort löscht das Entfernen von Paketen).
+    REQUIRE_FALSE (content.addUserFolder (env.tempFolder.getChildFile ("fehlt")).has_value());
+    REQUIRE (contentFolder.createDirectory());
+    REQUIRE_FALSE (content.addUserFolder (contentFolder).has_value());
+
+    REQUIRE (content.addUserFolder (own).has_value());
+    REQUIRE (content.addUserFolder (own).has_value()); // schon da: kein Fehler, kein zweiter Eintrag
+    REQUIRE (content.getUserFolders().size() == 1);
+    REQUIRE (content.getNumInstruments (own) == 2);
+
+    const auto instruments = content.getInstruments();
+    REQUIRE (instruments.size() == 2);
+    REQUIRE (instruments[0].name == "Flöte");
+    REQUIRE (instruments[0].category.isEmpty());
+    REQUIRE (instruments[1].name == "Horn");
+    REQUIRE (instruments[1].category == "Brass");
+    REQUIRE (instruments[1].library == "Meine Bibliothek");
+    REQUIRE (ContentService::isUserLibrary (instruments[1].packageId));
+
+    // Die Liste überlebt einen Neustart.
+    ContentService again { contentFolder, {} };
+    REQUIRE (again.getUserFolders().size() == 1);
+    REQUIRE (again.getUserFolders().front() == own);
+
+    // Der Dialog zeigt den Ordner und nimmt ihn wieder aus der Liste; die Dateien bleiben.
+    fk::ui::ContentManagerDialog dialog { content };
+    int changes = 0;
+    dialog.onContentChanged = [&changes] { ++changes; };
+    REQUIRE (dialog.getNumUserRows() == 1);
+    dialog.removeUserFolder (own);
+    REQUIRE (dialog.getNumUserRows() == 0);
+    REQUIRE (changes == 1);
+    REQUIRE (content.getInstruments().empty());
+    REQUIRE (own.getChildFile ("Brass/Horn.sfz").existsAsFile());
+    REQUIRE_FALSE (content.removeUserFolder (own).has_value());
+}
+
 TEST_CASE ("B5a: Content-Manager lädt im Hintergrund", "[ui][content][b5]")
 {
     TestEnvironment env;

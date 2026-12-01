@@ -166,6 +166,7 @@ std::vector<PluginInfo> PluginService::collectPlugins (std::optional<bool> instr
         info.favourite = pref.getProperty (favouriteProperty, false);
         info.hidden = pref.getProperty (hiddenProperty, false);
         info.group = pref.getProperty (groupProperty, {}).toString();
+        info.version = description.version;
 
         if (info.group.isEmpty())
             info.group = automaticGroup (description);

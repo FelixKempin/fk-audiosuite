@@ -42,6 +42,8 @@ set(FK_PLUGIN_SOURCES
   fk/plugins/ui/PanelView.cpp
   fk/plugins/ui/PanelEditor.h
   fk/plugins/ui/PanelEditor.cpp
+  fk/plugins/ui/StartCard.h
+  fk/plugins/ui/StartCard.cpp
   fk/plugins/ui/StatusText.h
   fk/plugins/ui/StatusText.cpp
   fk/plugins/ui/FrequencyScale.h

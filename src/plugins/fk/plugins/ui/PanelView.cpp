@@ -178,7 +178,7 @@ int PanelView::BuiltSection::height() const
     return sectionHeight();
 }
 
-PanelView::Layout PanelView::planLayout() const
+PanelView::Layout PanelView::planLayout (bool fillWidth) const
 {
     // Erster Durchlauf: Wie breit werden die Reglerreihen? Szenen passen sich dieser Breite an.
     constexpr int minimumContentWidth = 600;
@@ -200,6 +200,10 @@ PanelView::Layout PanelView::planLayout() const
     }
 
     contentWidth = juce::jmax (contentWidth, sections.empty() ? 240 : minimumContentWidth);
+
+    // Bündig und breiter als nötig: Die Reihen bleiben, wie sie umbrechen, und strecken sich bis zur rechten Kante.
+    if (fillWidth && justified)
+        contentWidth = juce::jmax (contentWidth, getWidth() - theme::spacingMedium * 2);
 
     // Zweiter Durchlauf: Regler fließen, Szenen nehmen eine ganze Reihe.
     Layout layout;
@@ -243,9 +247,42 @@ PanelView::Layout PanelView::planLayout() const
     else if (y > 0)
         y -= theme::spacingMedium;
 
+    if (justified)
+    {
+        // Jede Reihe bis zur rechten Kante strecken: Der freie Platz geht anteilig an ihre Abschnitte.
+        for (std::size_t first = 0; first < layout.panels.size();)
+        {
+            std::size_t last = first;
+
+            while (last + 1 < layout.panels.size() && layout.panels[last + 1].getY() == layout.panels[first].getY())
+                ++last;
+
+            const int spare = contentWidth - layout.panels[last].getRight();
+            int used = 0, shift = 0;
+
+            for (std::size_t i = first; i <= last; ++i)
+                used += layout.panels[i].getWidth();
+
+            for (std::size_t i = first; i <= last && spare > 0 && used > 0; ++i)
+            {
+                const int extra = i == last ? spare - shift : spare * layout.panels[i].getWidth() / used;
+                layout.panels[i] = layout.panels[i].withX (layout.panels[i].getX() + shift).withWidth (layout.panels[i].getWidth() + extra);
+                shift += extra;
+            }
+
+            first = last + 1;
+        }
+    }
+
     layout.width = contentWidth + theme::spacingMedium * 2;
     layout.height = y + theme::spacingMedium * 2;
     return layout;
+}
+
+void PanelView::setJustified (bool shouldBeJustified)
+{
+    justified = shouldBeJustified;
+    resized();
 }
 
 int PanelView::getPreferredWidth() const
@@ -308,7 +345,7 @@ void PanelView::paint (juce::Graphics& g)
 
 void PanelView::resized()
 {
-    const auto layout = planLayout();
+    const auto layout = planLayout (true);
     const auto origin = juce::Point<int> (theme::spacingMedium, theme::spacingMedium);
 
     for (std::size_t i = 0; i < sections.size(); ++i)
@@ -323,8 +360,17 @@ void PanelView::resized()
             continue;
         }
 
+        // Gestreckter Abschnitt: Der freie Platz liegt gleichmäßig zwischen und neben den Bausteinen.
+        int wanted = 0;
+
+        for (const auto& control : section.controls)
+            wanted += control.width;
+
+        const int gap = justified && ! section.controls.empty() ? juce::jmax (0, (content.getWidth() - wanted) / (static_cast<int> (section.controls.size()) + 1)) : 0;
+
         for (auto& control : section.controls)
         {
+            content.removeFromLeft (gap);
             auto area = content.removeFromLeft (control.width);
 
             // Schaltflächen sind flach: mittig in der Reglerhöhe, nicht über die ganze Höhe gestreckt.

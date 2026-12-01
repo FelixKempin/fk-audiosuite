@@ -15,6 +15,7 @@ namespace fk::ui
 
 /// Content-Manager: freie Bibliotheken laden und entfernen. Je Paket eine Zeile mit Beschreibung,
 /// Lizenz, Größe und Status; der Download läuft in einem Hintergrund-Thread mit Fortschritt und Abbrechen.
+/// Darunter die eigenen Bibliotheken: Ordner mit SFZ-Dateien hinzufügen und wieder aus der Liste nehmen.
 class ContentManagerDialog final : public juce::Component, private juce::Timer
 {
 public:
@@ -32,6 +33,11 @@ public:
     [[nodiscard]] bool isBusy() const noexcept { return worker != nullptr; }
     [[nodiscard]] juce::String getStatusText (const juce::String& packageId) const;
 
+    /// Eigenen Bibliotheksordner aufnehmen oder aus der Liste nehmen (die Buttons rufen dasselbe).
+    void addUserFolder (const juce::File& folder);
+    void removeUserFolder (const juce::File& folder);
+    [[nodiscard]] int getNumUserRows() const noexcept { return static_cast<int> (userRows.size()); }
+
     static void show (services::ContentService& contentService, std::function<void()> onContentChanged);
 
 private:
@@ -42,6 +48,14 @@ private:
         juce::Label details;
         juce::Label status;
         IconButton action { Icon::exportFile, {}, {} };
+    };
+
+    struct UserRow
+    {
+        juce::File folder;
+        juce::Label path;
+        juce::Label status;
+        IconButton remove { Icon::trash, {}, {} };
     };
 
     /// Ein Download im Hintergrund; das Ergebnis holt der Timer auf dem Message-Thread ab.
@@ -64,6 +78,9 @@ private:
     void timerCallback() override;
     void refreshRows();
     void removePackage (const juce::String& packageId);
+    void rebuildUserRows();
+    void chooseUserFolder();
+    void report (const core::Result<void>& result);
 
     services::ContentService& content;
     std::vector<std::unique_ptr<Row>> rows;
@@ -72,6 +89,10 @@ private:
     juce::ProgressBar progressBar { progressValue };
     juce::TextButton cancelButton { "Abbrechen" };
     juce::Label hint;
+    juce::Label userTitle;
+    juce::Label userHint; ///< erklärt den leeren Zustand
+    IconButton addFolderButton;
+    std::vector<std::unique_ptr<UserRow>> userRows;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ContentManagerDialog)
 };
