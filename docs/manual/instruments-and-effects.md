@@ -1,6 +1,6 @@
 ---
 title: Instruments and effects
-reviewed: 2026-10-29
+reviewed: 2026-11-12
 sources:
   - src/ui/fk/ui/PluginManagerWindow.*
   - src/ui/fk/ui/PluginLibraryPanel.*
@@ -309,7 +309,7 @@ There are two menus: one with instruments only, one with effects only (audio and
 
 ## 6. The instrument browser
 
-The instrument browser is a searchable list of everything that can play on an instrument track: instrument plugins, instruments from downloaded libraries and your own instrument presets. A double-click creates a new track with the entry.
+The instrument browser is a searchable list of everything that can play on an instrument track: instrument plugins, instruments from downloaded libraries and from folders with your own SFZ libraries, and your own instrument presets. A double-click creates a new track with the entry.
 
 **To show the instrument browser,** use any of these:
 
@@ -327,7 +327,7 @@ The instrument browser is a searchable list of everything that can play on an in
 | 2 | Tag filter | Shows only entries with this tag | Tooltip *Filter by tag*. **All tags** (default), then every tag that occurs, alphabetically. |
 | 3 | Favourites only | Shows only favourites while switched on | Tooltip *Show favorites only*. A toggle: click again to show all. |
 | 4 | **New Track** | Creates a track with the selected entry | Tooltip *New track with the selected entry (or double-click)* |
-| 5 | **Libraries** | Opens the Content Manager | Tooltip *Content Manager: download free libraries*. Libraries you install there appear in the list right away (chapter [Media browser and content](media-browser.md)). |
+| 5 | **Libraries** | Opens the Content Manager | Tooltip *Content Manager: download free libraries*. Libraries you install there and folders with your own libraries you add there appear in the list right away (chapter [Media browser and content](media-browser.md)). |
 | 6 | List | One row per entry | Tooltip *Double-click: new track. Star: favorite. Right-click: tags.* |
 
 ### 6.1 The list
@@ -342,7 +342,7 @@ Each row shows, from left to right:
 | Kind | Entries | Source | Automatic tags |
 |---|---|---|---|
 | **Instrument** | Every instrument plugin that is not hidden ([§3.2](#32-hiding-plugins)) | Vendor | **Plugin**, the format (**FK**, **VST3**, **LV2**), the vendor |
-| **Library** | Every instrument of the libraries installed with the Content Manager | Library | **Library**, the library name, the names of the sub-folders the instrument sits in (for example *Strings*) |
+| **Library** | Every instrument of the libraries installed with the Content Manager and of the folders with your own libraries added there | Library | **Library**, the library name, the names of the sub-folders the instrument sits in (for example *Strings*) |
 | **Preset** | Your own presets of instrument plugins ([§11](#11-presets)) | Plugin | **Preset**, the plugin name |
 
 Favourites come first, then all entries by name.

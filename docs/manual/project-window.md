@@ -1,6 +1,6 @@
 ---
 title: The project window
-reviewed: 2026-10-28
+reviewed: 2026-11-12
 sources:
   - src/app/Application.*
   - src/ui/fk/ui/ProjectWindow.*
@@ -179,7 +179,7 @@ Editing clips and ranges in depth: see the chapter [Arranging](arranging.md). Un
 | **Audio track mono** | Adds a mono audio track (one input channel). |
 | **Audio track stereo** | Adds a stereo audio track (channel pair). |
 | **Instrument track** › | Adds an instrument track with the instrument you pick (installed plugins and FK instruments). |
-| **Instrument from library** › | Adds a track with an instrument from an installed library, one submenu per library. Without a library: *No library installed yet (Studio > Content Manager)*. |
+| **Instrument from library** › | Adds a track with an instrument from an installed library or from a folder with your own libraries, one submenu per library or folder. Without a library: *No library installed yet (Studio > Content Manager)*. |
 | **Rack instrument (multi-out, several MIDI tracks)** › | Adds a rack instrument: one instrument with several outputs, played by several MIDI tracks. |
 | **MIDI track (external device)** | Adds a MIDI track that plays an external MIDI device. |
 | **Sampler track from audio file...** | Asks for an audio file and adds a sampler track that plays it. |
@@ -253,7 +253,7 @@ Loop (**Num /**), metronome (**C**) and retrospective record (**Shift+Num \***) 
 |---|---|
 | **Audio and MIDI settings...** | Opens the window *Audio settings*: device, buffer, test tone. |
 | **Studio connections...** | Opens the studio connections dialog. Needs an open project. |
-| **Content Manager (free libraries)...** | Downloads and manages free instrument libraries. |
+| **Content Manager (free libraries)...** | Downloads and manages free instrument libraries and lists the folders with your own SFZ libraries. |
 | **Plugin manager...** | Opens the plugin manager to scan and manage plugins. If it is already open, it comes to the front. |
 | **MIDI Learn** | Switches MIDI Learn on or off (ticked when on), same as the toolbar button. |
 | **MIDI mappings...** | Lists every learned MIDI mapping, each with a button to remove it, plus **Remove all**. Without mappings it explains how to create one. |

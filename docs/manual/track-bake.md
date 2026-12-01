@@ -1,6 +1,6 @@
 ---
 title: Track bake (freeze)
-reviewed: 2026-10-29
+reviewed: 2026-11-12
 sources:
   - src/services/fk/services/BakeService.*
   - src/services/fk/services/BakeLock.*

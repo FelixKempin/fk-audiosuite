@@ -1,6 +1,6 @@
 ---
 title: Sample Editor
-reviewed: 2026-10-28
+reviewed: 2026-11-12
 sources:
   - src/ui/fk/ui/SampleEditor.*
   - src/ui/fk/ui/LowerZone.*

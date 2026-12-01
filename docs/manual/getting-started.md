@@ -1,6 +1,6 @@
 ---
 title: Getting started
-reviewed: 2026-10-28
+reviewed: 2026-11-12
 sources:
   - src/app/Application.*
   - src/app/HangWatchdog.*
@@ -66,7 +66,7 @@ Each package comes with a `.sha256` file that holds its checksum, so you can che
 
 - An audio output: the built-in sound card works, an audio interface is better for recording and low latency.
 - Optional: a MIDI keyboard to play instruments. Without one, you can draw notes with the mouse or play the on-screen keyboard.
-- On Linux, ALSA, JACK, PipeWire and X11 come from your system; the AppImage brings everything else. For MP3 export FK Audio Suite uses the `libmp3lame` library if it is installed on your system.
+- On Linux, ALSA, JACK, PipeWire and X11 come from your system; the AppImage brings everything else. For MP3 export FK Audio Suite uses the `libmp3lame` library if it is installed on your system. Downloads in the Content Manager and the update check use the system library `libcurl`, which practically every desktop distribution installs.
 
 ---
 

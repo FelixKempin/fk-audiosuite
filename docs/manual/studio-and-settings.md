@@ -1,6 +1,6 @@
 ---
 title: Studio connections and settings
-reviewed: 2026-10-29
+reviewed: 2026-11-12
 sources:
   - src/ui/fk/ui/AudioSettingsComponent.*
   - src/ui/fk/ui/StudioConnectionsDialog.*
@@ -59,7 +59,7 @@ The **Studio** menu in the menu bar collects everything that concerns your equip
 |---|---|---|---|
 | **Audio and MIDI settings...** | No | Opens the window **Audio settings**: audio driver, device, channels, sample rate, buffer size, test tone and MIDI inputs. | [§3](#3-audio-and-midi-settings) |
 | **Studio connections...** | Yes | Opens the window **Studio Connections**, where you give the inputs and outputs of your interface your own names. | [§4](#4-studio-connections-naming-inputs-and-outputs) |
-| **Content Manager (free libraries)...** | No | Downloads and manages free instrument libraries for the built-in FK Sampler. | [Media browser and content §9](media-browser.md#9-the-content-manager) |
+| **Content Manager (free libraries)...** | No | Downloads and manages free instrument libraries for the built-in FK Sampler and lists the folders with your own SFZ libraries. | [Media browser and content §9](media-browser.md#9-the-content-manager) |
 | **Plugin manager...** | No | Opens the plugin manager to scan and manage plugins. If it is already open, it comes to the front. | [Instruments and effects §2](instruments-and-effects.md#2-opening-the-plugin-manager) |
 | **MIDI Learn** | Yes | Switches MIDI Learn on or off; ticked while it is on. Same as the MIDI Learn button in the toolbar. | [§5](#5-midi-learn-and-midi-mappings) |
 | **MIDI mappings...** | Yes | Opens the list of all hardware controls linked in this project, with buttons to remove them. | [§5.3](#53-the-midi-mappings-window) |

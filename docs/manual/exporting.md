@@ -1,6 +1,6 @@
 ---
 title: Exporting
-reviewed: 2026-10-29
+reviewed: 2026-11-12
 sources:
   - src/ui/fk/ui/ExportDialog.*
   - src/services/fk/services/ExportService.*

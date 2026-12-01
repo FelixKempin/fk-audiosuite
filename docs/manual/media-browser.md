@@ -1,6 +1,6 @@
 ---
 title: Media browser and content
-reviewed: 2026-10-29
+reviewed: 2026-11-12
 sources:
   - src/ui/fk/ui/MediaBrowser.*
   - src/ui/fk/ui/ContentManagerDialog.*
@@ -223,7 +223,7 @@ Other parts of the window, such as the MixConsole, the Key Editor, the Sample Ed
 
 ## 9. The Content Manager
 
-The Content Manager downloads free sample libraries and installs them for the built-in **FK Sampler**. After installing, their instruments appear in the **Track** menu and in the **Instruments** tab ([§10](#10-playing-library-instruments)).
+The Content Manager downloads free sample libraries and installs them for the built-in **FK Sampler**. It also takes folders with your own SFZ libraries ([§9.7](#97-your-own-libraries)). Afterwards the instruments appear in the **Track** menu and in the **Instruments** tab ([§10](#10-playing-library-instruments)).
 
 ### 9.1 Opening the Content Manager
 
@@ -232,7 +232,7 @@ Use either:
 - **Studio › Content Manager (free libraries)...**
 - The **Libraries** button in the **Instruments** tab of the lower zone (**F10**). Its tooltip reads *Content Manager: download free libraries*.
 
-The window **Content Manager** opens. It has a fixed size and stays open while you keep working in the project.
+The window **Content Manager** opens. You cannot resize it; it grows by one line for every folder with your own libraries. It stays open while you keep working in the project.
 
 ### 9.2 The Content Manager at a glance
 
@@ -257,7 +257,7 @@ The Content Manager offers these packages:
 
 ### 9.3 Installing a package
 
-You need an internet connection.
+You need an internet connection. On Linux the download uses the system library **libcurl**, which practically every desktop distribution installs; without it the download fails with *Download not possible (0)*.
 
 1. Open the Content Manager ([§9.1](#91-opening-the-content-manager)).
 2. Click **Install** next to the package. Its tooltip reads *Download and install*.
@@ -312,11 +312,35 @@ The libraries are made by others and published under free licences, which the Co
 
 The files are downloaded directly from their makers on GitHub, not from FK Audio Suite.
 
+### 9.7 Your own libraries
+
+Below the packages, the section **Your own libraries** lists folders with SFZ instruments that you already have on your computer: libraries you bought or downloaded elsewhere, or your own.
+
+**To add a folder:**
+
+1. Open the Content Manager ([§9.1](#91-opening-the-content-manager)).
+2. Click **Add folder**. Its tooltip reads *Add a folder with your own SFZ libraries; its instruments appear in the Instrument Browser*.
+3. Choose the folder and confirm.
+
+The folder appears as a line with its full path and the number of instruments found, for example **12 instruments**. FK Audio Suite takes every SFZ file in the folder and in all of its subfolders. The instruments are available right away, in the **Track** menu and in the **Instruments** tab.
+
+As long as no folder has been added, the section shows: *No folder added yet. Add folder takes any folder with SFZ instruments, including its subfolders; the files stay where they are.*
+
+Good to know:
+
+- The files are **not copied**. FK Audio Suite only remembers the path; the list is stored in `Content/user-libraries.json`.
+- A folder that cannot be found, for example on a drive that is not connected, stays in the list and shows *Folder not found (drive not connected?)* in red. Its instruments come back when the folder is there again.
+- Adding a folder twice changes nothing.
+- The folder **Content** itself and folders inside it cannot be added; a message says *This folder belongs to the Content Manager. Choose a folder of your own.*
+- An SFZ file needs its samples where the file expects them, usually next to it or in a subfolder. Add the folder of the whole library, not a copy of single SFZ files.
+
+**To take a folder off the list,** click **Remove** in its line. Its tooltip reads *Take the folder off the list; the files stay on disk*. Nothing is deleted. The instruments of the folder disappear from the **Track** menu and the **Instruments** tab; tracks that already play one of them keep working as long as the files exist.
+
 ---
 
 ## 10. Playing library instruments
 
-Each installed package contains instruments in the SFZ format. FK Audio Suite lists every SFZ file in the package as one instrument, named after the file.
+Each installed package and each of your own folders ([§9.7](#97-your-own-libraries)) contains instruments in the SFZ format. FK Audio Suite lists every SFZ file as one instrument, named after the file.
 
 **From the Track menu:**
 

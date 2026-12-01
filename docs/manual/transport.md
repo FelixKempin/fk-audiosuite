@@ -1,6 +1,6 @@
 ---
 title: Transport
-reviewed: 2026-10-28
+reviewed: 2026-11-12
 sources:
   - src/ui/fk/ui/TransportBar.*
   - src/ui/fk/ui/TimeRuler.*

@@ -1,6 +1,6 @@
 ---
 title: Tracks
-reviewed: 2026-10-28
+reviewed: 2026-11-12
 sources:
   - src/ui/fk/ui/TrackHeader.*
   - src/ui/fk/ui/FolderHeader.*
@@ -141,7 +141,7 @@ If the instrument cannot be loaded, the track is not created and a window titled
 
 | Menu entry | Result |
 |---|---|
-| **Track › Instrument from library** › *library* › *instrument* | A track that plays the chosen instrument of an installed library with FK Sampler. The track gets the instrument's name. Entries read *category / name*. Without a library: *No library installed yet (Studio > Content Manager)*. |
+| **Track › Instrument from library** › *library* › *instrument* | A track that plays the chosen instrument of an installed library, or of a folder with your own libraries ([Media browser and content §9.7](media-browser.md#97-your-own-libraries)), with FK Sampler. The track gets the instrument's name. Entries read *category / name*. Without a library: *No library installed yet (Studio > Content Manager)*. |
 | **Track › Sampler track from audio file...** | Asks for an audio file (*Sample for the sampler track*; WAV, AIFF, FLAC, OGG, MP3), copies it into the project folder and creates an FK Sampler track that plays it. The track is named after the file. |
 | **Track › Sampler track (empty drum kit)** | An FK Sampler track called **Drum kit** with an empty kit and the GM drum map, ready for the Drum Editor. |
 | Double-click an instrument in the **Instruments** tab (**F10**) | A new track with this instrument (see the chapter [Instruments and effects](instruments-and-effects.md)). |

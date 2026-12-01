@@ -1,6 +1,6 @@
 ---
 title: Arranging
-reviewed: 2026-10-28
+reviewed: 2026-11-12
 sources:
   - src/ui/fk/ui/ArrangeView.*
   - src/ui/fk/ui/TrackLane.*

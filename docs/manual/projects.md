@@ -1,6 +1,6 @@
 ---
 title: Projects
-reviewed: 2026-10-28
+reviewed: 2026-11-12
 sources:
   - src/app/Application.*
   - src/ui/fk/ui/ProjectWindow.*
