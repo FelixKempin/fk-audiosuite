@@ -23,6 +23,11 @@ bool FkEngineBehaviour::canScanPluginsOutOfProcess()
     return true;
 }
 
+int FkEngineBehaviour::getNumberOfCPUsToUseForAudio()
+{
+    return audioCpuCountFor (juce::SystemStats::getNumCpus());
+}
+
 bool FkEngineBehaviour::isDescriptionOfWaveDevicesSupported()
 {
     return true;

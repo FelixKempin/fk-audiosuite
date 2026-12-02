@@ -35,6 +35,18 @@ public:
                               juce::AudioIODevice& device,
                               bool isInput) override;
 
+    /// So viele Kerne rechnen Audio (Audio-Thread plus Helfer): alle bis auf zwei, damit dem Rest des
+    /// Systems (Oberfläche, andere Programme) etwas bleibt, aber mindestens vier, soweit der Rechner
+    /// sie hat. 12 Kerne → 10, 6 → 4, 4 → 4, 2 → 2.
+    [[nodiscard]] static constexpr int audioCpuCountFor (int systemCpus) noexcept
+    {
+        const int wanted = systemCpus - 2 > 4 ? systemCpus - 2 : 4;
+        const int available = systemCpus > 1 ? systemCpus : 1;
+        return wanted < available ? wanted : available;
+    }
+
+    int getNumberOfCPUsToUseForAudio() override;
+
     /// B4: Spielweisen der Noten beim Abspielen in Kanal, Keyswitch und CC umsetzen (ExpressionMap.h).
     juce::MidiMessageSequence createPlaybackMidiSequence (const te::MidiList& list,
                                                           te::MidiClip& clip,

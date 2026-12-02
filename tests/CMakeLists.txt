@@ -46,6 +46,7 @@ if(FK_BUILD_APP)
     services/StretchTest.cpp
     services/SidechainTest.cpp
     services/TransportServiceTest.cpp
+    services/AudioCpuCountTest.cpp
     services/TimelineServiceTest.cpp
     services/ClipServiceTest.cpp
     services/PluginServiceTest.cpp

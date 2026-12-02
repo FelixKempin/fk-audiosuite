@@ -26,7 +26,15 @@ target_link_libraries(fk_juce
     juce::juce_recommended_lto_flags)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  target_link_libraries(fk_juce PUBLIC atomic)
+  target_link_libraries(fk_juce PUBLIC atomic ${CMAKE_DL_LIBS})
+
+  # Echtzeit-Priorität für Tracktions Audio-Helfer-Threads ohne Einrichtung durch den Nutzer: In genau
+  # dieser einen Quelldatei geht pthread_setschedparam an fk_pthread_setschedparam, das bei fehlender
+  # Berechtigung rtkit fragt (fk/juce/LinuxRealtimeThreads.cpp). Kein Eingriff ins Submodul.
+  target_sources(fk_juce PRIVATE fk/juce/LinuxRealtimeThreads.cpp)
+  set_source_files_properties(
+    ${PROJECT_SOURCE_DIR}/external/tracktion_engine/modules/tracktion_graph/tracktion_graph.cpp
+    PROPERTIES COMPILE_DEFINITIONS "pthread_setschedparam=fk_pthread_setschedparam")
 endif()
 
 # Modul-Konfiguration für alle, die JUCE-Header einbinden.
