@@ -44,7 +44,9 @@
 #include <iostream>
 
 #include "FkDawTranslations.h"
+#include "BakeBenchmark.h"
 #include "HangWatchdog.h"
+#include "PlaybackBenchmark.h"
 
 namespace fk::app
 {
@@ -121,6 +123,28 @@ void Application::initialise (const juce::String& commandLine)
     if (commandLine.contains ("--scan-plugins"))
     {
         runHeadlessPluginScan();
+        quit();
+        return;
+    }
+
+    // "--bench-playback <Projekt> [Sekunden] [Startsekunde]": spielt ein Projekt ohne Oberfläche ab und
+    // gibt DSP-Last und Last je Thread aus (PlaybackBenchmark.h), dann Ende.
+    if (commandLine.contains ("--bench-playback"))
+    {
+        runHeadlessPlaybackBenchmark (commandLine);
+        return;
+    }
+
+    // "--bench-bake <Projekt> [Spurname]": backt die Spuren einer Projektkopie ohne Oberfläche und gibt
+    // die Dauer je Spur aus (BakeBenchmark.h), dann Ende.
+    if (commandLine.contains ("--bench-bake"))
+    {
+        engineContext = std::make_unique<engine::EngineContext> (getApplicationName());
+        engineContext->registerInternalPlugins();
+        projectService = std::make_unique<services::ProjectService> (*engineContext);
+        trackService = std::make_unique<services::TrackService> (*projectService);
+        bakeService = std::make_unique<services::BakeService> (*projectService, *trackService);
+        juce::ignoreUnused (runBakeBenchmark (*projectService, *bakeService, getCommandLineParameterArray()));
         quit();
         return;
     }
@@ -269,8 +293,22 @@ void Application::runHeadlessPluginScan()
         std::cout << "  " << effect.format << " | " << effect.manufacturer << " | " << effect.name << '\n';
 }
 
+void Application::runHeadlessPlaybackBenchmark (const juce::String& commandLine)
+{
+    engineContext = std::make_unique<engine::EngineContext> (getApplicationName());
+    engineContext->registerInternalPlugins();
+    engineContext->enableAllAudioInputs();
+    projectService = std::make_unique<services::ProjectService> (*engineContext);
+    transportService = std::make_unique<services::TransportService> (*projectService);
+    playbackBenchmark = std::make_unique<PlaybackBenchmark> (*engineContext, *projectService, *transportService, [] { quit(); });
+
+    if (! playbackBenchmark->start (commandLine))
+        quit();
+}
+
 void Application::shutdown()
 {
+    playbackBenchmark.reset();
     // Umgekehrte Aufbaureihenfolge, explizit: Fenster weg, Projekt zu, dann Engine.
     projectWindow.reset();
     hangWatchdog.reset();

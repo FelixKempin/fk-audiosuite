@@ -54,6 +54,7 @@ class ProjectWindow;
 namespace fk::app
 {
 class HangWatchdog;
+class PlaybackBenchmark;
 
 /// Lebenszyklus der Anwendung und "Composition Root": Hier, und nur hier, werden Engine,
 /// Services und Fenster erzeugt und zusammengesteckt (ARCHITECTURE.md §3).
@@ -76,6 +77,7 @@ public:
 
 private:
     void runHeadlessPluginScan();
+    void runHeadlessPlaybackBenchmark (const juce::String& commandLine);
     void installBundledPlugins();
     void startLogging();
     /// Oberflächensprache aus der gemeinsamen Einstellung, sonst nach Systemsprache (ADR 0010).
@@ -119,6 +121,7 @@ private:
     std::unique_ptr<services::LibraryService> libraryService;
     std::unique_ptr<services::UpdateService> updateService;
     std::unique_ptr<ui::ProjectWindow> projectWindow;
+    std::unique_ptr<PlaybackBenchmark> playbackBenchmark; ///< nur bei "--bench-playback"
 };
 
 } // namespace fk::app

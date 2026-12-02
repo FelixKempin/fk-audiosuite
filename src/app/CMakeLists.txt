@@ -13,7 +13,11 @@ set(FK_APP_SOURCES
   Application.h
   Application.cpp
   HangWatchdog.h
-  HangWatchdog.cpp)
+  HangWatchdog.cpp
+  BakeBenchmark.h
+  BakeBenchmark.cpp
+  PlaybackBenchmark.h
+  PlaybackBenchmark.cpp)
 
 target_sources(FKAudioSuite PRIVATE ${FK_APP_SOURCES})
 
