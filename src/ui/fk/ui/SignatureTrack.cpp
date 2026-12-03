@@ -436,16 +436,19 @@ void SignatureTrack::paintTempoLane (juce::Graphics& g)
         g.setColour (point.ramp ? theme::accent : theme::solo);
         g.fillEllipse (juce::Rectangle<float> (pointRadius * 2.0f, pointRadius * 2.0f).withCentre (centre));
 
-        // Ausgewählter Punkt: heller Ring, wie der Rahmen ausgewählter Clips.
-        if (selectedTempoPoint == static_cast<int> (i))
+        // Ausgewählter Punkt: heller Ring, wie der Rahmen ausgewählter Clips; der Wert rückt neben den Ring.
+        const bool isSelected = selectedTempoPoint == static_cast<int> (i);
+
+        if (isSelected)
         {
             g.setColour (theme::textPrimary);
             g.drawEllipse (
                 juce::Rectangle<float> (selectionRingRadius * 2.0f, selectionRingRadius * 2.0f).withCentre (centre), 1.5f);
         }
+
         g.setColour (theme::textPrimary);
         g.drawText (juce::String (point.bpm, 1) + (point.ramp ? " /" : ""),
-                    juce::Rectangle<float> (centre.x + selectionRingRadius + 2.0f,
+                    juce::Rectangle<float> (centre.x + (isSelected ? selectionRingRadius : pointRadius) + 2.0f,
                                             tempoLaneHeight > laneHeight ? centre.y - static_cast<float> (laneHeight) * 0.5f
                                                                          : static_cast<float> (area.getY()),
                                             60.0f,
