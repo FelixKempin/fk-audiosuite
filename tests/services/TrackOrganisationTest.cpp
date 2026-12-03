@@ -202,6 +202,36 @@ TEST_CASE ("TrackService: Ordner überleben Speichern und Öffnen", "[services][
     REQUIRE (env.trackService.getFolderInfo (*env.trackService.getFolders().front()).collapsed);
 }
 
+TEST_CASE ("TrackService: Ordner-Solo wirkt auf den Inhalt, auch in Unterordnern", "[services][a2][folder]")
+{
+    TestEnvironment env;
+    REQUIRE (env.projectService.createProject (env.tempFolder, "OrdnerSolo").has_value());
+    auto* kick = *env.trackService.createAudioTrack ("Kick");
+    auto* overhead = *env.trackService.createAudioTrack ("Overhead");
+    auto* bass = *env.trackService.createAudioTrack ("Bass");
+    auto* drums = *env.trackService.createFolderTrack ("Drums");
+    auto* cymbals = *env.trackService.createFolderTrack ("Becken");
+    REQUIRE (env.trackService.moveIntoFolder (*kick, drums).has_value());
+    REQUIRE (env.trackService.moveIntoFolder (*cymbals, drums).has_value());
+    REQUIRE (env.trackService.moveIntoFolder (*overhead, cymbals).has_value());
+    REQUIRE (listing (env) == std::vector<juce::String> { "Bass", "[Drums]", ".Kick", ".[Becken]", "..Overhead" });
+    REQUIRE (env.trackService.getTracksInFolder (*drums).size() == 2);
+
+    // Solo am äußeren Ordner: Kick und Overhead (im Unterordner) spielen solo, der Bass nicht.
+    env.trackService.setFolderSolo (*drums, true);
+    REQUIRE (env.trackService.getFolderInfo (*drums).solo);
+    REQUIRE (kick->isSolo (true));
+    REQUIRE (overhead->isSolo (true));
+    REQUIRE_FALSE (bass->isSolo (true));
+    env.trackService.setFolderSolo (*drums, false);
+    REQUIRE_FALSE (kick->isSolo (true));
+
+    // Stumm am Unterordner trifft nur dessen Inhalt.
+    env.trackService.setFolderMuted (*cymbals, true);
+    REQUIRE (overhead->isMuted (true));
+    REQUIRE_FALSE (kick->isMuted (true));
+}
+
 TEST_CASE ("TrackService: frei gewählte Farben für Spur und Ordner, mit Undo und im Projekt gespeichert", "[services][a2][colour]")
 {
     TestEnvironment env;
