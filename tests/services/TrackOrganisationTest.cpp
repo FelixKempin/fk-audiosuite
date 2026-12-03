@@ -201,3 +201,32 @@ TEST_CASE ("TrackService: Ordner überleben Speichern und Öffnen", "[services][
     REQUIRE (listing (env) == std::vector<juce::String> { "[Gesang]" });
     REQUIRE (env.trackService.getFolderInfo (*env.trackService.getFolders().front()).collapsed);
 }
+
+TEST_CASE ("TrackService: frei gewählte Farben für Spur und Ordner, mit Undo und im Projekt gespeichert", "[services][a2][colour]")
+{
+    TestEnvironment env;
+    REQUIRE (env.projectService.createProject (env.tempFolder, "EigeneFarbe").has_value());
+    auto* track = *env.trackService.createAudioTrack ("Gesang");
+    auto* folder = *env.trackService.createFolderTrack ("Ordner");
+    const auto paletteColour = env.trackService.getTrackInfo (*track).colour;
+    const juce::Colour custom (0xff12ab34); // keine Palettenfarbe
+    const juce::Colour customFolder (0xff765432);
+
+    env.trackService.setTrackColour (*track, custom);
+    env.trackService.setFolderColour (*folder, customFolder);
+    REQUIRE (env.trackService.getTrackInfo (*track).colour == custom);
+    REQUIRE (env.projectService.getUndoHistory().done.back() == "Folder color");
+
+    env.projectService.undo();
+    env.projectService.undo();
+    REQUIRE (env.trackService.getTrackInfo (*track).colour == paletteColour);
+    env.projectService.redo();
+    env.projectService.redo();
+
+    REQUIRE (env.projectService.saveProject().has_value());
+    const auto editFile = env.projectService.getEditFile();
+    env.projectService.closeProject();
+    REQUIRE (env.projectService.openProject (editFile).has_value());
+    REQUIRE (env.trackService.getTrackInfo (*env.trackService.getAudioTracks().front()).colour == custom);
+    REQUIRE (env.trackService.getFolderInfo (*env.trackService.getFolders().front()).colour == customFolder);
+}

@@ -75,6 +75,7 @@ if(FK_BUILD_APP)
     ui/NoteDuplicateTest.cpp
     ui/LoopRangeTest.cpp
     ui/TempoMarkerTest.cpp
+    ui/TrackColourTest.cpp
     ui/MediaBrowserSnapshotTest.cpp
     ui/KeyEditorSnapshotTest.cpp
     ui/OperationA8Test.cpp

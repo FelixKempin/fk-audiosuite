@@ -3,6 +3,7 @@
 #include "fk/plugins/i18n/Text.h"
 #include "fk/services/ErrorText.h"
 #include "fk/services/TrackColours.h"
+#include "fk/ui/ColourPicker.h"
 #include "fk/ui/Icons.h"
 #include "fk/ui/Theme.h"
 
@@ -294,6 +295,7 @@ void TrackHeader::showContextMenu()
         remove,
         newFolder,
         outOfFolder,
+        customColour,
         colourBase = 100,
         folderBase = 200
     };
@@ -314,6 +316,13 @@ void TrackHeader::showContextMenu()
         item.isTicked = services::trackPalette()[i] == colour;
         colours.addItem (std::move (item));
     }
+
+    // Freie Farbe: Haken, wenn die Spur keine der Palettenfarben trägt.
+    colours.addSeparator();
+    colours.addItem (customColour,
+                     TRANS ("Custom color..."),
+                     true,
+                     std::ranges::find (services::trackPalette(), colour) == services::trackPalette().end());
 
     juce::PopupMenu menu;
     menu.addItem (rename, TRANS ("Rename"));
@@ -380,6 +389,16 @@ void TrackHeader::showContextMenu()
             {
                 case rename:
                     safeThis->nameLabel.showEditor();
+                    break;
+                case customColour:
+                    // Ein Neuaufbau der Zeilen zerstört diesen Kopf; dann verfällt die Wahl.
+                    ColourPicker::show (safeThis->getScreenBounds(),
+                                        safeThis->colour,
+                                        [safeThis] (juce::Colour chosenColour)
+                                        {
+                                            if (safeThis != nullptr)
+                                                safeThis->tracks.setTrackColour (safeThis->track, chosenColour);
+                                        });
                     break;
                 case duplicate:
                     if (const auto copy = trackService.duplicateTrack (handle); ! copy)

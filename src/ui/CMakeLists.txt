@@ -18,6 +18,8 @@ set(FK_UI_SOURCES
   fk/ui/TrackHeader.cpp
   fk/ui/FolderHeader.h
   fk/ui/FolderHeader.cpp
+  fk/ui/ColourPicker.h
+  fk/ui/ColourPicker.cpp
   fk/ui/ClipView.h
   fk/ui/ClipView.cpp
   fk/ui/TrackLane.h
