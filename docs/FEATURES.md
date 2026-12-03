@@ -95,7 +95,7 @@ Spalte **TE** = liefert Tracktion Engine das fertig? *ja* / *teilweise* / *nein*
 | Quantisierung (Raster, Stärke, Swing) | P0 | ja | B3c: Stärke, Swing und Groove aus einem anderen Clip (Quantisier-Optionen im Key Editor) |
 | Step-Eingabe | P2 | nein | B3c fertig: Key Editor „Step“, Akkorde durch gleichzeitiges Halten, Pause/Zurück |
 | Drum-Editor | P1 | nein | B2 fertig: Drum-Maps (GM, FK Drums, eigene als JSON), Rauten, Anschlag ziehen, Quantisieren, F8 |
-| Noten-Transposition, Längen, Legato | P1 | ja | B3a fertig: Key Editor > Funktionen (Transponieren, feste Länge, Legato, Humanize, Anschlag, Doppelte löschen); Listen-Editor (F9) |
+| Noten-Transposition, Längen, Legato | P1 | ja | B3a fertig: Key Editor > Funktionen (Transponieren, feste Länge, Legato, Humanize, Anschlag, Doppelte löschen); Listen-Editor (F9); Noten duplizieren (Strg+D, Button, Alt+Ziehen) seit 2026-12-03 |
 | MIDI-Effekte (Arpeggiator, Chord, Transpose) | P2 | teilweise | B3b fertig: FK Arpeggiator, FK Chord, FK Transpose; MIDI-Inserts sitzen automatisch vor dem Instrument |
 | Akkordspur mit Akkordassistent | P3 | nein | E, Cubase-Alleinstellungsmerkmal |
 | **Signaturspur**: Tempo (Sprung/Rampe), Taktart, Tonart am Raster; Projekttonart | P0 | ja (TempoSequence mit Kurve, PitchSequence) | **fertig 2026-10-09**, `ui/SignatureTrack` |

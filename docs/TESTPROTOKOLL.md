@@ -434,3 +434,14 @@ Automatisch geprüft (hier nicht nötig): Service-Logik, Speichern und Laden, Un
 - [ ] Studio → Language/Sprache → English wählen: Hinweis erscheint, nach Neustart englisch, auch mit deutschem System. `common.json` enthält `"language": "en"`.
 - [ ] Durchklicken auf Deutsch: kein englischer Rest in Menüs, Inspector, Mixer, Export-Dialog, Plugin-Manager, Content-Manager, Key-, Drum- und Listen-Editor; keine abgeschnittenen Beschriftungen (deutsche Texte sind länger).
 - [ ] Ein bestehendes Projekt nach dem Sprachwechsel öffnen: Spuren, Plugins, Automation, Drum-Maps unverändert und spielbar.
+
+## Bearbeitung: Noten, Spuren, Tempo, Loop (2026-12-03)
+
+Automatisch geprüft: Duplizieren im Key Editor (Taste, Button, Raster, Undo, Spielweise), Alt+Ziehen als Kopie.
+
+### Noten duplizieren (Key Editor)
+- [ ] MIDI-Clip öffnen, zwei Noten auswählen, Strg+D: Kopien stehen direkt dahinter und sind ausgewählt; noch einmal Strg+D setzt das Muster fort.
+- [ ] Dasselbe mit dem Button „Duplizieren“ in der Werkzeugleiste des Key Editors.
+- [ ] Strg+Z nimmt je Schritt eine Kopie zurück; im Verlauf steht „Noten duplizieren“.
+- [ ] Ohne ausgewählte Note, Fokus im Notenraster, Clip im Arrangement ausgewählt: Strg+D dupliziert den Clip.
+- [ ] Note mit Alt ziehen: Kopie folgt der Maus, Vorlage bleibt. Hat die Note eine Spielweise, trägt die Kopie sie auch.

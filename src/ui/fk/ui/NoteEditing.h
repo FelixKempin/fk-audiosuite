@@ -41,6 +41,11 @@ public:
     void removeNotes (const std::vector<int>& noteIndices);
     void removeSelection();
 
+    /// Kopie der Auswahl direkt hinter ihrem Ende (Strg+D), Abstände untereinander bleiben. Liegt das
+    /// Ende nicht auf dem Raster, beginnt die Kopie am nächsten Rasterschritt, damit sich ein Muster
+    /// im Takt wiederholt. Die Kopien sind danach ausgewählt; ein Undo-Schritt.
+    void duplicateSelection (double gridBeats);
+
     /// Ändert jede ausgewählte Note mit change (Transponieren, Verschieben ...), ein Undo-Schritt.
     void changeSelection (const std::function<void (services::EditableNote&)>& change, const juce::String& actionName);
 

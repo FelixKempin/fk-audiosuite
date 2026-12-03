@@ -741,6 +741,8 @@ countries: de at ch li lu
 "Click selects, Ctrl/Shift extends, dragging moves (Alt: copies), edges trim, Ctrl+Shift+drag changes the velocity. Pencil: click places, dragging extends. Del deletes, arrows transpose and move." = "Klick wählt, Strg/Shift erweitert, Ziehen verschiebt (Alt: kopiert), Ränder trimmen, Strg+Shift+Ziehen ändert die Anschlagsstärke. Stift: Klick setzt, Ziehen verlängert. Entf löscht, Pfeile transponieren und verschieben."
 "Insert note" = "Note einfügen"
 "Copy notes" = "Noten kopieren"
+"Duplicate notes" = "Noten duplizieren"
+"Duplicate: copy the selected notes right after the selection (Ctrl+D). Alt+drag drags a copy" = "Duplizieren: kopiert die ausgewählten Noten direkt hinter die Auswahl (Strg+D). Alt+Ziehen zieht eine Kopie"
 "Change velocity" = "Anschlag ändern"
 "Move notes" = "Noten verschieben"
 "Trim notes" = "Noten trimmen"

@@ -25,8 +25,9 @@ namespace fk::ui
 /// - Ziehen verschiebt alle ausgewählten Noten, mit Alt als Kopie; die Ränder trimmen Anfang
 ///   oder Ende; Strg+Shift+Ziehen nach oben/unten ändert die Anschlagsstärke.
 /// - Stift: Klick setzt eine Note in der eingestellten Länge, Ziehen nach rechts verlängert sie.
-/// - Tasten: Entf löscht, Strg+A wählt alles, Pfeil hoch/runter transponiert (Shift = Oktave),
-///   Pfeil links/rechts verschiebt um einen Rasterschritt.
+/// - Tasten: Entf löscht, Strg+A wählt alles, Strg+D dupliziert die Auswahl direkt dahinter,
+///   Pfeil hoch/runter transponiert (Shift = Oktave), Pfeil links/rechts verschiebt um einen
+///   Rasterschritt.
 /// Jede Aktion ist ein Undo-Schritt im MidiClipService; die Auswahl überlebt die Änderung.
 class NoteGrid final : public juce::Component, public juce::SettableTooltipClient
 {
@@ -81,6 +82,9 @@ public:
     /// Indizes der ausgewählten Noten (Stand des aktuellen Clips).
     [[nodiscard]] std::vector<int> getSelectedNotes() const;
     void selectAll();
+
+    /// Ausgewählte Noten direkt hinter die Auswahl kopieren (Strg+D, Button im Key Editor).
+    void duplicateSelection();
 
     void resized() override;
     void paintOverChildren (juce::Graphics& g) override;

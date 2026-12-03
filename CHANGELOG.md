@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+- **Key Editor: Noten duplizieren.** Strg+D oder der neue Button in der Werkzeugleiste des Editors
+  kopiert die ausgewählten Noten direkt hinter die Auswahl (am nächsten Rasterschritt); die Kopien
+  sind danach ausgewählt, sodass sich ein Muster durch Wiederholen fortsetzen lässt. Kopien, auch
+  die mit Alt+Ziehen, behalten jetzt die Spielweise ihrer Vorlage.
 - **Startkarte:** Beim Start liegt eine Karte über dem Fenster: Logo, Version und Build, Links zur
   Website, zum Changelog und zum Quellcode, die Feedback-Adresse `report@fk-audiosuite.com` und
   darunter FK Rig, FK Grand, FK Drums und FK Wave mit Logo und Link (Deutsch oder Englisch nach der

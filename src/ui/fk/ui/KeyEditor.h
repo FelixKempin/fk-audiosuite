@@ -73,6 +73,9 @@ public:
     /// Für Tests: die Artikulations-Lane.
     [[nodiscard]] ArticulationLane& getArticulationLane() noexcept { return articulationLane; }
 
+    /// Für Tests: das Notenraster.
+    [[nodiscard]] NoteGrid& getNoteGrid() noexcept { return grid; }
+
     explicit KeyEditor (Services services);
     ~KeyEditor() override;
 
@@ -125,6 +128,7 @@ private:
     juce::ComboBox lengthBox; ///< Länge neuer Noten; erster Eintrag "wie Raster"
     IconButton quantiseButton;
     IconButton functionsButton; ///< MIDI-Funktionen: Länge, Legato, Transponieren, Humanize, Anschlag
+    IconButton duplicateButton; ///< Auswahl direkt dahinter kopieren (Strg+D)
     IconButton quantiseOptionsButton; ///< Stärke, Swing, Groove
     IconButton stepInputButton;       ///< Step-Eingabe ein/aus
     IconButton stepBackButton;        ///< Step-Cursor einen Schritt zurück

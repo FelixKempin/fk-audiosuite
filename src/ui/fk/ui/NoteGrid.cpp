@@ -98,6 +98,11 @@ void NoteGrid::selectAll()
     editing.selectAll();
 }
 
+void NoteGrid::duplicateSelection()
+{
+    editing.duplicateSelection (gridBeats);
+}
+
 void NoteGrid::setArticulationSymbols (std::map<juce::String, juce::String> symbols)
 {
     articulationSymbols = std::move (symbols);
@@ -425,6 +430,13 @@ bool NoteGrid::keyPressed (const juce::KeyPress& keyPress)
     if (keyPress == juce::KeyPress ('a', juce::ModifierKeys::ctrlModifier, 0))
     {
         editing.selectAll();
+        return true;
+    }
+
+    // Mit Auswahl hier duplizieren; ohne Auswahl geht die Taste weiter an die Clips im Arrangement.
+    if (keyPress == juce::KeyPress ('d', juce::ModifierKeys::ctrlModifier, 0) && ! editing.getSelection().empty())
+    {
+        editing.duplicateSelection (gridBeats);
         return true;
     }
 

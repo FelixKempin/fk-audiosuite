@@ -71,6 +71,8 @@ if(FK_BUILD_APP)
     ui/SampleEditorSnapshotTest.cpp
     ui/ArrangeViewClipEditTest.cpp
     ui/NoteDragTest.cpp
+    ui/UiTestSupport.h
+    ui/NoteDuplicateTest.cpp
     ui/MediaBrowserSnapshotTest.cpp
     ui/KeyEditorSnapshotTest.cpp
     ui/OperationA8Test.cpp
