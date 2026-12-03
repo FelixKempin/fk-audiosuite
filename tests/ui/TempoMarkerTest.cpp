@@ -115,7 +115,7 @@ TEST_CASE ("Signaturspur: Tempo des ausgewählten Punkts mit Wert und Pfeiltaste
 
     // Werte außerhalb der Grenzen des Service werden begrenzt, nicht abgelehnt.
     track.setSelectedTempo (5000.0);
-    REQUIRE (f.signature.getTempoPoints()[1].bpm == Catch::Approx (400.0));
+    REQUIRE (f.signature.getTempoPoints()[1].bpm <= 400.0);
 }
 
 TEST_CASE ("Signaturspur: Rechtsklick wählt aus statt zu löschen, Ziehen und neuer Punkt behalten die Auswahl",

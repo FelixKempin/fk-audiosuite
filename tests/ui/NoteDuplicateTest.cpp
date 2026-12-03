@@ -63,6 +63,8 @@ TEST_CASE ("Key Editor: Strg+D und der Button duplizieren die Auswahl direkt dah
 
     fk::ui::KeyEditor editor ({ midiClips, controllers, preview, transport, env.timelineService, signature });
     editor.setSize (1200, 700);
+    editor.addToDesktop (0); // der Klick ins Raster holt den Tastaturfokus, das braucht ein sichtbares Fenster
+    editor.setVisible (true);
     editor.setClip (clipId);
     auto& grid = editor.getNoteGrid();
     grid.setTool (fk::ui::Tool::select);
@@ -165,6 +167,7 @@ TEST_CASE ("Key Editor: Alt+Ziehen legt eine Kopie ab, die Vorlage bleibt", "[ui
     grid.setTool (fk::ui::Tool::select);
     grid.setGridBeats (0.25);
     grid.setClip (*midiClips.getClip (clipId));
+    grid.addToDesktop (0); // der Klick holt den Tastaturfokus, das braucht ein Fenster
 
     // Zwei Schläge nach rechts und zwei Zeilen nach oben, mit Alt.
     const auto from = centreOf (grid, midiClips.getClip (clipId)->notes.front());
