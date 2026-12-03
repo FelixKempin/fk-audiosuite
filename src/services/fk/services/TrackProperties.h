@@ -21,6 +21,7 @@ inline const juce::Identifier midiProgram ("fkMidiProgram");   ///< Programm 0..
 inline const juce::Identifier midiBank ("fkMidiBank");         ///< Bank 0..16383 (-1 = keine), externe MIDI-Spur
 inline const juce::Identifier drumMap ("fkDrumMap");           ///< Drum-Map der Spur; leer = automatisch, "-" = keine
 inline const juce::Identifier samplerRegions ("fkSamplerRegions"); ///< Sampler-Spur: Samples und Noten als JSON
+inline const juce::Identifier height ("fkHeight"); ///< eigene Zeilenhöhe im Arrangement in Pixeln (Ansicht, ohne Undo)
 inline const juce::Identifier
     automationLanes ("fkAutomationLanes"); ///< Parameter-IDs der Automationsspuren, "|"-getrennt, "-" = keiner
 

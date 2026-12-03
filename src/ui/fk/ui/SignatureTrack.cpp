@@ -117,7 +117,14 @@ SignatureTrack::SignatureTrack (services::SignatureService& signatureService,
                                 services::TimelineService& timelineService)
     : signature (signatureService)
     , timeline (timelineService)
+    , heightHandle (TRANS ("Drag: make the tempo lane taller or lower, double-click: default height"))
 {
+    heightHandle.setComponentID ("signatureHeightHandle"); // für Tests
+    heightHandle.onDragStarted = [this] { tempoLaneHeightAtDragStart = tempoLaneHeight; };
+    heightHandle.onDragged = [this] (int distanceY) { setTempoLaneHeight (tempoLaneHeightAtDragStart + distanceY); };
+    heightHandle.onReset = [this] { setTempoLaneHeight (services::SignatureService::minTempoLaneHeight); };
+    addAndMakeVisible (heightHandle);
+
     setTooltip (
         TRANS ("Signature track: click sets tempo, time signature or key on the grid. Tempo point: click selects (Del removes, Enter or arrow keys change the tempo), drag (time/BPM), double-click jump/ramp, right-click: menu"));
     setWantsKeyboardFocus (true); // der Klick holt den Fokus: Entf, Enter und Pfeiltasten gelten dem ausgewählten Punkt
@@ -141,8 +148,45 @@ void SignatureTrack::signatureChanged()
     refresh();
 }
 
+int SignatureTrack::getPreferredHeight() const
+{
+    return tempoLaneHeight + laneHeight * (numLanes - 1);
+}
+
+void SignatureTrack::setTempoLaneHeight (int height)
+{
+    signature.setTempoLaneHeight (height);
+    const int stored = signature.getTempoLaneHeight();
+
+    if (stored == tempoLaneHeight)
+        return;
+
+    tempoLaneHeight = stored;
+
+    if (onHeightChanged)
+        onHeightChanged();
+
+    repaint();
+}
+
+void SignatureTrack::resized()
+{
+    // Griff an der Unterkante, nur unter den Lagennamen: Rechts davon gehört die Kante der Tonartlage.
+    heightHandle.setBounds (
+        0, getHeight() - TrackHeightHandle::thickness, theme::trackHeaderWidth, TrackHeightHandle::thickness);
+}
+
 void SignatureTrack::refresh()
 {
+    // Anderes Projekt, andere Höhe der Tempolage.
+    if (const int stored = signature.getTempoLaneHeight(); stored != tempoLaneHeight)
+    {
+        tempoLaneHeight = stored;
+
+        if (onHeightChanged)
+            onHeightChanged();
+    }
+
     tempoPoints = signature.getTempoPoints();
     timeSignaturePoints = signature.getTimeSignaturePoints();
     keyPoints = signature.getKeyPoints();
@@ -237,14 +281,21 @@ int SignatureTrack::findTempoPointNear (double seconds) const
 
 SignatureTrack::Lane SignatureTrack::laneAt (int y) const
 {
-    return static_cast<Lane> (juce::jlimit (0, numLanes - 1, y / laneHeight));
+    if (y < tempoLaneHeight)
+        return Lane::tempo;
+
+    return y < tempoLaneHeight + laneHeight ? Lane::timeSignature : Lane::key;
 }
 
 juce::Rectangle<int> SignatureTrack::laneArea (Lane lane) const
 {
-    return {
-        theme::trackHeaderWidth, static_cast<int> (lane) * laneHeight, getWidth() - theme::trackHeaderWidth, laneHeight
-    };
+    // Die Tempolage ist die oberste und als einzige in der Höhe veränderlich.
+    const int width = getWidth() - theme::trackHeaderWidth;
+
+    if (lane == Lane::tempo)
+        return { theme::trackHeaderWidth, 0, width, tempoLaneHeight };
+
+    return { theme::trackHeaderWidth, tempoLaneHeight + (static_cast<int> (lane) - 1) * laneHeight, width, laneHeight };
 }
 
 int SignatureTrack::xForSeconds (double seconds) const
@@ -326,11 +377,12 @@ void SignatureTrack::paint (juce::Graphics& g)
         g.setColour (i % 2 == 0 ? theme::backgroundInput : theme::backgroundBase);
         g.fillRect (laneArea (lane));
         g.setColour (theme::textSecondary);
-        g.drawText (
-            juce::translate (names[i]),
-            juce::Rectangle<int> (
-                theme::spacingMedium + theme::spacingSmall, i * laneHeight, theme::trackHeaderWidth, laneHeight),
-            juce::Justification::centredLeft);
+        g.drawText (juce::translate (names[i]),
+                    juce::Rectangle<int> (theme::spacingMedium + theme::spacingSmall,
+                                          laneArea (lane).getY(),
+                                          theme::trackHeaderWidth,
+                                          laneArea (lane).getHeight()),
+                    juce::Justification::centredLeft);
     }
 
     paintTempoLane (g);
@@ -394,7 +446,8 @@ void SignatureTrack::paintTempoLane (juce::Graphics& g)
         g.setColour (theme::textPrimary);
         g.drawText (juce::String (point.bpm, 1) + (point.ramp ? " /" : ""),
                     juce::Rectangle<float> (centre.x + pointRadius + 2.0f,
-                                            static_cast<float> (area.getY()),
+                                            tempoLaneHeight > laneHeight ? centre.y - static_cast<float> (laneHeight) * 0.5f
+                                                                         : static_cast<float> (area.getY()),
                                             60.0f,
                                             static_cast<float> (laneHeight)),
                     juce::Justification::centredLeft);

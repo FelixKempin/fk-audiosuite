@@ -124,6 +124,11 @@ enum MenuItem
     itemZoomSelection,
     itemZoomIn,
     itemZoomOut,
+    itemTracksLarger,
+    itemTracksSmaller,
+    itemTrackHeightSmall,
+    itemTrackHeightMedium,
+    itemTrackHeightLarge,
     itemOverview,
     itemCut,
     itemCopy,
@@ -234,8 +239,8 @@ ProjectComponent::ProjectComponent (UiServices uiServices)
     , nudgeLeftButton (Icon::nudgeLeft, TRANS ("Move selected clips one grid step left (Ctrl+Left)"))
     , nudgeRightButton (Icon::nudgeRight, TRANS ("Move selected clips one grid step right (Ctrl+Right)"))
     , snapButton (Icon::snap, TRANS ("Snap: lock to the grid"))
-    , tracksSmallerButton (Icon::tracksSmaller, TRANS ("Tracks smaller"))
-    , tracksLargerButton (Icon::tracksLarger, TRANS ("Tracks larger"))
+    , tracksSmallerButton (Icon::tracksSmaller, TRANS ("Tracks smaller: height of all tracks, own heights are reset"))
+    , tracksLargerButton (Icon::tracksLarger, TRANS ("Tracks larger: height of all tracks, own heights are reset"))
     , trackVisibilityButton (Icon::eye, TRANS ("Show and hide tracks (hidden ones keep playing)"))
     , inspectorButton (Icon::inspector, TRANS ("Inspector on/off: details of the selected track (F2)"))
     , lowerZoneButton (Icon::lowerZone,
@@ -375,8 +380,8 @@ ProjectComponent::ProjectComponent (UiServices uiServices)
     snapButton.setClickingTogglesState (true);
     snapButton.setToggleState (true, juce::dontSendNotification);
     snapButton.onClick = [this] { arrangeView.setSnapEnabled (snapButton.getToggleState()); };
-    tracksSmallerButton.onClick = [this] { arrangeView.setTrackHeight (arrangeView.getTrackHeight() - 16); };
-    tracksLargerButton.onClick = [this] { arrangeView.setTrackHeight (arrangeView.getTrackHeight() + 16); };
+    tracksSmallerButton.onClick = [this] { performCommand (Command::tracksSmaller); };
+    tracksLargerButton.onClick = [this] { performCommand (Command::tracksLarger); };
     trackVisibilityButton.onClick = [this] { showTrackVisibilityMenu(); };
 
     inspectorButton.setClickingTogglesState (true);
@@ -954,6 +959,12 @@ bool ProjectComponent::performCommand (Command command)
             if (! arrangeView.zoomToSelection())
                 showError (TRANS ("Nothing selected: select clips or a range first."));
             break;
+        case Command::tracksLarger:
+        case Command::tracksSmaller:
+            arrangeView.setTrackHeight (arrangeView.getTrackHeight() + (command == Command::tracksLarger
+                                                                            ? ArrangeView::trackHeightStep
+                                                                            : -ArrangeView::trackHeightStep));
+            break;
 
         case Command::inspector:
             inspectorButton.triggerClick();
@@ -1021,6 +1032,8 @@ void ProjectComponent::updateShortcutTooltips()
         { &nudgeRightButton, Command::nudgeRight },
         { &overviewButton, Command::overview },
         { &inspectorButton, Command::inspector },
+        { &tracksSmallerButton, Command::tracksSmaller },
+        { &tracksLargerButton, Command::tracksLarger },
     };
 
     for (const auto& [button, command] : buttons)
@@ -2083,6 +2096,24 @@ juce::PopupMenu ProjectComponent::getMenuForIndex (int menuIndex, const juce::St
                          Icon::minus,
                          keyBindings.menuText (TRANS ("Zoom out"), Command::zoomOut),
                          hasProject);
+            {
+                // Senkrecht: Höhe aller Spuren, in Stufen oder als feste Größe (Haken an der aktuellen).
+                const int height = arrangeView.getTrackHeight();
+                juce::PopupMenu heights;
+                addIconItem (heights,
+                             itemTracksLarger,
+                             Icon::tracksLarger,
+                             keyBindings.menuText (TRANS ("Tracks larger"), Command::tracksLarger));
+                addIconItem (heights,
+                             itemTracksSmaller,
+                             Icon::tracksSmaller,
+                             keyBindings.menuText (TRANS ("Tracks smaller"), Command::tracksSmaller));
+                heights.addSeparator();
+                heights.addItem (itemTrackHeightSmall, TRANS ("Small"), true, height == ArrangeView::smallTrackHeight);
+                heights.addItem (itemTrackHeightMedium, TRANS ("Medium"), true, height == ArrangeView::mediumTrackHeight);
+                heights.addItem (itemTrackHeightLarge, TRANS ("Large"), true, height == ArrangeView::largeTrackHeight);
+                menu.addSubMenu (TRANS ("Track height (all tracks)"), heights, hasProject);
+            }
             break;
 
         case transportMenu:
@@ -2557,6 +2588,21 @@ void ProjectComponent::menuItemSelected (int menuItemId, int)
         case itemZoomIn:
         case itemZoomOut:
             arrangeView.zoomStep (menuItemId == itemZoomIn);
+            break;
+        case itemTracksLarger:
+            performCommand (Command::tracksLarger);
+            break;
+        case itemTracksSmaller:
+            performCommand (Command::tracksSmaller);
+            break;
+        case itemTrackHeightSmall:
+            arrangeView.setTrackHeight (ArrangeView::smallTrackHeight);
+            break;
+        case itemTrackHeightMedium:
+            arrangeView.setTrackHeight (ArrangeView::mediumTrackHeight);
+            break;
+        case itemTrackHeightLarge:
+            arrangeView.setTrackHeight (ArrangeView::largeTrackHeight);
             break;
         case itemStudioConnections:
             StudioConnectionsDialog::show (services.tracks);

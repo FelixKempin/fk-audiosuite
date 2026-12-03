@@ -2,6 +2,7 @@
 
 #include "fk/services/SignatureService.h"
 #include "fk/services/TimelineService.h"
+#include "fk/ui/TrackHeightHandle.h"
 #include "fk/ui/TrackLane.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -20,6 +21,8 @@ namespace fk::ui
 /// senkrecht BPM) und per Doppelklick zwischen Sprung und Rampe umschalten; der ausgewählte Punkt
 /// wird mit Entf entfernt, sein Tempo mit Enter (Zahlenfeld) oder den Pfeiltasten geändert, und
 /// der Rechtsklick öffnet dasselbe als Menü. Links stehen die Lagennamen in Spurkopf-Breite.
+/// Die Tempolage lässt sich an der Unterkante der Signaturspur (unter den Lagennamen) höher ziehen,
+/// damit Tempoverläufe genauer zu zeichnen sind; die Höhe liegt im Projekt.
 class SignatureTrack final : public juce::Component,
                              public juce::SettableTooltipClient,
                              private services::SignatureService::Listener
@@ -27,7 +30,16 @@ class SignatureTrack final : public juce::Component,
 public:
     static constexpr int laneHeight = 18;
     static constexpr int numLanes = 3;
-    static constexpr int totalHeight = laneHeight * numLanes;
+    static constexpr int totalHeight = laneHeight * numLanes; ///< mit der kleinsten Tempolage
+
+    /// Die Höhe der Tempolage hat sich geändert (Ziehen, Projektwechsel): Das Arrangement ordnet neu.
+    std::function<void()> onHeightChanged;
+
+    /// Höhe, die die Signaturspur gerade braucht: Tempolage aus dem Projekt plus Taktart und Tonart.
+    [[nodiscard]] int getPreferredHeight() const;
+
+    /// Höhe der Tempolage setzen (Ziehen am Griff; der Service begrenzt).
+    void setTempoLaneHeight (int height);
 
     /// Eine Aktion wurde abgelehnt (zum Beispiel: der erste Tempopunkt bleibt); Text für den Benutzer.
     std::function<void (const juce::String& message)> onError;
@@ -48,6 +60,7 @@ public:
     void setSelectedTempo (double bpm);
 
     void paint (juce::Graphics& g) override;
+    void resized() override;
     void mouseDown (const juce::MouseEvent& event) override;
     void mouseDrag (const juce::MouseEvent& event) override;
     void mouseUp (const juce::MouseEvent& event) override;
@@ -100,6 +113,9 @@ private:
     std::vector<services::KeyPointInfo> keyPoints;
     std::optional<TempoDrag> tempoDrag;
     int selectedTempoPoint = -1;
+    TrackHeightHandle heightHandle;
+    int tempoLaneHeight = laneHeight;
+    int tempoLaneHeightAtDragStart = laneHeight;
     double minBpm = 40.0;
     double maxBpm = 200.0;
 

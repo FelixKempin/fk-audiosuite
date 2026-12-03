@@ -230,3 +230,56 @@ TEST_CASE ("TrackService: frei gewählte Farben für Spur und Ordner, mit Undo u
     REQUIRE (env.trackService.getTrackInfo (*env.trackService.getAudioTracks().front()).colour == custom);
     REQUIRE (env.trackService.getFolderInfo (*env.trackService.getFolders().front()).colour == customFolder);
 }
+
+TEST_CASE ("TrackService: Spurhöhen einzeln und für alle, ohne Undo-Schritt, im Projekt gespeichert", "[services][a2][height]")
+{
+    using fk::services::TrackService;
+    TestEnvironment env;
+
+    // Ohne Projekt gilt der Standard.
+    REQUIRE (env.trackService.getGlobalTrackHeight() == TrackService::defaultTrackHeight);
+
+    REQUIRE (env.projectService.createProject (env.tempFolder, "Hoehen").has_value());
+    auto* first = *env.trackService.createAudioTrack ("Eins");
+    auto* second = *env.trackService.createAudioTrack ("Zwei");
+    const auto undoSteps = env.projectService.getUndoHistory().done.size();
+
+    // Neue Spuren haben keine eigene Höhe; es gilt die Höhe aller Spuren.
+    REQUIRE (env.trackService.getTrackHeight (*first) == 0);
+    REQUIRE (env.trackService.getGlobalTrackHeight() == TrackService::defaultTrackHeight);
+
+    env.trackService.setTrackHeight (*first, 130);
+    REQUIRE (env.trackService.getTrackHeight (*first) == 130);
+    REQUIRE (env.trackService.getTrackHeight (*second) == 0);
+
+    // Grenzen: nie kleiner als der Spurkopf braucht, nie riesig.
+    env.trackService.setTrackHeight (*second, 5);
+    REQUIRE (env.trackService.getTrackHeight (*second) == TrackService::minTrackHeight);
+    env.trackService.setTrackHeight (*second, 5000);
+    REQUIRE (env.trackService.getTrackHeight (*second) == TrackService::maxTrackHeight);
+    env.trackService.setTrackHeight (*second, 0);
+    REQUIRE (env.trackService.getTrackHeight (*second) == 0);
+
+    env.trackService.setGlobalTrackHeight (88);
+    REQUIRE (env.trackService.getGlobalTrackHeight() == 88);
+    REQUIRE (env.trackService.getTrackHeight (*first) == 0); // "alle Spuren" nimmt eigene Höhen zurück
+    env.trackService.setTrackHeight (*first, 150);
+
+    // Ansicht, kein Undo-Schritt.
+    REQUIRE (env.projectService.getUndoHistory().done.size() == undoSteps);
+
+    REQUIRE (env.projectService.saveProject().has_value());
+    const auto editFile = env.projectService.getEditFile();
+    env.projectService.closeProject();
+    REQUIRE (env.projectService.openProject (editFile).has_value());
+    const auto reopened = env.trackService.getAudioTracks();
+    REQUIRE (env.trackService.getGlobalTrackHeight() == 88);
+    REQUIRE (env.trackService.getTrackHeight (*reopened[0]) == 150);
+    REQUIRE (env.trackService.getTrackHeight (*reopened[1]) == 0);
+
+    // Wie das Zuklappen von Ordnern gilt eine andere Höhe nicht als Änderung am Projekt.
+    REQUIRE_FALSE (env.projectService.isModified());
+    env.trackService.setTrackHeight (*reopened[1], 100);
+    env.trackService.setGlobalTrackHeight (120);
+    REQUIRE_FALSE (env.projectService.isModified());
+}

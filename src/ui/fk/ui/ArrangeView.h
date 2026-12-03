@@ -20,6 +20,7 @@
 #include "fk/ui/TimeRuler.h"
 #include "fk/ui/Tool.h"
 #include "fk/ui/TrackHeader.h"
+#include "fk/ui/TrackHeightHandle.h"
 #include "fk/ui/TrackLane.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -35,7 +36,8 @@ namespace fk::ui
 
 /// Projektzone (UI_CONCEPT.md §2): Lineal oben, darunter pro Spur Kopf und Zeitachse,
 /// Positionszeiger darüber, horizontale Bildlaufleiste unten. Zoom mit Strg+Mausrad,
-/// horizontal rollen mit Shift+Mausrad.
+/// horizontal rollen mit Shift+Mausrad, Höhe aller Spuren mit Alt+Mausrad. Die Unterkante eines
+/// Spurkopfs lässt sich ziehen: Diese Spur bekommt eine eigene Höhe.
 class ArrangeView final : public juce::Component,
                           public juce::FileDragAndDropTarget,
                           public juce::DragAndDropTarget, // aus dem Medien-Browser
@@ -101,11 +103,22 @@ public:
     void setTool (Tool tool);
     [[nodiscard]] TimeMapping getTimeMapping() const noexcept;
 
-    /// Spurhöhe in Pixeln (56 kompakt, 72 normal, 120 groß); Wert wird begrenzt.
+    /// Höhe aller Spuren in Pixeln (56 klein, 72 mittel, 120 groß); Wert wird begrenzt. Eigene
+    /// Höhen einzelner Spuren entfallen dabei. Die Höhe liegt im Projekt (TrackService).
     void setTrackHeight (int height);
-    [[nodiscard]] int getTrackHeight() const noexcept;
-    static constexpr int minTrackHeight = 56;
+    [[nodiscard]] int getTrackHeight() const;
+    static constexpr int minTrackHeight = services::TrackService::minTrackHeight;
     static constexpr int maxTrackHeight = 160;
+    static constexpr int smallTrackHeight = minTrackHeight;
+    static constexpr int mediumTrackHeight = services::TrackService::defaultTrackHeight;
+    static constexpr int largeTrackHeight = 120;
+    static constexpr int trackHeightStep = 16;
+
+    /// Eigene Höhe einer Spur (Ziehen an der Unterkante ihres Kopfs); 0 nimmt sie zurück.
+    void setRowHeight (services::TrackHandle& track, int height);
+
+    /// Höhe, in der die Spur gerade gezeigt wird (eigene oder die aller Spuren), ohne Take- und Automationslagen.
+    [[nodiscard]] int getRowHeight (services::TrackHandle& track) const;
 
     /// Automationsspur einer Spur auf- oder zuklappen (Button im Spurkopf ruft dasselbe).
     void setAutomationShown (services::TrackHandle* track, bool shown);
@@ -211,6 +224,8 @@ private:
         services::TrackHandle* track = nullptr;
         std::unique_ptr<TrackHeader> header;
         std::unique_ptr<TrackLane> lane;
+        std::unique_ptr<TrackHeightHandle> heightHandle; ///< Griff an der Unterkante des Kopfs
+        int heightAtDragStart = 0;
         /// Eine Automationslage: Kopf links, Kurve rechts; nur sichtbar, wenn aufgeklappt.
         struct Lane
         {
@@ -332,7 +347,6 @@ private:
     std::optional<DropPreview> dropPreview;
     [[nodiscard]] DropPreview previewFor (int x, int y) const;
     [[nodiscard]] DropPreview previewFor (int x, int y, services::TrackKind wantedKind) const;
-    int trackHeight = theme::trackHeight;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ArrangeView)
 };

@@ -8,6 +8,7 @@ namespace fk::services
 
 namespace
 {
+const juce::Identifier tempoLaneHeightProperty ("fkTempoLaneHeight"); // am Edit (Ansicht, ohne Undo)
 constexpr double minTempoBpm = 20.0;
 constexpr double maxTempoBpm = 400.0;
 
@@ -123,6 +124,24 @@ double SignatureService::getTempoAt (double seconds) const
 {
     const auto* edit = projectService.getEdit();
     return edit != nullptr ? edit->tempoSequence.getBpmAt (te::TimePosition::fromSeconds (seconds)) : 120.0;
+}
+
+int SignatureService::getTempoLaneHeight() const
+{
+    const auto* edit = projectService.getEdit();
+
+    if (edit == nullptr)
+        return minTempoLaneHeight;
+
+    const int stored = edit->state.getProperty (tempoLaneHeightProperty, minTempoLaneHeight);
+    return juce::jlimit (minTempoLaneHeight, maxTempoLaneHeight, stored);
+}
+
+void SignatureService::setTempoLaneHeight (int height)
+{
+    if (auto* edit = projectService.getEdit())
+        edit->state.setProperty (
+            tempoLaneHeightProperty, juce::jlimit (minTempoLaneHeight, maxTempoLaneHeight, height), nullptr);
 }
 
 core::Result<int> SignatureService::insertTempoPoint (double seconds, double bpm, bool ramp)

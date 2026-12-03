@@ -91,6 +91,12 @@ public:
     explicit SignatureService (ProjectService& projectService);
     ~SignatureService() override;
 
+    // Höhe der Tempolage in der Signaturspur. Ansicht: kein Undo-Schritt, wird mit dem Projekt gespeichert.
+    static constexpr int minTempoLaneHeight = 18;
+    static constexpr int maxTempoLaneHeight = 240;
+    [[nodiscard]] int getTempoLaneHeight() const;
+    void setTempoLaneHeight (int height);
+
     // Tempo
     [[nodiscard]] std::vector<TempoPointInfo> getTempoPoints() const;
     [[nodiscard]] double getTempoAt (double seconds) const;

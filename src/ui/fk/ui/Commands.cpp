@@ -74,6 +74,8 @@ const std::vector<CommandInfo> commandTable {
     { Command::zoomOut, "zoomOut", NEEDS_TRANS ("Zoom Out"), zoom, { "g" } },
     { Command::zoomProject, "zoomProject", NEEDS_TRANS ("Show Entire Project"), zoom, { "shift + F" } },
     { Command::zoomSelection, "zoomSelection", NEEDS_TRANS ("Zoom to Selection"), zoom, { "alt + S" } },
+    { Command::tracksLarger, "tracksLarger", NEEDS_TRANS ("Tracks Larger"), zoom, { "shift + H" } },
+    { Command::tracksSmaller, "tracksSmaller", NEEDS_TRANS ("Tracks Smaller"), zoom, { "shift + G" } },
 
     { Command::inspector, "inspector", NEEDS_TRANS ("Inspector On/Off"), view, { "F2" } },
     { Command::mixer, "mixer", NEEDS_TRANS ("MixConsole"), view, { "F3" } },

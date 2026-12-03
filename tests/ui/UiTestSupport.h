@@ -62,6 +62,21 @@ drag (juce::Component& target, juce::Point<int> from, juce::Point<int> to, juce:
     target.mouseUp (mouseEventIn (target, to, from, mods));
 }
 
+/// Kind (beliebig tief) mit dieser Komponenten-Kennung; nullptr, wenn keins.
+inline juce::Component* findById (juce::Component& root, const juce::String& id)
+{
+    for (auto* child : root.getChildren())
+    {
+        if (child->getComponentID() == id)
+            return child;
+
+        if (auto* found = findById (*child, id))
+            return found;
+    }
+
+    return nullptr;
+}
+
 /// Erstes sichtbare Kind (beliebig tief), dessen Tooltip mit dem Text beginnt; nullptr, wenn keins.
 inline juce::Component* findByTooltipStart (juce::Component& root, const juce::String& tooltipStart)
 {

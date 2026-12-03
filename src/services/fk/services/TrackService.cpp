@@ -21,6 +21,7 @@ namespace
 const juce::Identifier channelsProperty ("fkChannels");
 const juce::Identifier groupProperty ("fkGroup");
 const juce::Identifier collapsedProperty ("fkCollapsed"); // Ordner zugeklappt (Ansicht, ohne Undo)
+const juce::Identifier globalHeightProperty ("fkTrackHeight"); // Höhe aller Spuren, am Edit (Ansicht, ohne Undo)
 constexpr auto masterOutputId = "master";
 constexpr auto deviceOutputPrefix = "device:";
 
@@ -514,6 +515,44 @@ void TrackService::setTrackColour (te::AudioTrack& track, juce::Colour colour)
 {
     projectService.beginUndoStep (TRANS ("Track color"));
     track.setColour (colour);
+}
+
+int TrackService::getTrackHeight (te::AudioTrack& track) const
+{
+    const int stored = track.state.getProperty (trackProperties::height, 0);
+    return stored > 0 ? juce::jlimit (minTrackHeight, maxTrackHeight, stored) : 0;
+}
+
+void TrackService::setTrackHeight (te::AudioTrack& track, int height)
+{
+    if (height <= 0)
+        track.state.removeProperty (trackProperties::height, nullptr);
+    else
+        track.state.setProperty (trackProperties::height, juce::jlimit (minTrackHeight, maxTrackHeight, height), nullptr);
+}
+
+int TrackService::getGlobalTrackHeight() const
+{
+    const auto* edit = projectService.getEdit();
+
+    if (edit == nullptr)
+        return defaultTrackHeight;
+
+    const int stored = edit->state.getProperty (globalHeightProperty, defaultTrackHeight);
+    return juce::jlimit (minTrackHeight, maxTrackHeight, stored);
+}
+
+void TrackService::setGlobalTrackHeight (int height)
+{
+    auto* edit = projectService.getEdit();
+
+    if (edit == nullptr)
+        return;
+
+    edit->state.setProperty (globalHeightProperty, juce::jlimit (minTrackHeight, maxTrackHeight, height), nullptr);
+
+    for (auto* track : te::getAudioTracks (*edit))
+        track->state.removeProperty (trackProperties::height, nullptr);
 }
 
 void TrackService::setHidden (te::AudioTrack& track, bool shouldBeHidden)
@@ -1048,6 +1087,8 @@ void TrackService::valueTreePropertyChanged (juce::ValueTree& tree, const juce::
         markStructureChanged();
     else if (tree.hasType (te::IDs::FOLDERTRACK))
         markContentChanged();
+    else if (property == trackProperties::height)
+        return; // reine Ansicht: Das Arrangement ordnet seine Zeilen selbst neu, niemand sonst zeigt die Höhe
     else if (tree.hasType (te::IDs::TRACK) || isInsideClip (tree) || isInputAssignment (tree))
         markContentChanged();
 }

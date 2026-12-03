@@ -67,6 +67,8 @@ enum class Command
     zoomOut,
     zoomProject,
     zoomSelection,
+    tracksLarger,
+    tracksSmaller,
 
     inspector,
     mixer,
