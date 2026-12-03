@@ -50,6 +50,12 @@ public:
     void setLocatorToPlayhead (bool left);
     void togglePunch();
 
+    /// Loop umschalten; ohne Loop-Bereich bleibt er aus, mit Hinweis über onMessage.
+    void toggleLoop();
+
+    /// Loop-Bereich entfernen (wie Rechtsklick auf den Bereich im Lineal).
+    void clearLoopRange();
+
     /// Retrospektive Aufnahme auslösen (Button und Tastenbefehl); Ergebnis über onMessage.
     void captureRetrospective();
 

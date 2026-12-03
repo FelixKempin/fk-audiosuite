@@ -131,9 +131,24 @@ public:
     [[nodiscard]] double getPreviousBarSeconds (double seconds) const;
 
     [[nodiscard]] bool isLooping() const;
+
+    /// Ohne Loop-Bereich bleibt Loop aus (Tracktion spielt mit leerem Bereich nicht ab).
     void setLooping (bool shouldLoop);
     [[nodiscard]] LoopRange getLoopRange() const;
+
+    /// Ein leerer Bereich (Anfang = Ende) heißt "kein Loop-Bereich" und schaltet Loop ab.
     void setLoopRange (LoopRange range);
+
+    /// true, wenn die Locatoren auseinanderliegen. Kein Loop-Bereich = beide an derselben Stelle
+    /// (neue Projekte: am Projektanfang); das Lineal zeigt dann kein Band.
+    [[nodiscard]] bool hasLoopRange() const;
+
+    /// Entfernt den Loop-Bereich: beide Locatoren an den Projektanfang, Loop und Punch aus
+    /// (beide brauchen den Bereich).
+    void clearLoopRange();
+
+    /// Kürzester Loop-Bereich in Sekunden; darunter gilt er als nicht gesetzt.
+    static constexpr double minLoopLengthSeconds = 0.01;
 
     /// Eigene Zoom-Presets, in den Programmeinstellungen (nicht im Projekt). Ohne Projekt leer.
     [[nodiscard]] std::vector<ZoomPreset> getZoomPresets() const;

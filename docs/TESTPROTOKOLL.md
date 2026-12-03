@@ -437,7 +437,7 @@ Automatisch geprüft (hier nicht nötig): Service-Logik, Speichern und Laden, Un
 
 ## Bearbeitung: Noten, Spuren, Tempo, Loop (2026-12-03)
 
-Automatisch geprüft: Duplizieren im Key Editor (Taste, Button, Raster, Undo, Spielweise), Alt+Ziehen als Kopie.
+Automatisch geprüft: Duplizieren im Key Editor (Taste, Button, Raster, Undo, Spielweise), Alt+Ziehen als Kopie; Loop-Bereich entfernen (Service, Lineal, Loop-Button, Speichern und Öffnen).
 
 ### Noten duplizieren (Key Editor)
 - [ ] MIDI-Clip öffnen, zwei Noten auswählen, Strg+D: Kopien stehen direkt dahinter und sind ausgewählt; noch einmal Strg+D setzt das Muster fort.
@@ -445,3 +445,12 @@ Automatisch geprüft: Duplizieren im Key Editor (Taste, Button, Raster, Undo, Sp
 - [ ] Strg+Z nimmt je Schritt eine Kopie zurück; im Verlauf steht „Noten duplizieren“.
 - [ ] Ohne ausgewählte Note, Fokus im Notenraster, Clip im Arrangement ausgewählt: Strg+D dupliziert den Clip.
 - [ ] Note mit Alt ziehen: Kopie folgt der Maus, Vorlage bleibt. Hat die Note eine Spielweise, trägt die Kopie sie auch.
+
+### Loop-Bereich entfernen
+- [ ] Im Lineal einen Bereich ziehen: blaues Band, Loop-Button an, L und R in der Transportleiste zeigen den Bereich.
+- [ ] Rechtsklick auf das Band: Band weg, Loop-Button aus, L und R stehen beide auf 001.01.000. Der Positionszeiger springt dabei nicht.
+- [ ] Rechtsklick neben dem Band: Bereich bleibt.
+- [ ] Ohne Bereich Loop-Button klicken oder Num / drücken: Button bleibt aus, Hinweis „Kein Loop-Bereich …“; Wiedergabe startet normal.
+- [ ] Bereich ziehen, Punch (I) einschalten, Transport › „Loop-Bereich entfernen“: Punch ist aus, der Menüpunkt danach ausgegraut.
+- [ ] Bereich entfernen, speichern, Projekt neu öffnen: kein Band, Loop aus. Mit Bereich und Loop an gespeichert: beides ist nach dem Öffnen wieder da.
+- [ ] Bearbeiten › Tastaturbefehle: „Loop-Bereich entfernen“ steht unter Transport und lässt sich belegen.

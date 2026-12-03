@@ -20,6 +20,7 @@ enum class Command
     record,
     retrospectiveRecord,
     toggleLoop,
+    clearLoopRange,
     rewindBar,
     forwardBar,
     returnToStart,

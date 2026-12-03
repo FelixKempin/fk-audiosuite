@@ -2,6 +2,12 @@
 
 ## Unveröffentlicht
 
+- **Loop-Bereich entfernen:** Rechtsklick auf den Loop-Bereich im Lineal entfernt ihn (auch
+  Transport › Loop-Bereich entfernen, als Tastaturbefehl belegbar). Ohne Loop-Bereich bleibt Loop
+  aus: Der Loop-Button und die Taste sagen dann, dass erst ein Bereich im Lineal zu ziehen ist,
+  statt dass die Wiedergabe mit einer Warnung stehen bleibt. Punch geht mit dem Bereich aus.
+  Projekte, die „Loop an“ ohne Bereich gespeichert haben, öffnen mit Loop aus. Die Taste für
+  Loop schaltet Punch jetzt ab wie der Button.
 - **Key Editor: Noten duplizieren.** Strg+D oder der neue Button in der Werkzeugleiste des Editors
   kopiert die ausgewählten Noten direkt hinter die Auswahl (am nächsten Rasterschritt); die Kopien
   sind danach ausgewählt, sodass sich ein Muster durch Wiederholen fortsetzen lässt. Kopien, auch

@@ -101,6 +101,7 @@ enum MenuItem
     itemSetLeft,
     itemSetRight,
     itemPunch,
+    itemClearLoopRange,
     itemPreviousMarker,
     itemNextMarker,
     itemAddMarker,
@@ -817,7 +818,10 @@ bool ProjectComponent::performCommand (Command command)
             transportBar.captureRetrospective();
             break;
         case Command::toggleLoop:
-            services.timeline.setLooping (! services.timeline.isLooping());
+            transportBar.toggleLoop();
+            break;
+        case Command::clearLoopRange:
+            transportBar.clearLoopRange();
             break;
         case Command::rewindBar:
         case Command::forwardBar:
@@ -2102,6 +2106,9 @@ juce::PopupMenu ProjectComponent::getMenuForIndex (int menuIndex, const juce::St
             menu.addItem (itemSetRight,
                           keyBindings.menuText (TRANS ("Set right locator to playhead"), Command::setRightLocator),
                           hasProject);
+            menu.addItem (itemClearLoopRange,
+                          keyBindings.menuText (TRANS ("Remove loop range"), Command::clearLoopRange),
+                          hasProject && services.timeline.hasLoopRange());
             menu.addItem (itemPunch,
                           keyBindings.menuText (TRANS ("Punch In/Out"), Command::togglePunch),
                           hasProject,
@@ -2342,6 +2349,9 @@ void ProjectComponent::menuItemSelected (int menuItemId, int)
         case itemSetLeft:
         case itemSetRight:
             transportBar.setLocatorToPlayhead (menuItemId == itemSetLeft);
+            break;
+        case itemClearLoopRange:
+            transportBar.clearLoopRange();
             break;
         case itemPunch:
             transportBar.togglePunch();

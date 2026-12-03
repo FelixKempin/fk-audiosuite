@@ -27,7 +27,7 @@ Spalte **TE** = liefert Tracktion Engine das fertig? *ja* / *teilweise* / *nein*
 | Projekt anlegen, öffnen, speichern, Speichern unter | P0 | ja | Format: Tracktion-Edit (XML) im Projektordner; Speichern unter und zuletzt geöffnet seit 2026-10-12 |
 | Projektordner mit Audio/, Presets/, Backups/ | P0 | teilweise | Ordnerstruktur legen wir fest |
 | Autosave und Backup-Rotation | P0 | nein | **fertig 2026-10-12** (A1) |
-| Transport: Play, Stop, Record, Loop, Return-to-Start | P0 | ja | |
+| Transport: Play, Stop, Record, Loop, Return-to-Start | P0 | ja | Loop-Bereich im Lineal ziehen, Rechtsklick auf den Bereich entfernt ihn (2026-12-03); ohne Bereich bleibt Loop aus |
 | Positionsanzeige Takte/Zeit/Samples/Timecode | P0 | ja | **fertig 2026-10-12** (A3): Takte plus umschaltbare Zeitanzeige |
 | Tempo und Taktart, Tempospur (Änderungen über Zeit) | P0/P1 | ja | Fixes Tempo P0, Tempospur P1 |
 | Metronom (Click), Vorzähler | P0 | ja | **Vorzähler fertig 2026-10-09** (Transport: kein/1 Takt/2 Takte) |

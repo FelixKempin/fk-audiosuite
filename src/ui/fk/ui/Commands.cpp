@@ -23,6 +23,7 @@ const std::vector<CommandInfo> commandTable {
     { Command::record, "record", NEEDS_TRANS ("Record"), transport, { "numpad *", "*" } },
     { Command::retrospectiveRecord, "retrospectiveRecord", NEEDS_TRANS ("Retrospective Record"), transport, { "shift + numpad *" } },
     { Command::toggleLoop, "toggleLoop", NEEDS_TRANS ("Loop On/Off"), transport, { "numpad /", "/" } },
+    { Command::clearLoopRange, "clearLoopRange", NEEDS_TRANS ("Remove Loop Range"), transport, {} },
     { Command::rewindBar, "rewindBar", NEEDS_TRANS ("Rewind (One Bar)"), transport, { "numpad -" } },
     { Command::forwardBar, "forwardBar", NEEDS_TRANS ("Forward (One Bar)"), transport, { "numpad +" } },
     { Command::returnToStart, "returnToStart", NEEDS_TRANS ("Go to Start"), transport, { "home" } },
