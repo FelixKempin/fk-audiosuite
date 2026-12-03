@@ -98,7 +98,7 @@ Spalte **TE** = liefert Tracktion Engine das fertig? *ja* / *teilweise* / *nein*
 | Noten-Transposition, Längen, Legato | P1 | ja | B3a fertig: Key Editor > Funktionen (Transponieren, feste Länge, Legato, Humanize, Anschlag, Doppelte löschen); Listen-Editor (F9); Noten duplizieren (Strg+D, Button, Alt+Ziehen) seit 2026-12-03 |
 | MIDI-Effekte (Arpeggiator, Chord, Transpose) | P2 | teilweise | B3b fertig: FK Arpeggiator, FK Chord, FK Transpose; MIDI-Inserts sitzen automatisch vor dem Instrument |
 | Akkordspur mit Akkordassistent | P3 | nein | E, Cubase-Alleinstellungsmerkmal |
-| **Signaturspur**: Tempo (Sprung/Rampe), Taktart, Tonart am Raster; Projekttonart | P0 | ja (TempoSequence mit Kurve, PitchSequence) | **fertig 2026-10-09**, `ui/SignatureTrack` |
+| **Signaturspur**: Tempo (Sprung/Rampe), Taktart, Tonart am Raster; Projekttonart | P0 | ja (TempoSequence mit Kurve, PitchSequence) | **fertig 2026-10-09**, `ui/SignatureTrack`; Tempopunkte auswählbar, mit Entf, Zahlenfeld, Pfeiltasten und Menü bearbeitbar seit 2026-12-03 |
 | **Akkorde nach Stufen** im Key Editor (I–VII relativ zur Tonart, Dreiklang/Septakkord/Umkehrung) | P0 | teilweise (Scale, Chord) | **fertig 2026-10-09**: Stufenliste zeigt Akkordsymbol, Button hängt an, Alt+Klick setzt an der Mausposition; skalenfremde Zeilen gedimmt |
 | Mehrere Automationsspuren je Spur gleichzeitig | P0 | ja | **fertig 2026-10-09**, Plus/Minus im Lagenkopf, Liste im Projekt |
 | MIDI-Import/Export (SMF) | P1 | ja | **Import fertig 2026-10-09**: .mid/.midi per Drag-and-drop aus Dateimanager und Medien-Browser, Menü Datei → Audio- oder MIDI-Datei importieren; jede Spur der Datei wird ein Clip, auf Instrumentenspuren, fehlende werden mit FK Synth angelegt; Tempo übernehmen und Export seit A7 |

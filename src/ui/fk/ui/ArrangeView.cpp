@@ -53,6 +53,11 @@ ArrangeView::ArrangeView (Services services)
     overview.onRangeChanged = [this] (double from, double to) { showTimeRange (from, to); };
     addAndMakeVisible (ruler);
     addAndMakeVisible (signatureTrack);
+    signatureTrack.onError = [this] (const juce::String& message)
+    {
+        if (onError)
+            onError (message);
+    };
     addAndMakeVisible (markerTrack);
     markerTrack.onError = [this] (const juce::String& message)
     {

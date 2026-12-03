@@ -2,6 +2,11 @@
 
 ## Unveröffentlicht
 
+- **Tempopunkte auswählen und bearbeiten:** Ein Klick wählt einen Tempopunkt der Signaturspur aus
+  (heller Ring). Entf entfernt ihn, Enter öffnet ein Zahlenfeld für das Tempo, Pfeil hoch/runter
+  ändert es um 1 BPM (mit Shift um 0,1). Der Rechtsklick auf einen Tempopunkt öffnet jetzt ein
+  Menü (Tempo einstellen, Rampe, Entfernen), statt ihn sofort zu löschen. Der erste Punkt bleibt;
+  der Versuch, ihn zu entfernen, wird gemeldet. Ziehen und Doppelklick wie bisher.
 - **Loop-Bereich entfernen:** Rechtsklick auf den Loop-Bereich im Lineal entfernt ihn (auch
   Transport › Loop-Bereich entfernen, als Tastaturbefehl belegbar). Ohne Loop-Bereich bleibt Loop
   aus: Der Loop-Button und die Taste sagen dann, dass erst ein Bereich im Lineal zu ziehen ist,

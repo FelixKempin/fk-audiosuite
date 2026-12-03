@@ -6,6 +6,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
+#include <functional>
 #include <optional>
 #include <vector>
 
@@ -14,9 +15,11 @@ namespace fk::ui
 
 /// Signaturspur zwischen Lineal und Spuren mit drei Lagen: Tempo (Punkte, Sprung oder Rampe),
 /// Taktart (Wechsel am Taktanfang) und Tonart (Grundton und Skala). Klick in eine Lage setzt
-/// einen Punkt am Raster, Klick auf einen Punkt bearbeitet ihn, Rechtsklick entfernt ihn,
-/// Tempopunkte lassen sich ziehen (waagerecht Zeit, senkrecht BPM) und per Doppelklick zwischen
-/// Sprung und Rampe umschalten. Links stehen die Lagennamen in Spurkopf-Breite.
+/// einen Punkt am Raster, Klick auf einen Punkt bearbeitet ihn, Rechtsklick entfernt ihn
+/// (Taktart, Tonart). Tempopunkte lassen sich auswählen (Klick), ziehen (waagerecht Zeit,
+/// senkrecht BPM) und per Doppelklick zwischen Sprung und Rampe umschalten; der ausgewählte Punkt
+/// wird mit Entf entfernt, sein Tempo mit Enter (Zahlenfeld) oder den Pfeiltasten geändert, und
+/// der Rechtsklick öffnet dasselbe als Menü. Links stehen die Lagennamen in Spurkopf-Breite.
 class SignatureTrack final : public juce::Component,
                              public juce::SettableTooltipClient,
                              private services::SignatureService::Listener
@@ -26,16 +29,30 @@ public:
     static constexpr int numLanes = 3;
     static constexpr int totalHeight = laneHeight * numLanes;
 
+    /// Eine Aktion wurde abgelehnt (zum Beispiel: der erste Tempopunkt bleibt); Text für den Benutzer.
+    std::function<void (const juce::String& message)> onError;
+
     SignatureTrack (services::SignatureService& signatureService, services::TimelineService& timelineService);
     ~SignatureTrack() override;
 
     void setSettings (LaneSettings newSettings);
+
+    /// Ausgewählter Tempopunkt (Index in der Liste des Service) oder -1.
+    [[nodiscard]] int getSelectedTempoPoint() const noexcept { return selectedTempoPoint; }
+    void selectTempoPoint (int index);
+
+    /// Entfernt den ausgewählten Tempopunkt (Entf, Menü). Der erste bleibt; das meldet onError.
+    void removeSelectedTempoPoint();
+
+    /// Setzt das Tempo des ausgewählten Punkts (Zahlenfeld, Pfeiltasten); Sprung oder Rampe bleibt.
+    void setSelectedTempo (double bpm);
 
     void paint (juce::Graphics& g) override;
     void mouseDown (const juce::MouseEvent& event) override;
     void mouseDrag (const juce::MouseEvent& event) override;
     void mouseUp (const juce::MouseEvent& event) override;
     void mouseDoubleClick (const juce::MouseEvent& event) override;
+    bool keyPressed (const juce::KeyPress& key) override;
 
 private:
     enum class Lane
@@ -67,6 +84,10 @@ private:
 
     void paintTempoLane (juce::Graphics& g);
     void paintMarkerLane (juce::Graphics& g, Lane lane);
+    void showTempoMenu (juce::Point<int> screenPosition);
+    void showTempoEditor();
+    void toggleRamp (int index);
+    [[nodiscard]] int findTempoPointNear (double seconds) const;
     void showTimeSignatureMenu (juce::Point<int> screenPosition, double seconds, int existingIndex);
     void showKeyChooser (juce::Rectangle<int> screenArea, double seconds, int existingIndex);
     void reportError (const core::Error& error) const;
@@ -78,6 +99,7 @@ private:
     std::vector<services::TimeSignaturePointInfo> timeSignaturePoints;
     std::vector<services::KeyPointInfo> keyPoints;
     std::optional<TempoDrag> tempoDrag;
+    int selectedTempoPoint = -1;
     double minBpm = 40.0;
     double maxBpm = 200.0;
 

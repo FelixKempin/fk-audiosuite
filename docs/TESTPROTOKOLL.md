@@ -437,7 +437,7 @@ Automatisch geprüft (hier nicht nötig): Service-Logik, Speichern und Laden, Un
 
 ## Bearbeitung: Noten, Spuren, Tempo, Loop (2026-12-03)
 
-Automatisch geprüft: Duplizieren im Key Editor (Taste, Button, Raster, Undo, Spielweise), Alt+Ziehen als Kopie; Loop-Bereich entfernen (Service, Lineal, Loop-Button, Speichern und Öffnen).
+Automatisch geprüft: Duplizieren im Key Editor (Taste, Button, Raster, Undo, Spielweise), Alt+Ziehen als Kopie; Loop-Bereich entfernen (Service, Lineal, Loop-Button, Speichern und Öffnen); Tempopunkt auswählen, entfernen, Wert und Pfeiltasten, Undo.
 
 ### Noten duplizieren (Key Editor)
 - [ ] MIDI-Clip öffnen, zwei Noten auswählen, Strg+D: Kopien stehen direkt dahinter und sind ausgewählt; noch einmal Strg+D setzt das Muster fort.
@@ -454,3 +454,14 @@ Automatisch geprüft: Duplizieren im Key Editor (Taste, Button, Raster, Undo, Sp
 - [ ] Bereich ziehen, Punch (I) einschalten, Transport › „Loop-Bereich entfernen“: Punch ist aus, der Menüpunkt danach ausgegraut.
 - [ ] Bereich entfernen, speichern, Projekt neu öffnen: kein Band, Loop aus. Mit Bereich und Loop an gespeichert: beides ist nach dem Öffnen wieder da.
 - [ ] Bearbeiten › Tastaturbefehle: „Loop-Bereich entfernen“ steht unter Transport und lässt sich belegen.
+
+### Tempopunkte auswählen und bearbeiten
+- [ ] In die Tempolage der Signaturspur klicken: neuer Punkt, sofort mit hellem Ring (ausgewählt).
+- [ ] Anderen Punkt anklicken: Ring wechselt. Entf entfernt den ausgewählten Punkt, Strg+Z bringt ihn zurück.
+- [ ] Ersten Punkt (Projektanfang) auswählen, Entf: bleibt stehen, Meldung „The first tempo point cannot be removed.“ bzw. deutsch.
+- [ ] Punkt auswählen, Enter: Zahlenfeld „BPM“ erscheint am Punkt; 97,5 eintippen, Enter: Punkt und Tempoanzeige zeigen 97,5.
+- [ ] Pfeil hoch/runter: ±1 BPM; mit Shift ±0,1 BPM. Jeder Schritt ist mit Strg+Z einzeln zurückzunehmen.
+- [ ] Rechtsklick auf einen Punkt: Menü mit „Tempo einstellen…“, „Rampe bis zum nächsten Punkt“ (Haken), „Tempopunkt entfernen“ (beim ersten Punkt ausgegraut). Jeder Eintrag tut, was er sagt.
+- [ ] Punkt ziehen (Zeit und BPM): bleibt ausgewählt, auch wenn er an einem Nachbarn vorbeigezogen wird.
+- [ ] Punkt ausgewählt lassen, einen Clip anklicken, Entf: Der Clip wird gelöscht, nicht der Tempopunkt.
+- [ ] Taktart- und Tonartpunkte: Rechtsklick entfernt sie wie bisher.

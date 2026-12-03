@@ -729,7 +729,11 @@ countries: de at ch li lu
 // SignatureTrack.cpp
 "Root note" = "Grundton"
 "Scale" = "Skala"
-"Signature track: click sets tempo, time signature or key on the grid. Tempo point: drag (time/BPM), double-click jump/ramp, right-click removes" = "Signaturspur: Klick setzt Tempo, Taktart oder Tonart am Raster. Tempopunkt: ziehen (Zeit/BPM), Doppelklick Sprung/Rampe, Rechtsklick entfernen"
+"Signature track: click sets tempo, time signature or key on the grid. Tempo point: click selects (Del removes, Enter or arrow keys change the tempo), drag (time/BPM), double-click jump/ramp, right-click: menu" = "Signaturspur: Klick setzt Tempo, Taktart oder Tonart am Raster. Tempopunkt: Klick wählt aus (Entf entfernt, Enter oder Pfeiltasten ändern das Tempo), Ziehen (Zeit/BPM), Doppelklick Sprung/Rampe, Rechtsklick: Menü"
+"Tempo of this point in BPM; Enter applies" = "Tempo dieses Punkts in BPM; Enter übernimmt"
+"Set tempo...\tEnter" = "Tempo einstellen...\tEnter"
+"Ramp to the next point" = "Rampe bis zum nächsten Punkt"
+"Remove tempo point\tDel" = "Tempopunkt entfernen\tEntf"
 "Tempo" = "Tempo"
 "Time signature" = "Taktart"
 "Key" = "Tonart"
