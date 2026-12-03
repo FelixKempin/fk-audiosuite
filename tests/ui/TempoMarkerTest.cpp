@@ -40,7 +40,8 @@ struct Fixture
 };
 } // namespace
 
-TEST_CASE ("Signaturspur: Tempopunkt per Klick auswählen und mit Entf entfernen, der erste bleibt", "[ui][signature][tempo]")
+TEST_CASE ("Signaturspur: Tempopunkt per Klick auswählen und mit Entf entfernen, der erste bleibt",
+           "[ui][signature][tempo]")
 {
     Fixture f;
     REQUIRE (f.env.projectService.createProject (f.env.tempFolder, "TempoWahl").has_value());
@@ -83,7 +84,8 @@ TEST_CASE ("Signaturspur: Tempopunkt per Klick auswählen und mit Entf entfernen
     REQUIRE (track.getSelectedTempoPoint() == -1);
 }
 
-TEST_CASE ("Signaturspur: Tempo des ausgewählten Punkts mit Wert und Pfeiltasten ändern, mit Undo", "[ui][signature][tempo]")
+TEST_CASE ("Signaturspur: Tempo des ausgewählten Punkts mit Wert und Pfeiltasten ändern, mit Undo",
+           "[ui][signature][tempo]")
 {
     Fixture f;
     REQUIRE (f.env.projectService.createProject (f.env.tempFolder, "TempoWert").has_value());

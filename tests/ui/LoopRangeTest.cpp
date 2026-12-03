@@ -52,7 +52,7 @@ TEST_CASE ("TimelineService: Loop-Bereich und sein Fehlen überleben Speichern u
 {
     TestEnvironment env;
     REQUIRE (env.projectService.createProject (env.tempFolder, "LoopSpeichern").has_value());
-    (void) *env.trackService.createAudioTrack ("Spur", 1); // etwas zum Speichern
+    (void)*env.trackService.createAudioTrack ("Spur", 1); // etwas zum Speichern
 
     env.timelineService.setLoopRange ({ 2.0, 6.0 });
     env.timelineService.setLooping (true);

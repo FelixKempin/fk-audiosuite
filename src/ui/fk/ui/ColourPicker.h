@@ -23,7 +23,8 @@ public:
     void resized() override;
 
     /// Öffnet die Farbwahl als Sprechblase an der Bildschirmfläche (Spurkopf).
-    static void show (juce::Rectangle<int> screenArea, juce::Colour initial, std::function<void (juce::Colour)> onApplied);
+    static void
+    show (juce::Rectangle<int> screenArea, juce::Colour initial, std::function<void (juce::Colour)> onApplied);
 
 private:
     std::function<void (juce::Colour)> applied;

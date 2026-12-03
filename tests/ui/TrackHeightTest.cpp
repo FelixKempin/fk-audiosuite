@@ -33,7 +33,7 @@ struct ArrangeFixture
 
     [[nodiscard]] ArrangeView::Services services()
     {
-        return { env.trackService, env.clipService, midiClips, transport, env.timelineService,
+        return { env.trackService, env.clipService, midiClips,  transport, env.timelineService,
                  waveforms,        mixer,           automation, signature, markers };
     }
 };
@@ -101,7 +101,8 @@ TEST_CASE ("ArrangeView: Unterkante des Spurkopfs ziehen ändert die Höhe diese
     REQUIRE (f.env.trackService.getTrackHeight (*first) == 0);
 }
 
-TEST_CASE ("ArrangeView: Höhe aller Spuren (Stufen, Alt+Mausrad) setzt eigene Höhen zurück und liegt im Projekt", "[ui][height]")
+TEST_CASE ("ArrangeView: Höhe aller Spuren (Stufen, Alt+Mausrad) setzt eigene Höhen zurück und liegt im Projekt",
+           "[ui][height]")
 {
     ArrangeFixture f;
     REQUIRE (f.env.projectService.createProject (f.env.tempFolder, "AlleSpuren").has_value());
@@ -155,7 +156,8 @@ TEST_CASE ("ArrangeView: Höhe aller Spuren (Stufen, Alt+Mausrad) setzt eigene H
     REQUIRE (juce::String (fk::ui::infoFor (fk::ui::Command::tracksSmaller).defaultKeys.front()) == "shift + G");
 }
 
-TEST_CASE ("ArrangeView: Tempolage der Signaturspur an der Unterkante höher ziehen, im Projekt gespeichert", "[ui][height][signature]")
+TEST_CASE ("ArrangeView: Tempolage der Signaturspur an der Unterkante höher ziehen, im Projekt gespeichert",
+           "[ui][height][signature]")
 {
     ArrangeFixture f;
     REQUIRE (f.env.projectService.createProject (f.env.tempFolder, "TempoHoehe").has_value());

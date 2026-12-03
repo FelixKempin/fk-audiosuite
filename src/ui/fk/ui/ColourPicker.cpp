@@ -57,7 +57,9 @@ void ColourPicker::resized()
     selector.setBounds (area);
 }
 
-void ColourPicker::show (juce::Rectangle<int> screenArea, juce::Colour initial, std::function<void (juce::Colour)> onApplied)
+void ColourPicker::show (juce::Rectangle<int> screenArea,
+                         juce::Colour initial,
+                         std::function<void (juce::Colour)> onApplied)
 {
     juce::CallOutBox::launchAsynchronously (
         std::make_unique<ColourPicker> (initial, std::move (onApplied)), screenArea, nullptr);
