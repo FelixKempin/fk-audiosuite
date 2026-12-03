@@ -110,3 +110,44 @@ TEST_CASE ("Handbuch: Signaturspur mit Rampe, Sprung, Taktart- und Tonartwechsel
                 stripCallout (8, markerArea) },
               shotArea);
 }
+
+TEST_CASE ("Handbuch: Signaturspur mit hoher Tempolage und ausgewähltem Tempopunkt", "[manual]")
+{
+    if (fk::tests::manual::imageFolder() == juce::File())
+        SKIP ("FK_MANUAL_IMAGE_DIR nicht gesetzt");
+
+    // Wie das Übersichtsbild, aber die Tempolage auf 72 Pixel gezogen (signature-track.md §3.9) und
+    // der Punkt auf Takt 3 ausgewählt (§3.8).
+    ProjectWindowScene scene;
+    auto& signature = scene.services.signature;
+    const auto& timeline = scene.env.timelineService;
+
+    REQUIRE (signature.insertTempoPoint (timeline.beatsToSeconds (8.0), 90.0, false).has_value());
+    REQUIRE (signature.setTempoPoint (0, 120.0, true).has_value());
+    REQUIRE (signature.insertTempoPoint (timeline.beatsToSeconds (19.0), 130.0, false).has_value());
+    signature.setTempoLaneHeight (72);
+
+    auto& window = scene.open (1000, 760);
+    scene.zoomToProject();
+    TestEnvironment::pumpMessages (200);
+
+    auto& arrange = findDirectChild<fk::ui::ArrangeView> (window);
+    auto& signatureTrack = findChild<fk::ui::SignatureTrack> (arrange);
+    signatureTrack.selectTempoPoint (1);
+    auto& handle = fk::tests::manual::findByTooltip (signatureTrack, "Drag: make the tempo lane taller");
+    const auto signatureArea = boundsIn (window, signatureTrack);
+    const auto arrangeArea = boundsIn (window, arrange);
+    const auto selected = signature.getTempoPoints()[1];
+    const auto mapping = arrange.getTimeMapping();
+    const int selectedX = signatureArea.getX() + fk::ui::theme::trackHeaderWidth + mapping.secondsToX (selected.seconds);
+
+    // Nummern wie in signature-track.md §3.8/§3.9: 1 ausgewählter Punkt, 2 Griff für die Höhe der Tempolage.
+    saveShot (window,
+              "signature-track/tempo-selected",
+              { Callout { 1, { selectedX - 3, signatureArea.getY() + 2, 7, 68 }, Callout::Placement::above },
+                fk::tests::manual::calloutFor (2, window, handle, Callout::Placement::inside) },
+              juce::Rectangle<int>::leftTopRightBottom (arrangeArea.getX(),
+                                                        signatureArea.getY() - fk::ui::theme::rulerHeight,
+                                                        arrangeArea.getRight(),
+                                                        signatureArea.getBottom() + 24));
+}

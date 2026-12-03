@@ -28,6 +28,7 @@ images:
   - tracks/inspector-midi-device
   - tracks/folder
   - tracks/folder-collapsed
+  - tracks/track-height
 ---
 
 # Tracks
@@ -530,6 +531,10 @@ There is one height for all tracks, and every track can have its own height on t
 - A track with open take lanes is taller by the take lanes (see the chapter [Recording audio and MIDI](recording.md)).
 
 ### 10.2 Height of a single track
+
+![A track with its own height and the handle at the bottom edge of its header](images/tracks/track-height.png)
+
+In the picture the track **Synth** (1) has been made taller; the handle (2) is the bottom edge of its header.
 
 1. Point at the **bottom edge of the track header** in the track list. The pointer becomes an up-down arrow and a blue line appears (tooltip: *Drag: make this track taller or lower, double-click: back to the height of all tracks*).
 2. Drag down to make the track taller, up to make it lower. The tracks below move along.

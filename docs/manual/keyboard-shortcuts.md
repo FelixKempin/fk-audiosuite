@@ -87,7 +87,7 @@ In the picture, **Redo** is selected: the list shows its first key **Ctrl+Y**, t
 
 ## 3. Finding a command
 
-![The search "Zoom" shows five commands](images/keyboard-shortcuts/search.png)
+![The search "Zoom" shows seven commands](images/keyboard-shortcuts/search.png)
 
 Type into the search field (1). The list immediately shows only the commands where the text appears in
 
@@ -97,7 +97,7 @@ Type into the search field (1). The list immediately shows only the commands whe
 
 Upper and lower case do not matter. Spaces at the start and end of the search are ignored. Delete the text to see all commands again.
 
-The picture shows the search *Zoom*: the four commands of the category **Zoom** and the **Zoom Tool** of the category **Tools**.
+The picture shows the search *Zoom*: the six commands of the category **Zoom** (among them **Tracks Larger** and **Tracks Smaller**) and the **Zoom Tool** of the category **Tools**.
 
 - If the selected command is still in the filtered list, it stays selected. If the search hides it, nothing is selected: the name (3) reads *No command selected*, and **Add Key...** and **Default** are greyed out.
 - The list always keeps the order of [§11](#11-all-commands-and-their-default-keys); it cannot be sorted.

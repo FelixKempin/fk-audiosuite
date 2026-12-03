@@ -178,8 +178,8 @@ TEST_CASE ("Handbuch: Shortcut-Editor Suche", "[manual]")
     editor.selectCommand (Command::zoomIn);
     TestEnvironment::pumpMessages (100);
 
-    if (editor.getNumRows() != 5)
-        WARN ("Suche \"Zoom\" findet " << editor.getNumRows() << " Befehle, der Text nennt 5");
+    if (editor.getNumRows() != 7)
+        WARN ("Suche \"Zoom\" findet " << editor.getNumRows() << " Befehle, der Text nennt 7");
 
     saveShot (editor, "keyboard-shortcuts/search");
 }

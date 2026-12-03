@@ -14,6 +14,7 @@ sources:
   - tests/manual/SignatureTrackScenes.cpp
 images:
   - signature-track/overview
+  - signature-track/tempo-selected
 ---
 
 # Signature track: tempo, time signature, key
@@ -166,6 +167,10 @@ The first point cannot be removed: **Delete** shows the message *The first tempo
 The tempo can be between **20** and **300 BPM**. Values outside are set to the nearest limit, without a message.
 
 ### 3.8 Selecting a tempo point, keys and menu
+
+![Tall tempo row with a selected tempo point](images/signature-track/tempo-selected.png)
+
+In the picture the tempo row has been made taller ([§3.9](#39-height-of-the-tempo-row)); the point at bar 3 is selected (1), and the handle for the height is the bottom edge below the row names (2).
 
 **To select a tempo point,** click it. The selected point has a light ring. A new point is selected as soon as you insert it, and a point stays selected after you drag it. Click into the **Time signature** or **Key** row, or press **Esc**, to deselect.
 

@@ -445,7 +445,7 @@ void SignatureTrack::paintTempoLane (juce::Graphics& g)
         }
         g.setColour (theme::textPrimary);
         g.drawText (juce::String (point.bpm, 1) + (point.ramp ? " /" : ""),
-                    juce::Rectangle<float> (centre.x + pointRadius + 2.0f,
+                    juce::Rectangle<float> (centre.x + selectionRingRadius + 2.0f,
                                             tempoLaneHeight > laneHeight ? centre.y - static_cast<float> (laneHeight) * 0.5f
                                                                          : static_cast<float> (area.getY()),
                                             60.0f,

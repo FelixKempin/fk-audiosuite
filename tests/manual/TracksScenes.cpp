@@ -248,6 +248,43 @@ TEST_CASE ("Handbuch: Spuren Spurkopf einer Instrumentenspur", "[manual]")
               headerArea.withWidth (headerArea.getWidth() + 40));
 }
 
+TEST_CASE ("Handbuch: Spuren eigene Höhe einer Spur und Griff an der Unterkante", "[manual]")
+{
+    if (fk::tests::manual::imageFolder() == juce::File())
+        SKIP ("FK_MANUAL_IMAGE_DIR nicht gesetzt");
+
+    // Die Instrumentenspur ist auf 132 Pixel gezogen (tracks.md §10.2); die anderen haben die Höhe aller Spuren.
+    ProjectWindowScene scene;
+    REQUIRE (scene.synthTrack != nullptr);
+    scene.env.trackService.setTrackHeight (*scene.synthTrack, 132);
+    auto& window = scene.open (1280, 1060);
+    scene.zoomToProject();
+
+    auto& arrange = findDirectChild<fk::ui::ArrangeView> (window);
+    auto& header = trackHeader (arrange, "Synth");
+    const auto headerArea = boundsIn (window, header);
+    REQUIRE (headerArea.getHeight() == 132);
+
+    // Der Griff dieser Spur: der, dessen Unterkante mit der des Spurkopfs zusammenfällt.
+    std::vector<fk::ui::TrackHeightHandle*> handles;
+    collectChildren (arrange, handles);
+    const auto handle = std::ranges::find_if (handles,
+                                              [&] (fk::ui::TrackHeightHandle* candidate)
+                                              { return boundsIn (window, *candidate).getBottom() == headerArea.getBottom(); });
+    REQUIRE (handle != handles.end());
+
+    // Nummern wie in tracks.md §10.2: 1 die höhere Spur, 2 der Griff an ihrer Unterkante.
+    const auto arrangeArea = boundsIn (window, arrange);
+    saveShot (window,
+              "tracks/track-height",
+              { calloutFor (1, window, header, Callout::Placement::inside),
+                calloutFor (2, window, **handle, Callout::Placement::inside) },
+              juce::Rectangle<int>::leftTopRightBottom (headerArea.getX(),
+                                                        juce::jmax (arrangeArea.getY(), headerArea.getY() - 80),
+                                                        headerArea.getX() + fk::ui::theme::trackHeaderWidth + 420,
+                                                        juce::jmin (arrangeArea.getBottom(), headerArea.getBottom() + 80)));
+}
+
 TEST_CASE ("Handbuch: Spuren Ordnerspur auf- und zugeklappt", "[manual]")
 {
     if (fk::tests::manual::imageFolder() == juce::File())
