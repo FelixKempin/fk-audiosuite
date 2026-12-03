@@ -1,6 +1,6 @@
 ---
 title: The project window
-reviewed: 2026-12-03
+reviewed: 2026-11-12
 sources:
   - src/app/Application.*
   - src/ui/fk/ui/ProjectWindow.*

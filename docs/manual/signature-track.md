@@ -1,6 +1,6 @@
 ---
 title: Signature track
-reviewed: 2026-12-03
+reviewed: 2026-10-28
 sources:
   - src/ui/fk/ui/SignatureTrack.*
   - src/ui/fk/ui/TimeRuler.*

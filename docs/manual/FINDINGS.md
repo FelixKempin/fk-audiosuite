@@ -171,7 +171,8 @@ Typen: **Bug** (falsches Verhalten), **Unstimmigkeit** (verschiedene Stellen ver
 
 ## F-208 · UX · Fensteraufteilung wird nicht gespeichert
 
-- **Status:** offen, teilweise behoben (2026-12-03): Spurhöhen (alle Spuren, einzelne Spur, Tempolage) liegen jetzt im Projekt, Marker in tracks.md entfernt; Fenstergröße, untere Zone, Inspector und Übersichtsleiste weiter nur im Speicher
+- **Status:** offen
+- **Stand 2026-12-03:** teilweise behoben: Spurhöhen (alle Spuren, einzelne Spur, Tempolage) liegen jetzt im Projekt, Marker in tracks.md entfernt; Fenstergröße, untere Zone, Inspector und Übersichtsleiste weiter nur im Speicher
 - **Code:** `src/ui/fk/ui/ProjectWindow.cpp:14` (immer 1280×720, mittig), `src/ui/fk/ui/ProjectComponent.h` `lowerZoneHeight` (Startwert `theme::mixerHeight`), Inspector-, Unterzonen- und Übersichtsleisten-Zustand nur im Speicher; Spurhöhe in `ArrangeView` ebenso.
 - **Beobachtung:** Nach jedem Start sind Fenstergröße, Höhe und Reiter der unteren Zone, Inspector, Übersichtsleiste und Spurhöhe wieder auf Standard.
 - **Erwartung:** Layout je Projekt oder global merken.
@@ -179,7 +180,8 @@ Typen: **Bug** (falsches Verhalten), **Unstimmigkeit** (verschiedene Stellen ver
 
 ## F-209 · UX · Häufige Befehle ohne Taste, Transport-Menü unvollständig
 
-- **Status:** offen; seit 2026-12-03 gibt es den Befehl „Remove Loop Range“ mit Eintrag im Menü Transport, Loop On/Off selbst hat weiter keinen Menüeintrag
+- **Status:** offen
+- **Stand 2026-12-03:** gibt es den Befehl „Remove Loop Range“ mit Eintrag im Menü Transport, Loop On/Off selbst hat weiter keinen Menüeintrag
 - **Code:** `src/ui/fk/ui/Commands.h` hat keine Befehle für Neues Projekt, Öffnen, Beenden, Importieren und „Lower zone on/off“; sie lassen sich darum auch nicht belegen. Umgekehrt fehlen im Menü **Transport** (`src/ui/fk/ui/ProjectComponent.cpp:2075-2107`) Loop, Metronom und retrospektive Aufnahme, obwohl es Befehle mit Tasten gibt (Num /, C, Shift+Num *).
 - **Beobachtung:** Die untere Zone lässt sich per Taste öffnen (F3–F10), aber nicht schließen; F3 bei sichtbarer MixConsole tut nichts.
 - **Erwartung:** Befehle für Neu (Ctrl+N), Öffnen (Ctrl+O), Beenden (Ctrl+Q), Import, untere Zone ein/aus; Menüeinträge für Loop, Metronom, retrospektive Aufnahme.
@@ -282,7 +284,8 @@ Typen: **Bug** (falsches Verhalten), **Unstimmigkeit** (verschiedene Stellen ver
 
 ## F-401 · Bug · Loop und Punch schließen sich nur über den Loop-Button aus
 
-- **Status:** offen, teilweise behoben (2026-12-03): Taste Num / geht jetzt wie der Button über `TransportBar::toggleLoop` und schaltet Punch ab; Ziehen im Lineal, Range › Loop und Marker › Loop weiterhin nicht
+- **Status:** offen
+- **Stand 2026-12-03:** teilweise behoben: Taste Num / geht jetzt wie der Button über `TransportBar::toggleLoop` und schaltet Punch ab; Ziehen im Lineal, Range › Loop und Marker › Loop weiterhin nicht
 - **Code:** `src/ui/fk/ui/TransportBar.cpp:97-104` schaltet Punch aus, wenn Loop eingeschaltet wird. Die anderen Wege rufen nur `setLooping (true)`: Taste Num / (`src/ui/fk/ui/ProjectComponent.cpp:819-820`), Ziehen im Lineal (`src/ui/fk/ui/TimeRuler.cpp:96-97`), Range › Loop (`src/ui/fk/ui/ArrangeView.cpp:212-214`), „Loop this section“ (`src/ui/fk/ui/MarkerTrack.cpp:221-222`).
 - **Beobachtung:** Mit Punch an lassen Num / oder Ziehen im Lineal Loop und Punch beide an. Die nächste Aufnahme lehnt Tracktion dann ab („Recording can be done in either loop mode or punch in/out mode, but not both at the same time!“).
 - **Erwartung:** Ausschluss an einer Stelle, z. B. in `TimelineService::setLooping` oder einem gemeinsamen Helfer.

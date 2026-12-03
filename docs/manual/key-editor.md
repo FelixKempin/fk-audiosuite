@@ -1,6 +1,6 @@
 ---
 title: Key Editor
-reviewed: 2026-12-03
+reviewed: 2026-10-28
 sources:
   - src/ui/fk/ui/KeyEditor.*
   - src/ui/fk/ui/NoteGrid.*
