@@ -2,6 +2,17 @@
 
 ## Unveröffentlicht
 
+- **Spurhöhe je Spur:** Die Unterkante eines Spurkopfs lässt sich ziehen; die Spur bekommt eine
+  eigene Höhe (56 bis 400 Pixel), ein Doppelklick auf die Kante nimmt sie zurück. Genauso lässt
+  sich die Tempolage der Signaturspur an der Unterkante höher ziehen (bis 240 Pixel), damit
+  Tempoverläufe genauer zu zeichnen sind.
+- **Höhe aller Spuren:** Neben den Buttons „Spuren kleiner/größer“ jetzt auch Shift+G / Shift+H,
+  Alt+Mausrad und Ansicht › Spurhöhe (alle Spuren) mit Klein, Mittel, Groß. Das setzt eigene
+  Höhen einzelner Spuren zurück. Alle Höhen werden mit dem Projekt gespeichert (bisher nach jedem
+  Start wieder 72 Pixel); ältere Programmversionen ignorieren die Angaben.
+- **Spurfarben frei wählbar:** Im Farbmenü von Spur und Ordner öffnet „Eigene Farbe...“ eine
+  Farbwahl (Farbfeld, Regler, Hex-Wert); „Übernehmen“ setzt die Farbe als einen Undo-Schritt.
+  Das Farbmenü des Ordners hakt die aktuelle Farbe jetzt ab wie das der Spur.
 - **Tempopunkte auswählen und bearbeiten:** Ein Klick wählt einen Tempopunkt der Signaturspur aus
   (heller Ring). Entf entfernt ihn, Enter öffnet ein Zahlenfeld für das Tempo, Pfeil hoch/runter
   ändert es um 1 BPM (mit Shift um 0,1). Der Rechtsklick auf einen Tempopunkt öffnet jetzt ein

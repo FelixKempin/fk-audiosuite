@@ -1,6 +1,6 @@
 ---
 title: Arranging
-reviewed: 2026-11-12
+reviewed: 2026-12-03
 sources:
   - src/ui/fk/ui/ArrangeView.*
   - src/ui/fk/ui/TrackLane.*
@@ -118,8 +118,8 @@ The middle part of the toolbar holds everything for editing clips. Every button 
 | 18 | Snap | Lock to the grid; on by default | — | [§3](#3-grid-and-snap) |
 | 19 | Zoom | Menu with zoom commands, bar zooms and your zoom presets | — | [§4](#4-zooming-and-scrolling) |
 | 20 | Overview bar | Overview bar on/off | — | [The project window §7](project-window.md#7-arrangement-area) |
-| 21 | Tracks smaller | Track height −16 pixels | — | [§4](#4-zooming-and-scrolling) |
-| 22 | Tracks larger | Track height +16 pixels | — | [§4](#4-zooming-and-scrolling) |
+| 21 | Tracks smaller | Height of all tracks −16 pixels | **Shift+G** | [§4](#4-zooming-and-scrolling) |
+| 22 | Tracks larger | Height of all tracks +16 pixels | **Shift+H** | [§4](#4-zooming-and-scrolling) |
 
 The same numbers continue the toolbar numbering of [The project window §4](project-window.md#4-toolbar) (there: 16–37).
 
@@ -217,7 +217,7 @@ A preset changes only the scale; the left edge of the visible section stays wher
 
 ### 4.2 Vertical zoom (track height)
 
-Click **Tracks smaller** (21) or **Tracks larger** (22) to change the height of all tracks by 16 pixels. The height goes from 56 to 160 pixels; the default is 72. Folder rows and automation lanes keep their own height. Expanded take lanes make a track taller ([§16](#16-takes)).
+Click **Tracks smaller** (21) or **Tracks larger** (22), press **Shift+G** or **Shift+H**, or turn the mouse wheel with **Alt** held, to change the height of all tracks by 16 pixels. **View › Track height (all tracks)** also offers the fixed sizes **Small**, **Medium** and **Large**. The height goes from 56 to 160 pixels; the default is 72. To make a single track taller, drag the bottom edge of its header in the track list ([Tracks §10](tracks.md#10-track-height)); the heights are saved with the project. Folder rows and automation lanes keep their own height. Expanded take lanes make a track taller ([§16](#16-takes)).
 
 ### 4.3 Scrolling
 
@@ -813,5 +813,5 @@ Every change in the arrangement is one undo step, also when it affects many clip
 | Import | Drag files in; **File › Import audio or MIDI file...** |
 | Zoom | **Ctrl**+wheel; **H** / **G**; **Shift+F** whole project; **Alt+S** selection |
 | Scroll | Wheel up/down; **Shift**+wheel left/right |
-| Track height | Tracks smaller / larger buttons (56–160 pixels) |
+| Track height | All tracks: Tracks smaller / larger buttons, **Shift+G** / **Shift+H**, **Alt**+mouse wheel (56–160 pixels); one track: drag the bottom edge of its header |
 | Snap on/off | Snap button; **Shift** while drawing a range |

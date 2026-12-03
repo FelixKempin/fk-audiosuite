@@ -47,10 +47,10 @@ Spalte **TE** = liefert Tracktion Engine das fertig? *ja* / *teilweise* / *nein*
 | MIDI-Spur → externes Gerät (Hardware-Synth, MIDI-Out + Kanal) | P1 | ja | B1b fertig: Spur > MIDI-Spur, Kanal, Programm und Bank im Inspector |
 | Gruppenspur / Bus | P1 | ja | seit M6a: Audiospur mit Gruppen-Flag, Routing über TrackOutput, verschachtelbar |
 | FX-Spur (Effekt-Return) | P1 | ja | Aux Send/Return |
-| Ordnerspur | P1 | ja | **fertig 2026-10-12** (A2c): verschachtelt, zuklappbar, Mute/Solo für den Inhalt, Clip-Übersicht |
+| Ordnerspur | P1 | ja | **fertig 2026-10-12** (A2c): verschachtelt, zuklappbar, Mute/Solo für den Inhalt, Clip-Übersicht; hinein und heraus per Ziehen oder Spurmenü; am 2026-12-03 geprüft und Tests für Solo und Unterordner ergänzt |
 | Marker-, Tempo-, Taktartspur | P1 | ja | |
 | Mehrkanal-Spuren (Surround) | P3 | teilweise | |
-| Spurfarben, Icons, Umbenennen, Duplizieren | P0 | ja | **fertig 2026-10-12** (A2a): Farbe, Duplizieren, Umsortieren per Ziehen, Ausblenden, Löschen; Icons offen |
+| Spurfarben, Icons, Umbenennen, Duplizieren | P0 | ja | **fertig 2026-10-12** (A2a): Farbe, Duplizieren, Umsortieren per Ziehen, Ausblenden, Löschen; freie Farbwahl („Eigene Farbe...“) seit 2026-12-03; Icons offen |
 | Spur einfrieren (Freeze) als Track Bake: Instrument, Inserts bis Slot N, Gruppen mit Zuführungen, Sperre bis "Bake lösen" (ADR 0009) | P2 | ja | 2026-10-11 |
 | Spurvorlagen (Track Presets) | P2 | nein | D1 |
 | VCA-Fader | P2 | nein | D3 |
@@ -288,7 +288,7 @@ Die FK-Plugins (z. B. FK Rig) entstehen in einem eigenen, nicht öffentlichen Re
 | Ein Projektfenster mit Zonen (siehe UI_CONCEPT.md) | P0 | |
 | Dark Theme, modern, hochauflösungsfähig | P0 | |
 | Light Theme | P2 | |
-| Zoom (horizontal/vertikal), Zoom-Presets, Zoom auf Auswahl | P0 | A8a fertig: ganzes Projekt, Auswahl, H/G, Takt-Zooms, eigene Presets; vertikal über Spurhöhe |
+| Zoom (horizontal/vertikal), Zoom-Presets, Zoom auf Auswahl | P0 | A8a fertig: ganzes Projekt, Auswahl, H/G, Takt-Zooms, eigene Presets; vertikal über Spurhöhe: alle Spuren (Buttons, Shift+G/H, Alt+Mausrad, Ansicht › Spurhöhe) und je Spur durch Ziehen der Unterkante des Spurkopfs, auch Tempolage; im Projekt gespeichert (2026-12-03) |
 | Mehrere Fenster (Mixer, Editor abdockbar), Multi-Monitor | P1 | D5 |
 | Werkzeugleiste anpassbar | P2 | |
 | Lokalisierung (DE, EN) | P1 | C3; Englisch Standard, Deutsch vollständig über Übersetzungstabellen (ADR 0010), weitere Sprachen ohne Codeänderung |

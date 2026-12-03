@@ -114,16 +114,16 @@ TEST_CASE ("Handbuch: Key Editor Überblick mit nummerierten Elementen", "[manua
 
     // Nummern wie in der Tabelle in key-editor.md, Abschnitt "The editor at a glance". Zwei Bilder,
     // damit die Leiste im PDF lesbar bleibt: links Leiste bis Step mit den Flächen, rechts der Rest der Leiste.
-    const std::array<const char*, 16> toolbar { "Select:", "Pencil:", "Eraser:", "Audition:",
+    const std::array<const char*, 17> toolbar { "Select:", "Pencil:", "Eraser:", "Audition:",
                                                 "Grid:", "Length of new notes", "Quantize:", "Quantize options",
-                                                "MIDI functions", "Step input", "Expression map of the track", "Key at the clip start",
-                                                "Degree relative", "Chord type", "Inversion", "Insert the chord" };
+                                                "MIDI functions", "Duplicate:", "Step input", "Expression map of the track",
+                                                "Key at the clip start", "Degree relative", "Chord type", "Inversion", "Insert the chord" };
     const std::array<const char*, 4> areas { "Click a key to audition", "Click selects", "Velocity per note", "Add controller lane" };
     std::vector<Callout> left;
     std::vector<Callout> right;
 
     for (std::size_t i = 0; i < toolbar.size(); ++i)
-        (i < 10 ? left : right).push_back (calloutFor (static_cast<int> (i) + 1, editor, findByTooltip (editor, toolbar[i]), Callout::Placement::above));
+        (i < 11 ? left : right).push_back (calloutFor (static_cast<int> (i) + 1, editor, findByTooltip (editor, toolbar[i]), Callout::Placement::above));
 
     for (std::size_t i = 0; i < areas.size(); ++i)
         left.push_back (calloutFor (static_cast<int> (toolbar.size() + i) + 1, editor, findByTooltip (editor, areas[i]), Callout::Placement::inside));

@@ -1,6 +1,6 @@
 ---
 title: Keyboard shortcuts
-reviewed: 2026-11-12
+reviewed: 2026-12-03
 sources:
   - src/ui/fk/ui/Commands.*
   - src/ui/fk/ui/ShortcutEditor.*
@@ -269,6 +269,7 @@ Several command names differ from the menu entries for the same function, for ex
 | **Record** | **Num \***, **\*** | **Transport › Record** | Starts recording on the armed tracks | [Transport §7](transport.md#7-recording-from-the-transport) |
 | **Retrospective Record** | **Shift+Num \*** | — | Turns the MIDI of the last 30 seconds on armed tracks into clips | [Transport §10](transport.md#10-retrospective-record) |
 | **Loop On/Off** | **Num /**, **/** | — | Switches loop on or off | [Transport §6.3](transport.md#63-loop-on-and-off) |
+| **Remove Loop Range** | — | **Transport › Remove loop range** | Removes the loop range; loop and punch go off | [Transport §6.4](transport.md#64-removing-the-loop-range) |
 | **Rewind (One Bar)** | **Num -** | **Transport › Rewind (one bar)** | Moves the playhead to the previous bar line | [Transport §4](transport.md#4-moving-the-playhead) |
 | **Forward (One Bar)** | **Num +** | **Transport › Forward (one bar)** | Moves the playhead to the next bar line | [Transport §4](transport.md#4-moving-the-playhead) |
 | **Go to Start** | **Home** | **Transport › Go to start** | Moves the playhead to the project start | [Transport §4](transport.md#4-moving-the-playhead) |
@@ -344,8 +345,10 @@ The keys are the digits of the main keyboard, not of the number pad.
 | **Zoom Out** | **G** | **View › Zoom out** | Zooms out by a factor of 1.6 | [Arranging §4.1](arranging.md#41-horizontal-zoom) |
 | **Show Entire Project** | **Shift+F** | **View › Show whole project** | Fits all clips into the width | [Arranging §4.1](arranging.md#41-horizontal-zoom) |
 | **Zoom to Selection** | **Alt+S** | **View › Zoom to selection** | Shows the range or the selected clips. Without a selection the message *Nothing selected: select clips or a range first.* appears | [Arranging §4.1](arranging.md#41-horizontal-zoom) |
+| **Tracks Larger** | **Shift+H** | **View › Track height (all tracks) › Tracks larger** | All tracks 16 pixels taller (up to 160); own heights of single tracks are reset | [Arranging §4.2](arranging.md#42-vertical-zoom-track-height) |
+| **Tracks Smaller** | **Shift+G** | **View › Track height (all tracks) › Tracks smaller** | All tracks 16 pixels lower (down to 56); own heights of single tracks are reset | [Arranging §4.2](arranging.md#42-vertical-zoom-track-height) |
 
-The same four functions are in the zoom menu of the toolbar (**Whole project**, **To selection**, **Zoom in**, **Zoom out**).
+The first four functions are also in the zoom menu of the toolbar (**Whole project**, **To selection**, **Zoom in**, **Zoom out**); the track height has the toolbar buttons **Tracks smaller** and **Tracks larger**.
 
 ### 11.6 View
 

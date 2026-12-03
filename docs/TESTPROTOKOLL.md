@@ -437,7 +437,7 @@ Automatisch geprüft (hier nicht nötig): Service-Logik, Speichern und Laden, Un
 
 ## Bearbeitung: Noten, Spuren, Tempo, Loop (2026-12-03)
 
-Automatisch geprüft: Duplizieren im Key Editor (Taste, Button, Raster, Undo, Spielweise), Alt+Ziehen als Kopie; Loop-Bereich entfernen (Service, Lineal, Loop-Button, Speichern und Öffnen); Tempopunkt auswählen, entfernen, Wert und Pfeiltasten, Undo.
+Automatisch geprüft: Duplizieren im Key Editor (Taste, Button, Raster, Undo, Spielweise), Alt+Ziehen als Kopie; Loop-Bereich entfernen (Service, Lineal, Loop-Button, Speichern und Öffnen); Tempopunkt auswählen, entfernen, Wert und Pfeiltasten, Undo; Spurhöhen (Ziehen am Griff, Grenzen, Doppelklick, alle Spuren, Alt+Mausrad, Tempolage, Speichern und Öffnen); freie Spur- und Ordnerfarbe (Undo, Speichern und Öffnen), Farbwahl übernimmt erst mit „Übernehmen“; Ordner-Solo und Unterordner.
 
 ### Noten duplizieren (Key Editor)
 - [ ] MIDI-Clip öffnen, zwei Noten auswählen, Strg+D: Kopien stehen direkt dahinter und sind ausgewählt; noch einmal Strg+D setzt das Muster fort.
@@ -465,3 +465,35 @@ Automatisch geprüft: Duplizieren im Key Editor (Taste, Button, Raster, Undo, Sp
 - [ ] Punkt ziehen (Zeit und BPM): bleibt ausgewählt, auch wenn er an einem Nachbarn vorbeigezogen wird.
 - [ ] Punkt ausgewählt lassen, einen Clip anklicken, Entf: Der Clip wird gelöscht, nicht der Tempopunkt.
 - [ ] Taktart- und Tonartpunkte: Rechtsklick entfernt sie wie bisher.
+
+### Spurhöhe je Spur (Ziehen an der Unterkante)
+- [ ] Maus auf die Unterkante eines Spurkopfs (Audiospur): Doppelpfeil und blaue Linie. Nach unten ziehen: nur diese Spur wird höher, die Spuren darunter rücken nach; Wellenform und Clips füllen die neue Höhe.
+- [ ] Dasselbe mit einer Instrumentenspur, einer Gruppen- und einer FX-Spur und mit einer Spur in einem Ordner (eingerückter Kopf).
+- [ ] Ganz nach oben ziehen: Die Spur wird nicht niedriger als 56 Pixel, Name und M/S/R bleiben bedienbar. Ganz nach unten: höchstens 400 Pixel.
+- [ ] Doppelklick auf die Kante: Spur hat wieder die Höhe der anderen.
+- [ ] Spur mit aufgeklappter Automation und mit Take-Lanes: Der Griff sitzt an der Unterkante der Spur selbst; Automationslagen bleiben 60 Pixel hoch.
+- [ ] In der Zeitachse (rechts vom Spurkopf) greift die Kante nicht: Clips lassen sich dort wie bisher am unteren Rand anfassen.
+- [ ] Unterkante der Signaturspur unter den Lagennamen nach unten ziehen: Die Tempolage wird höher, Tempopunkte lassen sich feiner ziehen, die BPM-Werte stehen neben den Punkten; Marker- und Spurzeilen rücken nach unten. Doppelklick: wieder 18 Pixel.
+- [ ] Höhen einstellen, speichern, Programm neu starten, Projekt öffnen: alle Höhen wie vorher. Ohne Speichern schließen: keine Frage wegen der Höhen allein (Ansicht), Höhen sind dann nicht gemerkt.
+
+### Höhe aller Spuren
+- [ ] Buttons „Spuren kleiner“ / „Spuren größer“: alle Spuren ±16 Pixel, zwischen 56 und 160. Die Tooltips nennen Shift+G / Shift+H.
+- [ ] Shift+H und Shift+G tun dasselbe; Alt+Mausrad über dem Arrangement ebenso.
+- [ ] Ansicht › Spurhöhe (alle Spuren) › Klein, Mittel, Groß: 56, 72, 120 Pixel; der Haken steht an der aktuellen Größe.
+- [ ] Erst eine Spur einzeln höher ziehen, dann „Spuren größer“: alle Spuren sind wieder gleich hoch.
+- [ ] Bearbeiten › Tastaturbefehle: „Spuren größer“ und „Spuren kleiner“ stehen unter Zoom und lassen sich umbelegen.
+- [ ] Ein Projekt aus der Version davor öffnen: Spuren 72 Pixel, alles andere unverändert. Ein hier gespeichertes Projekt in der Version davor öffnen: lädt, Spuren 72 Pixel.
+
+### Spurfarben frei wählbar
+- [ ] Rechtsklick auf den Spurnamen › Farbe › „Eigene Farbe...“: Farbwahl erscheint am Spurkopf. Farbe wählen, „Übernehmen“: Farbbalken, Clips, Übersichtsleiste und Kanal in der MixConsole tragen die Farbe.
+- [ ] Farbmenü erneut öffnen: Haken steht bei „Eigene Farbe...“. Eine Palettenfarbe wählen: Haken dort.
+- [ ] Farbwahl öffnen und daneben klicken: nichts ändert sich.
+- [ ] Strg+Z nimmt die Farbe in einem Schritt zurück („Spurfarbe“).
+- [ ] Dasselbe am Ordner (Farbbalken und Ordnersymbol); die aktuelle Ordnerfarbe ist im Menü abgehakt.
+- [ ] Speichern, neu öffnen: eigene Farben sind da.
+
+### Ordnerspuren (Bestand, am 2026-12-03 geprüft)
+- [ ] Spur › Ordnerspur anlegen; Spur per Ziehen auf die Mitte des Ordnerkopfs hinein, per Ziehen unter die letzte Zeile wieder heraus; dasselbe über Rechtsklick › „In Ordner verschieben“ und „Aus dem Ordner nehmen“.
+- [ ] Dreieck klappt zu und auf; zugeklappt zeigt die Ordnerzeile die Clip-Übersicht.
+- [ ] M und S am Ordner: wirken auf alle Spuren darin, auch in Unterordnern.
+- [ ] Speichern, neu öffnen: Ordner, Inhalt und Klappzustand sind da.

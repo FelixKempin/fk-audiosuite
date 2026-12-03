@@ -1,6 +1,6 @@
 ---
 title: Tracks
-reviewed: 2026-11-12
+reviewed: 2026-12-03
 sources:
   - src/ui/fk/ui/TrackHeader.*
   - src/ui/fk/ui/FolderHeader.*
@@ -283,7 +283,7 @@ Right-click the name or the background of a track header:
 | Entry | What it does |
 |---|---|
 | **Rename** | Opens the name for editing, as a double-click does |
-| **Color** › **Color 1** … **Color 16** | Sets the track colour; the current colour is ticked |
+| **Color** › **Color 1** … **Color 16**, **Custom color...** | Sets the track colour; the current colour is ticked. **Custom color...** opens a colour field for any colour ([§7](#7-renaming-and-colouring-tracks)) |
 | **Duplicate** | Copies the track directly below itself ([§8.1](#81-duplicating-a-track)) |
 | **Move up** / **Move down** | Moves the track one place up or down within its folder (or the top level) |
 | **Move to folder** › | Every folder of the project; the folder the track is in is ticked and greyed out. **New folder with this track** creates a folder around the track ([§3.7](#37-folder-tracks)). |
@@ -441,6 +441,7 @@ Folders are renamed the same way, in the folder header.
 
 1. Right-click the track name.
 2. Open **Color** and choose **Color 1** … **Color 16**. The current colour is ticked.
+3. For any other colour choose **Custom color...** at the end of the list. A small window opens at the track header with a colour field, sliders for red, green and blue, and the colour as a hex value you can type. Choose the colour and click **Apply** (tooltip: *Use this color*). Click outside the window to close it without changing anything. **Custom color...** is ticked while the track has a colour that is not one of the sixteen.
 
 The colour shows in the colour bar of the header, on the clips of the track and in the folder overview. Folder colours: [§11.5](#115-the-folder-menu-right-click).
 
@@ -512,19 +513,36 @@ Every move is an editing step (*Move track*, *Move into folder*, *Move out of fo
 
 ## 10. Track height
 
-All tracks have the same height. Change it with the two toolbar buttons:
+There is one height for all tracks, and every track can have its own height on top of that.
 
-| Button | Tooltip | Effect |
-|---|---|---|
-| Tracks smaller | *Tracks smaller* | −16 pixels |
-| Tracks larger | *Tracks larger* | +16 pixels |
+### 10.1 Height of all tracks
 
-- The height ranges from **56** to **160** pixels; the default is **72**.
+| Way | Effect |
+|---|---|
+| Toolbar button **Tracks smaller** (tooltip *Tracks smaller: height of all tracks, own heights are reset*), or **Shift+G** | −16 pixels |
+| Toolbar button **Tracks larger** (tooltip *Tracks larger: height of all tracks, own heights are reset*), or **Shift+H** | +16 pixels |
+| **Alt**+mouse wheel over the arrangement | ±16 pixels per wheel step |
+| **View › Track height (all tracks)** | **Tracks larger**, **Tracks smaller**, or a fixed size: **Small** (56 pixels), **Medium** (72), **Large** (120). The current size is ticked. |
+
+- The height of all tracks ranges from **56** to **160** pixels; the default is **72**.
+- Setting the height of all tracks **resets the own heights** of single tracks ([§10.2](#102-height-of-a-single-track)): afterwards all tracks are equally high.
 - Folder rows always stay 34 pixels high, automation lanes 60 pixels.
 - A track with open take lanes is taller by the take lanes (see the chapter [Recording audio and MIDI](recording.md)).
 
-<!-- FIX F-208: the track height may be remembered -->
-The track height is not saved: after a restart the tracks are 72 pixels high again.
+### 10.2 Height of a single track
+
+1. Point at the **bottom edge of the track header** in the track list. The pointer becomes an up-down arrow and a blue line appears (tooltip: *Drag: make this track taller or lower, double-click: back to the height of all tracks*).
+2. Drag down to make the track taller, up to make it lower. The tracks below move along.
+
+- This works for every kind of track (audio, instrument, MIDI, group, FX). A single track can be between **56** and **400** pixels high.
+- **Double-click** the edge to give the track the height of all tracks again.
+- The edge can only be grabbed in the track list, not in the timeline: there, the edges belong to the clips.
+- Folder rows and automation lanes cannot be resized.
+- The tempo row of the signature track has the same kind of handle ([Signature track §3.9](signature-track.md#39-height-of-the-tempo-row)).
+
+### 10.3 What is saved
+
+The height of all tracks and the own heights are **saved with the project**. Projects from earlier versions open with 72 pixels. Like collapsing a folder, a height is a view setting: it is not an undo step and does not mark the project as changed, so save the project to keep it.
 
 Zooming the timeline (horizontal): [The project window §7](project-window.md#7-arrangement-area).
 
@@ -594,14 +612,13 @@ Right-click the name or the background of a folder header:
 | Entry | What it does |
 |---|---|
 | **Rename** | Opens the name for editing |
-| **Color** › **Color 1** … **Color 16** | Sets the folder colour (colour bar and icon) |
+| **Color** › **Color 1** … **Color 16**, **Custom color...** | Sets the folder colour (colour bar and icon); the current colour is ticked. **Custom color...** opens a colour field for any colour, as for tracks |
 | **Collapse** / **Expand** | As the triangle |
 | **Move up** / **Move down** | One place up or down within the parent folder or the top level |
 | **Dissolve folder (tracks stay)** | Removes the folder; its tracks and subfolders move to its place, in the same order |
 | **Delete folder with all tracks** | Deletes the folder and everything in it, without a question. **Ctrl+Z** brings it back. |
 
-<!-- FIX F-508: the folder colour menu may tick the current colour like the track menu -->
-Unlike the track menu, the folder's **Color** menu does not tick the current colour. Folders cannot be duplicated or hidden.
+Folders cannot be duplicated or hidden.
 
 ---
 
@@ -752,14 +769,15 @@ Not undoable: mute, solo, record enable, collapsing folders, showing automation 
 | Rack instrument | **Track › Rack instrument (multi-out, several MIDI tracks)** |
 | Select a track | Click its header or its lane |
 | Rename | Double-click the name (header or Inspector) |
-| Colour | Right-click the name › **Color** |
+| Colour | Right-click the name › **Color** (16 colours, or **Custom color...**) |
 | Duplicate | **Track › Duplicate track**; right-click › **Duplicate** |
 | Hide / show | **Track › Hide track**; toolbar eye or **Track › Show/hide tracks** |
 | Delete | **Track › Delete track**; right-click › **Delete track** |
 | Reorder | Drag the header; right-click › **Move up** / **Move down** |
 | Into a folder | Drag onto the folder header; right-click › **Move to folder** |
 | Collapse a folder | Triangle, or double-click the folder header background |
-| Track height | Toolbar **Tracks smaller** / **Tracks larger** (56–160 px, default 72) |
+| Height of all tracks | Toolbar **Tracks smaller** / **Tracks larger**, **Shift+G** / **Shift+H**, **Alt**+mouse wheel, **View › Track height (all tracks)** (56–160 px, default 72) |
+| Height of one track | Drag the bottom edge of its header (56–400 px); double-click resets |
 | Input, output | Inspector **Input**, **Output** |
 | Route into a group | Inspector **Output** › group name |
 | Automation lanes | Curve button in the header |
