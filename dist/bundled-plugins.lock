@@ -5,11 +5,11 @@
 # base <Adresse des Buckets>
 # <plattform> <Pfad im Bucket> <SHA-256>
 base https://fk-releases.fsn1.your-objectstorage.com
-linux fk-rig/stable/1.3.0/FK-Rig-1.3.0-linux-x64-vst3.tar.gz 27763860090357d995a2fd6fc4d9b3e70a1f7d70c690db0ae6284f732413189c
-windows fk-rig/stable/1.3.0/FK-Rig-1.3.0-windows-x64-portable.zip e7175278e68ea5624180f387ac6e16700963ba9d84d474a92331180073666f24
-linux fk-drums/stable/1.0.0/FK-Drums-1.0.0-linux-x64-vst3.tar.gz 1b490462021a3e6be4d5dd4ea174337321553ebc15d112d3dc634aa52466548e
-windows fk-drums/stable/1.0.0/FK-Drums-1.0.0-windows-x64-portable.zip 003ad76f06647e9f374aef8186ba1ad98c4785991cd4304316afca415fb3826b
-linux fk-grand/stable/1.1.0/FK-Grand-1.1.0-linux-x64-vst3.tar.gz f7801c366a28d497ee04b292dcece15fa3f9bab426b66eccae3f1f0e930a17be
-windows fk-grand/stable/1.1.0/FK-Grand-1.1.0-windows-x64-portable.zip 65ac246f81d223ec60d5ec5f4c9254ac56797501f1a90137e7e7cd7314990f66
-linux fk-wave/stable/1.0.0/FK-Wave-1.0.0-linux-x64-vst3.tar.gz 9a401b73aac283e623cdaf32e0b8d5c7cc5b744c338d7e9e770859e476b11422
-windows fk-wave/stable/1.0.0/FK-Wave-1.0.0-windows-x64-portable.zip b2d99bded0a5c234778f58e1b807cdf8df6eb21096299edb23082094eccc1d4e
+linux fk-rig/stable/1.3.1/FK-Rig-1.3.1-linux-x64-vst3.tar.gz d9e3be631c3a8dbd17604c6609fd85c769b6d1f9cb7d107293ab27beef08ec8d
+windows fk-rig/stable/1.3.1/FK-Rig-1.3.1-windows-x64-portable.zip ee4f0dd29819e1f999f7503c28c3ef11c06e02139fa508849d3ce7102c7b46f5
+linux fk-drums/stable/1.0.1/FK-Drums-1.0.1-linux-x64-vst3.tar.gz 9ffc6e7888db3191d1a40414fc6b678248cf3b90973f9fb39403539d161b47d4
+windows fk-drums/stable/1.0.1/FK-Drums-1.0.1-windows-x64-portable.zip 8655030d8be2d69296241fcc9b1fbe63497bc13fac458f7cdf1c2d39700c159e
+linux fk-grand/stable/1.1.1/FK-Grand-1.1.1-linux-x64-vst3.tar.gz 08c3951744afcf9cc631e6221ea8889b8361b1dd53d0102ca6390bd5b3fb92da
+windows fk-grand/stable/1.1.1/FK-Grand-1.1.1-windows-x64-portable.zip 022472afd8330a63c943d6faf7e40a0c8fbf812a81673962d01b4b3c4b9b019c
+linux fk-wave/stable/1.0.1/FK-Wave-1.0.1-linux-x64-vst3.tar.gz 26c21dcdbc18987c147dbcaef4a10e86d619d685b5d59b7b6a199d175d2a2a92
+windows fk-wave/stable/1.0.1/FK-Wave-1.0.1-windows-x64-portable.zip 08d2973cb918496984499c40a82638b0513eedfe8a22189d36304cb5966df6dd

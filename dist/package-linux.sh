@@ -19,7 +19,14 @@ rm -rf "${APPDIR}"
 # AppDir nach freedesktop-Muster: Programm, Starter, Symbol, Lizenz.
 install -Dm755 "${BINARY}" "${APPDIR}/usr/bin/fk-audio-suite"
 install -Dm644 dist/linux/fk-audio-suite.desktop "${APPDIR}/usr/share/applications/fk-audio-suite.desktop"
+# Symbol in allen Größen: bis 64 px nur das FK-Quadrat, darüber das ganze Logo (resources/icons/README.md).
+ICON_ARGS=()
+for size in 16 24 32 48 64 128 256; do
+  install -Dm644 "resources/icons/fk-audio-suite-${size}.png" "${APPDIR}/usr/share/icons/hicolor/${size}x${size}/apps/fk-audio-suite.png"
+  ICON_ARGS+=(--icon-file "${APPDIR}/usr/share/icons/hicolor/${size}x${size}/apps/fk-audio-suite.png")
+done
 install -Dm644 resources/icons/fk-audio-suite.png "${APPDIR}/usr/share/icons/hicolor/512x512/apps/fk-audio-suite.png"
+ICON_ARGS+=(--icon-file "${APPDIR}/usr/share/icons/hicolor/512x512/apps/fk-audio-suite.png")
 install -Dm644 LICENSE "${APPDIR}/usr/share/doc/fk-audio-suite/LICENSE" 2>/dev/null || true
 install -Dm644 docs/THIRD_PARTY.md "${APPDIR}/usr/share/doc/fk-audio-suite/THIRD_PARTY.md"
 
@@ -51,12 +58,21 @@ fi
 APPIMAGE="${FK_OUT}/${FK_ARTIFACT_BASE}.AppImage"
 rm -f "${APPIMAGE}"
 echo "==> AppImage bauen"
+# In zwei Schritten, damit das Symbol der AppImage-Datei selbst (Dateimanager, Einbindung ins Menü)
+# sicher das ganze Logo ist: linuxdeploy verknüpft im Wurzelordner sonst irgendeine der Größen.
 # APPIMAGE_EXTRACT_AND_RUN: geht auch ohne FUSE (Container, CI).
-APPIMAGE_EXTRACT_AND_RUN=1 OUTPUT="${APPIMAGE}" VERSION="${FK_VERSION}" \
-  "${LINUXDEPLOY}" --appdir "${APPDIR}" \
+APPIMAGE_EXTRACT_AND_RUN=1 "${LINUXDEPLOY}" --appdir "${APPDIR}" \
   --desktop-file "${APPDIR}/usr/share/applications/fk-audio-suite.desktop" \
-  --icon-file "${APPDIR}/usr/share/icons/hicolor/512x512/apps/fk-audio-suite.png" \
-  --output appimage
+  "${ICON_ARGS[@]}"
+ln -sfn usr/share/icons/hicolor/256x256/apps/fk-audio-suite.png "${APPDIR}/fk-audio-suite.png"
+ln -sfn fk-audio-suite.png "${APPDIR}/.DirIcon"
+# Das Packen selbst macht das AppImage-Plugin, das in linuxdeploy steckt.
+TOOLDIR="$(mktemp -d)" LINUXDEPLOY_ABS="$(realpath "${LINUXDEPLOY}")"
+( cd "${TOOLDIR}" && "${LINUXDEPLOY_ABS}" --appimage-extract >/dev/null )
+PATH="${TOOLDIR}/squashfs-root/plugins/linuxdeploy-plugin-appimage/usr/bin:${PATH}" \
+  OUTPUT="$(realpath "${FK_OUT}")/$(basename "${APPIMAGE}")" VERSION="${FK_VERSION}" \
+  linuxdeploy-plugin-appimage --appdir "$(realpath "${APPDIR}")"
+rm -rf "${TOOLDIR}"
 
 ( cd "${FK_OUT}" && sha256sum "$(basename "${APPIMAGE}")" > "$(basename "${APPIMAGE}").sha256" )
 rm -rf "${APPDIR}"

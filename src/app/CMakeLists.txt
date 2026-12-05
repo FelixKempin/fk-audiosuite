@@ -4,7 +4,9 @@ juce_add_gui_app(FKAudioSuite
   PRODUCT_NAME "FK Audio Suite"
   COMPANY_NAME "FK Online Services"
   VERSION ${PROJECT_VERSION}
-  ICON_BIG "${PROJECT_SOURCE_DIR}/resources/icons/fk-audio-suite.png" # Platzhalter, bis es ein Markenlogo gibt
+  # Markenlogo: groß das ganze Logo, klein (bis 64 px) nur das FK-Quadrat (resources/icons/README.md).
+  ICON_BIG "${PROJECT_SOURCE_DIR}/resources/icons/fk-audio-suite-256.png"
+  ICON_SMALL "${PROJECT_SOURCE_DIR}/resources/icons/fk-audio-suite-64.png"
   NEEDS_CURL FALSE
   NEEDS_WEB_BROWSER FALSE)
 

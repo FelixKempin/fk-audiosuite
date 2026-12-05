@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.1 beta (2026-12-05)
+
+- **Neues App-Icon:** Die FK Audio Suite trägt jetzt das Markenlogo statt des Platzhalters: unter Windows .exe,
+  Startmenü, Desktop-Verknüpfung und Installer, unter Linux das AppImage. In kleinen Größen (bis 64 px) steht nur
+  das FK-Quadrat, ab 128 px das ganze Logo (`resources/icons/README.md`).
+- **Mitgelieferte Plugins:** FK Rig 1.3.1, FK Drums 1.0.1, FK Grand 1.1.1 und FK Wave 1.0.1. Neu daran ist nur das
+  eigene App-Icon der Standalone-Programme; Klang und Bedienung sind unverändert.
+
 ## 0.8.0 beta (2026-12-05)
 
 - **Mitgelieferte Plugins:** FK Rig 1.3.0, FK Drums 1.0.0, FK Grand 1.1.0 und FK Wave 1.0.0 (jeweils mit der 3D-Ansicht)
