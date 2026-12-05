@@ -113,21 +113,61 @@ juce::AudioProcessorValueTreeState& InternalPlugin::getParameterState() noexcept
     return parameters;
 }
 
+const std::vector<FactoryPreset>& InternalPlugin::presets()
+{
+    if (! presetsLoaded)
+    {
+        factoryPresets = factoryPresetsFor (pluginInfo.name);
+        presetsLoaded = true;
+    }
+
+    return factoryPresets;
+}
+
+juce::StringArray InternalPlugin::parametersKeptByPresets() const
+{
+    return { "sidechain" };
+}
+
+// Programme: 0 ist "Default" (alle Regler im Normalzustand), danach die Werks-Presets
+// (FactoryPresets.cpp). Ohne Presets gibt es ein einziges namenloses Programm.
 int InternalPlugin::getNumPrograms()
 {
-    return 1;
+    return presets().empty() ? 1 : static_cast<int> (presets().size()) + 1;
 }
 
 int InternalPlugin::getCurrentProgram()
 {
-    return 0;
+    return currentPreset;
 }
 
-void InternalPlugin::setCurrentProgram (int) {}
-
-const juce::String InternalPlugin::getProgramName (int)
+void InternalPlugin::setCurrentProgram (int index)
 {
-    return {};
+    if (presets().empty() || ! juce::isPositiveAndBelow (index, getNumPrograms()))
+        return;
+
+    currentPreset = index;
+    const auto kept = parametersKeptByPresets();
+
+    // Ein Preset ist ein ganzer Zustand: erst alles auf den Normalzustand, dann seine Werte.
+    for (auto* parameter : getParameters())
+        if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (parameter); ranged != nullptr && ! kept.contains (ranged->paramID))
+            ranged->setValueNotifyingHost (ranged->getDefaultValue());
+
+    if (index == 0)
+        return;
+
+    for (const auto& [id, value] : presets()[static_cast<std::size_t> (index - 1)].values)
+        if (auto* target = parameters.getParameter (id); target != nullptr && ! kept.contains (id))
+            target->setValueNotifyingHost (target->convertTo0to1 (value));
+}
+
+const juce::String InternalPlugin::getProgramName (int index)
+{
+    if (presets().empty() || ! juce::isPositiveAndBelow (index, getNumPrograms()))
+        return {};
+
+    return index == 0 ? TRANS ("Default") : presets()[static_cast<std::size_t> (index - 1)].name;
 }
 
 void InternalPlugin::changeProgramName (int, const juce::String&) {}
@@ -142,8 +182,20 @@ void InternalPlugin::setStateInformation (const void* data, int sizeInBytes)
 {
     if (auto xml = getXmlFromBinary (data, sizeInBytes))
         if (xml->hasTagName (parameters.state.getType()))
-            parameters.replaceState (juce::ValueTree::fromXml (*xml));
+        {
+            const auto state = juce::ValueTree::fromXml (*xml);
+            juce::StringArray savedIds;
+
+            for (const auto& child : state)
+                if (child.hasProperty ("id"))
+                    savedIds.add (child["id"].toString());
+
+            parameters.replaceState (state);
+            stateRestored (savedIds);
+        }
 }
+
+void InternalPlugin::stateRestored (const juce::StringArray&) {}
 
 bool InternalPlugin::isBusesLayoutSupported (const BusesLayout& layouts) const
 {

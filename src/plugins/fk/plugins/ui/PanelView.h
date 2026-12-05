@@ -63,6 +63,7 @@ private:
         std::vector<BuiltControl> controls;
         std::unique_ptr<juce::Component> scene; ///< gesetzt statt controls bei Szenen-Abschnitten
         int sceneHeight = 0;
+        std::vector<juce::String> sceneParameterIds; ///< Parameter, die die Szene selbst bedient
         bool proOnly = false;
         [[nodiscard]] int width() const;
         [[nodiscard]] int height() const;

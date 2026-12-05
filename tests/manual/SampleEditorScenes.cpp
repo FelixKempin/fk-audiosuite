@@ -11,6 +11,7 @@
 #include "ProjectWindowScene.h"
 
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <vector>
 
@@ -31,13 +32,10 @@ namespace
 {
 constexpr double clipSeconds = 4.0;
 
-/// Wellenformfläche wie SampleEditor::waveformArea() (Leiste 34 px oben, Infozeile 22 px unten, Rand 4 px).
-/// Die Fläche ist kein eigenes Kind, deshalb hier nachgebaut; ändert sich die Aufteilung, hier mitziehen.
-juce::Rectangle<int> waveformAreaOf (const juce::Component& editor)
+/// Wellenformfläche des Editors (unter Leiste und Lineal, über der Infozeile).
+juce::Rectangle<int> waveformAreaOf (const fk::ui::SampleEditor& editor)
 {
-    constexpr int toolbarHeight = 34;
-    constexpr int infoHeight = 22;
-    return editor.getLocalBounds().withTrimmedTop (toolbarHeight).withTrimmedBottom (infoHeight).reduced (fk::ui::theme::spacingSmall);
+    return editor.getWaveformArea();
 }
 
 /// Die Infozeile: ein Label ohne Tooltip, daher über den Anfang ihres Textes gesucht.
@@ -95,14 +93,22 @@ struct SampleEditorScene
 
     void open (fk::ui::SampleEditor& editor)
     {
-        editor.setSize (900, 260);
+        editor.setSize (900, 290);
         editor.setClip (env.trackService.getTrackId (*track), clipId);
         TestEnvironment::pumpMessages (600); // Wellenform rechnet im Hintergrund
+    }
+
+    fk::ui::SampleEditor::Services services()
+    {
+        return { env.clipService, env.trackService, waveforms, audioEdit, env.timelineService, transport, preview };
     }
 
     TestEnvironment env;
     fk::ui::FkLookAndFeel lookAndFeel;
     fk::services::WaveformService waveforms { env.projectService };
+    fk::services::AudioEditService audioEdit { env.projectService };
+    fk::services::TransportService transport { env.projectService };
+    fk::services::PreviewService preview { env.engineContext };
     fk::services::TrackHandle* track = nullptr;
     juce::String clipId;
 };
@@ -114,8 +120,8 @@ TEST_CASE ("Handbuch: Sample Editor ohne Clip", "[manual]")
         SKIP ("FK_MANUAL_IMAGE_DIR nicht gesetzt");
 
     SampleEditorScene scene;
-    fk::ui::SampleEditor editor (scene.env.clipService, scene.env.trackService, scene.waveforms);
-    editor.setSize (900, 260);
+    fk::ui::SampleEditor editor (scene.services());
+    editor.setSize (900, 290);
     TestEnvironment::pumpMessages (100);
 
     saveShot (editor, "sample-editor/empty");
@@ -127,7 +133,7 @@ TEST_CASE ("Handbuch: Sample Editor Überblick mit nummerierten Elementen", "[ma
         SKIP ("FK_MANUAL_IMAGE_DIR nicht gesetzt");
 
     SampleEditorScene scene;
-    fk::ui::SampleEditor editor (scene.env.clipService, scene.env.trackService, scene.waveforms);
+    fk::ui::SampleEditor editor (scene.services());
     scene.open (editor);
 
     // Nummern wie in der Tabelle in sample-editor.md, Abschnitt "The editor at a glance".
@@ -145,6 +151,12 @@ TEST_CASE ("Handbuch: Sample Editor Überblick mit nummerierten Elementen", "[ma
     callouts.push_back (stripCallout (12, area.withTrimmedTop (area.getHeight() - 16)));
     callouts.push_back (stripCallout (13, boundsIn (editor, findLabelStartingWith (editor, "Guitar"))));
 
+    callouts.push_back (stripCallout (15, boundsIn (editor, findByTooltip (editor, "Bars and project time"))));
+
+    // 14 = die drei Ansichten (Edit, Warp, Pitch) als ein Block.
+    const auto views = boundsIn (editor, findByTooltip (editor, "Edit the material")).getUnion (boundsIn (editor, findByTooltip (editor, "Pitch: correct")));
+    callouts.push_back ({ 14, views, Callout::Placement::above });
+
     saveShot (editor, "sample-editor/overview", callouts);
 }
 
@@ -154,7 +166,7 @@ TEST_CASE ("Handbuch: Sample Editor Auswahl", "[manual]")
         SKIP ("FK_MANUAL_IMAGE_DIR nicht gesetzt");
 
     SampleEditorScene scene;
-    fk::ui::SampleEditor editor (scene.env.clipService, scene.env.trackService, scene.waveforms);
+    fk::ui::SampleEditor editor (scene.services());
     scene.open (editor);
     dragSelect (editor, 1.0, 2.0);
     TestEnvironment::pumpMessages (100);
@@ -175,7 +187,7 @@ TEST_CASE ("Handbuch: Sample Editor nach Silence auf dem Abschnitt", "[manual]")
         SKIP ("FK_MANUAL_IMAGE_DIR nicht gesetzt");
 
     SampleEditorScene scene;
-    fk::ui::SampleEditor editor (scene.env.clipService, scene.env.trackService, scene.waveforms);
+    fk::ui::SampleEditor editor (scene.services());
     scene.open (editor);
     dragSelect (editor, 1.0, 2.0);
 
@@ -198,9 +210,130 @@ TEST_CASE ("Handbuch: Sample Editor bei rückwärts laufendem Clip", "[manual]")
 
     SampleEditorScene scene;
     REQUIRE (scene.env.clipService.setClipsReversed ({ scene.clipId }, true).has_value());
-    fk::ui::SampleEditor editor (scene.env.clipService, scene.env.trackService, scene.waveforms);
+    fk::ui::SampleEditor editor (scene.services());
     scene.open (editor);
 
     // FIX F-1107: ein rückwärts laufender Clip wird vorwärts gezeichnet
     saveShot (editor, "sample-editor/locked");
+}
+
+TEST_CASE ("Handbuch: Sample Editor Warp mit Einschwingern und einem Marker", "[manual]")
+{
+    if (fk::tests::manual::imageFolder() == juce::File())
+        SKIP ("FK_MANUAL_IMAGE_DIR nicht gesetzt");
+
+    SampleEditorScene scene;
+    fk::ui::SampleEditor editor (scene.services());
+    scene.open (editor);
+    editor.setMode (fk::ui::SampleEditor::Mode::warp);
+
+    // Einschwinger zeigen (wie ein Klick auf "Find attacks"), dann den Schlag bei 2,0 s um 0,15 s
+    // später heften, mit Markern links und rechts davon, damit nur dieses Stück sich ändert.
+    auto* find = dynamic_cast<juce::Button*> (&findByTooltip (editor, "Show the attacks"));
+    REQUIRE (find != nullptr);
+    REQUIRE (find->onClick != nullptr);
+    find->onClick();
+    REQUIRE (scene.audioEdit.setWarpMarkers (scene.clipId, { { 1.5, 1.5 }, { 2.0, 2.15 }, { 2.5, 2.5 }, { clipSeconds, clipSeconds } }).has_value());
+    TestEnvironment::pumpMessages (300);
+    REQUIRE (editor.getNumWarpMarkers() == 3);
+
+    // Nummern wie in der Tabelle in sample-editor.md, Abschnitt "Warp".
+    const std::array<const char*, 6> row { "Show the attacks", "How quiet an attack", "Grid for quantizing",
+                                           "100 % puts every attack", "Put a marker on every attack", "Remove all markers" };
+    std::vector<Callout> callouts;
+
+    for (std::size_t i = 0; i < row.size(); ++i)
+        callouts.push_back (calloutFor (static_cast<int> (i) + 1, editor, findByTooltip (editor, row[i]), Callout::Placement::above));
+
+    const auto area = editor.getWaveformArea();
+    callouts.push_back ({ 7, juce::Rectangle<int> (editor.getWarpMarkerX (1) - 10, area.getY(), 20, area.getHeight() - 18), Callout::Placement::inside });
+    saveShot (editor, "sample-editor/warp", callouts);
+}
+
+TEST_CASE ("Handbuch: Sample Editor Tonhöhe mit Noten", "[manual]")
+{
+    if (fk::tests::manual::imageFolder() == juce::File())
+        SKIP ("FK_MANUAL_IMAGE_DIR nicht gesetzt");
+
+    SampleEditorScene scene;
+
+    // Eine "gesungene" Linie: vier Töne mit Obertönen, der zweite etwas zu tief, der dritte mit Vibrato.
+    const auto file = scene.env.tempFolder.getChildFile ("Sources").getChildFile ("Vocal.wav");
+    {
+        constexpr double sampleRate = 48000.0;
+        constexpr double pi = 3.14159265358979323846;
+        juce::AudioBuffer<float> buffer (1, static_cast<int> (sampleRate * clipSeconds));
+        buffer.clear();
+        struct Tone
+        {
+            double from, to, midi, vibratoCents;
+        };
+
+        for (const auto& tone : { Tone { 0.15, 0.95, 57.0, 0.0 }, Tone { 1.05, 1.85, 58.65, 0.0 }, Tone { 1.95, 3.0, 61.0, 35.0 }, Tone { 3.1, 3.85, 59.0, 0.0 } })
+        {
+            const int first = static_cast<int> (tone.from * sampleRate);
+            const int count = static_cast<int> ((tone.to - tone.from) * sampleRate);
+            double phase = 0.0;
+
+            for (int i = 0; i < count; ++i)
+            {
+                const double t = i / sampleRate;
+                const double cents = tone.vibratoCents * std::sin (2.0 * pi * 5.5 * t) * std::min (1.0, t / 0.3);
+                const double hz = 440.0 * std::pow (2.0, (tone.midi - 69.0 + cents / 100.0) / 12.0);
+                phase += 2.0 * pi * hz / sampleRate;
+                const double fade = std::min ({ 1.0, t / 0.02, (count - i) / sampleRate / 0.05 });
+                double value = 0.0;
+
+                for (int harmonic = 1; harmonic <= 5; ++harmonic)
+                    value += std::sin (phase * harmonic) / harmonic;
+
+                buffer.setSample (0, first + i, static_cast<float> (0.3 * fade * value));
+            }
+        }
+
+        juce::WavAudioFormat format;
+        std::unique_ptr<juce::OutputStream> stream = std::make_unique<juce::FileOutputStream> (file);
+        auto writer = format.createWriterFor (stream, juce::AudioFormatWriterOptions {}.withSampleRate (sampleRate).withNumChannels (1).withBitsPerSample (24));
+        REQUIRE (writer != nullptr);
+        REQUIRE (writer->writeFromAudioSampleBuffer (buffer, 0, buffer.getNumSamples()));
+    }
+
+    auto created = scene.env.trackService.createAudioTrack ("Vocal", 1);
+    REQUIRE (created.has_value());
+    auto imported = scene.env.clipService.importAudioFile (**created, file, 0.0);
+    REQUIRE (imported.has_value());
+
+    fk::ui::SampleEditor editor (scene.services());
+    editor.setSize (900, 340);
+    editor.setClip (scene.env.trackService.getTrackId (**created), *imported);
+    editor.setMode (fk::ui::SampleEditor::Mode::pitch);
+    TestEnvironment::pumpMessages (600);
+    REQUIRE (editor.getNumNotes() == 4);
+
+    // Die zweite Note (zu tief) auf den Halbton, die dritte (Vibrato) beruhigt, Anfang ausgenommen.
+    auto edits = *scene.audioEdit.getPitchEdits (*imported);
+    edits[1].quantize = 1.0f;
+    edits[2].straighten = 0.6f;
+    edits[2].keepStart = 0.2f;
+    REQUIRE (scene.audioEdit.applyPitchEdits (*imported, edits).has_value());
+    TestEnvironment::pumpMessages (600);
+
+    // Die dritte Note wählen: Die Regler zeigen ihre Werte.
+    const auto note = editor.getNoteBounds (2).getCentre().toFloat();
+    editor.mouseDown (mouseEvent (editor, note, note));
+    editor.mouseUp (mouseEvent (editor, note, note));
+
+    // Nummern wie in der Tabelle in sample-editor.md, Abschnitt "Pitch".
+    const std::array<const char*, 10> row { "Pull the note", "Flatten the curve", "Part of the note at the start", "Part of the note at the end",
+                                            "Raise or lower the start", "Raise or lower the end", "Smooth fast wobble", "Shift the formants",
+                                            "Volume of the note", "Put the selected notes back" };
+    std::vector<Callout> callouts;
+
+    for (std::size_t i = 0; i < row.size(); ++i)
+        callouts.push_back (calloutFor (static_cast<int> (i) + 1, editor, findByTooltip (editor, row[i]), Callout::Placement::above));
+
+    const auto area = editor.getWaveformArea();
+    callouts.push_back ({ 11, juce::Rectangle<int> (area.getX() - 40, area.getY(), 40, area.getHeight()), Callout::Placement::inside });
+    callouts.push_back ({ 12, area.withTrimmedBottom (18), Callout::Placement::inside });
+    saveShot (editor, "sample-editor/pitch", callouts);
 }

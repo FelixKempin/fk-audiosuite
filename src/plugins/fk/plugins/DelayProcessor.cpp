@@ -1,4 +1,5 @@
 #include "fk/plugins/DelayProcessor.h"
+#include "fk/plugins/ui/Scenes.h"
 
 #include <algorithm>
 #include <array>
@@ -17,6 +18,10 @@ constexpr auto pingPongId = "pingpong";
 constexpr auto lowCutId = "lowcut";
 constexpr auto highCutId = "highcut";
 constexpr auto mixId = "mix";
+constexpr auto rightTimeId = "rtime";
+constexpr auto modulationId = "moddepth";
+constexpr auto modulationRateId = "modrate";
+constexpr auto duckingId = "ducking";
 
 // Notenwerte: Name und Länge in Viertelnoten (punktiert ×1,5, triolisch ×2/3).
 struct NoteChoice
@@ -50,12 +55,28 @@ DelayProcessor::DelayProcessor()
     , lowCutHz (parameter (lowCutId))
     , highCutHz (parameter (highCutId))
     , mixPercent (parameter (mixId))
+    , rightTimePercent (parameter (rightTimeId))
+    , modulationPercent (parameter (modulationId))
+    , modulationRateHz (parameter (modulationRateId))
+    , duckingPercent (parameter (duckingId))
 {
 }
 
 InternalPlugin::Info DelayProcessor::info()
 {
     return { "FK Delay", "Raum", 0x464b0007 };
+}
+
+const int DelayProcessor::defaultNoteIndex = defaultNote;
+
+juce::StringArray DelayProcessor::noteNames()
+{
+    juce::StringArray names;
+
+    for (const auto& choice : noteChoices)
+        names.add (choice.name);
+
+    return names;
 }
 
 double DelayProcessor::noteLengthInQuarters (int choiceIndex) noexcept
@@ -80,14 +101,15 @@ juce::AudioProcessorValueTreeState::ParameterLayout DelayProcessor::createLayout
                                                              juce::NormalisableRange<float> (1.0f, 2000.0f, 0.1f, 0.4f),
                                                              375.0f,
                                                              Attributes().withLabel ("ms")));
-    layout.add (
-        std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { noteId, 1 }, TRANS ("Note"), noteNames, defaultNote));
+    layout.add (std::make_unique<juce::AudioParameterChoice> (
+        juce::ParameterID { noteId, 1 }, TRANS ("Note"), noteNames, defaultNote));
     layout.add (std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { feedbackId, 1 },
                                                              TRANS ("Feedback"),
                                                              juce::NormalisableRange<float> (0.0f, 95.0f, 1.0f),
                                                              35.0f,
                                                              Attributes().withLabel ("%")));
-    layout.add (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { pingPongId, 1 }, TRANS ("Ping-Pong"), false));
+    layout.add (
+        std::make_unique<juce::AudioParameterBool> (juce::ParameterID { pingPongId, 1 }, TRANS ("Ping-Pong"), false));
     layout.add (
         std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { lowCutId, 1 },
                                                      TRANS ("Low Cut"),
@@ -104,6 +126,28 @@ juce::AudioProcessorValueTreeState::ParameterLayout DelayProcessor::createLayout
                                                              TRANS ("Mix"),
                                                              juce::NormalisableRange<float> (0.0f, 100.0f, 1.0f),
                                                              30.0f,
+                                                             Attributes().withLabel ("%")));
+
+    // Später hinzugekommen (hinten angefügt): rechte Zeit, Modulation, Ducking.
+    layout.add (std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { rightTimeId, 1 },
+                                                             TRANS ("R Time"),
+                                                             juce::NormalisableRange<float> (50.0f, 150.0f, 1.0f),
+                                                             100.0f,
+                                                             Attributes().withLabel ("%")));
+    layout.add (std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { modulationId, 1 },
+                                                             TRANS ("Mod Depth"),
+                                                             juce::NormalisableRange<float> (0.0f, 100.0f, 1.0f),
+                                                             0.0f,
+                                                             Attributes().withLabel ("%")));
+    layout.add (std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { modulationRateId, 1 },
+                                                             TRANS ("Mod Rate"),
+                                                             juce::NormalisableRange<float> (0.05f, 5.0f, 0.01f, 0.5f),
+                                                             0.5f,
+                                                             Attributes().withLabel ("Hz")));
+    layout.add (std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { duckingId, 1 },
+                                                             TRANS ("Ducking"),
+                                                             juce::NormalisableRange<float> (0.0f, 100.0f, 1.0f),
+                                                             0.0f,
                                                              Attributes().withLabel ("%")));
     return layout;
 }
@@ -163,7 +207,11 @@ void DelayProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
                          .feedback = feedbackPercent.load() * 0.01f,
                          .pingPong = pingPong.load() > 0.5f,
                          .lowCutHz = lowCutHz.load(),
-                         .highCutHz = highCutHz.load() });
+                         .highCutHz = highCutHz.load(),
+                         .rightTimeRatio = rightTimePercent.load() * 0.01f,
+                         .modulationDepth = modulationPercent.load() * 0.01f,
+                         .modulationRateHz = modulationRateHz.load(),
+                         .ducking = duckingPercent.load() * 0.01f });
 
     const auto wet = mixPercent.load() * 0.01f;
     const auto dry = 1.0f - wet;
@@ -187,10 +235,16 @@ void DelayProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
     }
 }
 
+// Lange Tooltips bleiben auf einer Zeile: Die Übersetzungsprüfung liest den Text als ein Stück.
+// clang-format off
 ui::PanelDescription DelayProcessor::describePanel()
 {
     return { .title = info().name,
              .sections = {
+                 { .title = TRANS ("Display"),
+                   .controls = {},
+                   .scene = [this] { return ui::makeEchoScene (getParameterState(), { .readDelaySeconds = [this] { return getDelaySeconds(); }, .timeId = "time", .syncId = "sync", .noteId = "note", .feedbackId = "feedback", .pingPongId = "pingpong", .rightRatioId = "rtime", .mixId = "mix" }); },
+                   .sceneHeight = 170 },
                  { .title = TRANS ("Time"),
                    .controls = { ui::knob (syncId, TRANS ("Time in the project's tempo (note value) instead of milliseconds")),
                                  ui::knob (noteId, TRANS ("Note value when synced: . = dotted, T = triplet")),
@@ -204,8 +258,14 @@ ui::PanelDescription DelayProcessor::describePanel()
                                  ui::knob (pingPongId, TRANS ("Echoes alternate between left and right")),
                                  ui::knob (lowCutId, TRANS ("Each repeat gets thinner: keeps the bass clean")),
                                  ui::knob (highCutId, TRANS ("Each repeat gets duller, like a tape echo")) } },
+                 { .title = TRANS ("Stereo and movement"),
+                   .controls = { ui::knob (rightTimeId, TRANS ("Time of the right channel against the left. Away from 100 % the echoes spread across the stereo field")),
+                                 ui::knob (modulationId, TRANS ("Lets the echo time drift slowly: the repeats shimmer like a chorus")),
+                                 ui::knob (modulationRateId, TRANS ("Speed of the drift")) } },
                  { .title = TRANS ("Output"),
-                   .controls = { ui::knob (mixId, TRANS ("Amount of echo. On an FX track (send) use 100 %")) } } } };
+                   .controls = { ui::knob (duckingId, TRANS ("Lowers the echo while the signal plays and lets it come up in the gaps")),
+                                 ui::knob (mixId, TRANS ("Amount of echo. On an FX track (send) use 100 %")) } } } };
 }
+// clang-format on
 
 } // namespace fk::plugins

@@ -266,7 +266,7 @@ ProjectComponent::ProjectComponent (UiServices uiServices)
                                        &stepInput,
                                        &uiServices.expressionMaps })
     , mediaBrowser (uiServices.preview, uiServices.waveforms)
-    , sampleEditor (uiServices.clips, uiServices.tracks, uiServices.waveforms)
+    , sampleEditor ({ uiServices.clips, uiServices.tracks, uiServices.waveforms, uiServices.audioEdit, uiServices.timeline, uiServices.transport, uiServices.preview })
     , drumEditor (DrumEditor::Services { uiServices.midiClips,
                                          uiServices.notePreview,
                                          uiServices.transport,

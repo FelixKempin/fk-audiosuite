@@ -5,5 +5,11 @@
 # base <Adresse des Buckets>
 # <plattform> <Pfad im Bucket> <SHA-256>
 base https://fk-releases.fsn1.your-objectstorage.com
-linux fk-rig/stable/1.1.0/FK-Rig-1.1.0-linux-x64-vst3.tar.gz ac0978c9e02eb0edfd9f9b1231794480e313e5baa0960435d0bce92ee658380d
-windows fk-rig/stable/1.1.0/FK-Rig-1.1.0-windows-x64-portable.zip 90bd28036c0d9a1c1be023187615d4c8a931d3995bd539b19e4e433f38e77523
+linux fk-rig/stable/1.3.0/FK-Rig-1.3.0-linux-x64-vst3.tar.gz 27763860090357d995a2fd6fc4d9b3e70a1f7d70c690db0ae6284f732413189c
+windows fk-rig/stable/1.3.0/FK-Rig-1.3.0-windows-x64-portable.zip e7175278e68ea5624180f387ac6e16700963ba9d84d474a92331180073666f24
+linux fk-drums/stable/1.0.0/FK-Drums-1.0.0-linux-x64-vst3.tar.gz 1b490462021a3e6be4d5dd4ea174337321553ebc15d112d3dc634aa52466548e
+windows fk-drums/stable/1.0.0/FK-Drums-1.0.0-windows-x64-portable.zip 003ad76f06647e9f374aef8186ba1ad98c4785991cd4304316afca415fb3826b
+linux fk-grand/stable/1.1.0/FK-Grand-1.1.0-linux-x64-vst3.tar.gz f7801c366a28d497ee04b292dcece15fa3f9bab426b66eccae3f1f0e930a17be
+windows fk-grand/stable/1.1.0/FK-Grand-1.1.0-windows-x64-portable.zip 65ac246f81d223ec60d5ec5f4c9254ac56797501f1a90137e7e7cd7314990f66
+linux fk-wave/stable/1.0.0/FK-Wave-1.0.0-linux-x64-vst3.tar.gz 9a401b73aac283e623cdaf32e0b8d5c7cc5b744c338d7e9e770859e476b11422
+windows fk-wave/stable/1.0.0/FK-Wave-1.0.0-windows-x64-portable.zip b2d99bded0a5c234778f58e1b807cdf8df6eb21096299edb23082094eccc1d4e

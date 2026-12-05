@@ -49,6 +49,8 @@ add_library(fk_services STATIC
   fk/services/TimelineService.cpp
   fk/services/ClipService.h
   fk/services/ClipService.cpp
+  fk/services/AudioEditService.h
+  fk/services/AudioEditService.cpp
   fk/services/PluginService.h
   fk/services/PluginService.cpp
   fk/services/MixerService.h
@@ -87,7 +89,7 @@ add_library(fk_services STATIC
 add_library(fk::services ALIAS fk_services)
 
 target_include_directories(fk_services PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(fk_services PUBLIC fk::core fk::engine)
+target_link_libraries(fk_services PUBLIC fk::core fk::dsp fk::engine)
 
 fk_set_warnings_for_sources(fk_services
   fk/services/ProjectService.cpp
@@ -113,6 +115,7 @@ fk_set_warnings_for_sources(fk_services
   fk/services/WaveformService.cpp
   fk/services/TimelineService.cpp
   fk/services/ClipService.cpp
+  fk/services/AudioEditService.cpp
   fk/services/PluginService.cpp
   fk/services/MixerService.cpp
   fk/services/MidiService.cpp

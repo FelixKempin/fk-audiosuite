@@ -5,6 +5,8 @@
 set(FK_PLUGIN_SOURCES
   fk/plugins/InternalPlugin.h
   fk/plugins/InternalPlugin.cpp
+  fk/plugins/FactoryPresets.h
+  fk/plugins/FactoryPresets.cpp
   fk/plugins/PluginCatalog.h
   fk/plugins/PluginCatalog.cpp
   fk/plugins/edition/Edition.h
@@ -49,6 +51,10 @@ set(FK_PLUGIN_SOURCES
   fk/plugins/ui/FrequencyScale.h
   fk/plugins/ui/SpectrumView.h
   fk/plugins/ui/SpectrumView.cpp
+  fk/plugins/ui/Scenes.h
+  fk/plugins/ui/Scenes.cpp
+  fk/plugins/ui/SpectrumCurveView.h
+  fk/plugins/ui/SpectrumCurveView.cpp
   fk/plugins/ui/CurveView.h
   fk/plugins/ui/CurveView.cpp
   fk/plugins/ui/TransferView.h
@@ -61,16 +67,45 @@ set(FK_PLUGIN_SOURCES
   fk/plugins/GainProcessor.cpp
   fk/plugins/EqProcessor.h
   fk/plugins/EqProcessor.cpp
+  fk/plugins/GraphicEqProcessor.h
+  fk/plugins/GraphicEqProcessor.cpp
+  fk/plugins/GraphicEqView.h
+  fk/plugins/GraphicEqView.cpp
+  fk/plugins/EqBandStrip.h
+  fk/plugins/EqBandStrip.cpp
   fk/plugins/EqView.h
   fk/plugins/EqView.cpp
   fk/plugins/CompressorProcessor.h
   fk/plugins/CompressorProcessor.cpp
+  fk/plugins/ClipperProcessor.h
+  fk/plugins/ClipperProcessor.cpp
+  fk/plugins/TubeCompressorProcessor.h
+  fk/plugins/TubeCompressorProcessor.cpp
+  fk/plugins/MultibandCompressorProcessor.h
+  fk/plugins/MultibandCompressorProcessor.cpp
+  fk/plugins/MultibandView.h
+  fk/plugins/MultibandView.cpp
+  fk/plugins/MassProcessor.h
+  fk/plugins/MassProcessor.cpp
   fk/plugins/LimiterProcessor.h
   fk/plugins/LimiterProcessor.cpp
   fk/plugins/ReverbProcessor.h
   fk/plugins/ReverbProcessor.cpp
   fk/plugins/DelayProcessor.h
   fk/plugins/DelayProcessor.cpp
+  fk/plugins/TubeDelayProcessor.h
+  fk/plugins/TubeDelayProcessor.cpp
+  fk/plugins/StereoEnhancerProcessor.h
+  fk/plugins/StereoEnhancerProcessor.cpp
+  fk/plugins/ParameterHelpers.h
+  fk/plugins/ModulationProcessors.h
+  fk/plugins/ModulationProcessors.cpp
+  fk/plugins/ToolProcessors.h
+  fk/plugins/ToolProcessors.cpp
+  fk/plugins/TunerView.h
+  fk/plugins/TunerView.cpp
+  fk/plugins/ExtraProcessors.h
+  fk/plugins/ExtraProcessors.cpp
   fk/plugins/GateProcessor.h
   fk/plugins/GateProcessor.cpp
   fk/plugins/TrimProcessor.h

@@ -33,6 +33,9 @@ public:
     /// Wird nach jeder Parameteränderung gerufen (CurveView::refresh).
     std::function<void()> onChanged;
 
+    /// Wird gerufen, wenn ein Griff angeklickt wird (Index in der Reihenfolge von addHandle).
+    std::function<void (int)> onHandleSelected;
+
     [[nodiscard]] int getNumHandles() const noexcept;
     [[nodiscard]] juce::Point<float> getHandleCentre (int index) const;
 

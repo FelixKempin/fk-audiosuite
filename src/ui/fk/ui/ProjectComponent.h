@@ -93,6 +93,7 @@ struct UiServices
     services::ContentService& content;
     services::LibraryService& library;
     services::UpdateService& updates;
+    services::AudioEditService& audioEdit;
 };
 
 /// Inhalt des Projektfensters: Werkzeugleiste oben, Inspector links, Projektzone in der Mitte,

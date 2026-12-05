@@ -1,5 +1,6 @@
 #pragma once
 
+#include "fk/plugins/FactoryPresets.h"
 #include "fk/plugins/ui/PanelDescription.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -67,6 +68,10 @@ public:
     void setCurrentProgram (int index) override;
     const juce::String getProgramName (int index) override;
     void changeProgramName (int index, const juce::String& newName) override;
+
+    /// Parameter, die ein Werks-Preset nie anfasst, weil sie zur Verkabelung gehören und nicht zum
+    /// Klang (z. B. der Schalter für den externen Sidechain, den der Host setzt).
+    [[nodiscard]] virtual juce::StringArray parametersKeptByPresets() const;
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
     bool isBusesLayoutSupported (const BusesLayout& layouts) const override;
@@ -80,13 +85,23 @@ protected:
     /// Tracktion legt sie hinter die Hauptkanäle (2 und 3); ohne gewählte Quelle sind sie still.
     [[nodiscard]] std::optional<juce::AudioBuffer<float>> sidechainOf (juce::AudioBuffer<float>& buffer);
 
+    /// Wird nach dem Laden eines gespeicherten Zustands gerufen, mit den IDs der Parameter, die darin
+    /// standen. Ein Plugin, das seit dem Speichern Parameter dazubekommen hat, setzt hier die neuen
+    /// so, dass das alte Projekt klingt wie zuvor (statt auf den Werkswert für neue Instanzen).
+    virtual void stateRestored (const juce::StringArray& savedParameterIds);
+
     /// Liest einen Parameter als Atomic, den processBlock() ohne Lock abfragen darf.
     [[nodiscard]] std::atomic<float>& parameter (const juce::String& parameterId);
 
     juce::AudioProcessorValueTreeState parameters;
 
 private:
+    [[nodiscard]] const std::vector<FactoryPreset>& presets();
+
     Info pluginInfo;
+    std::vector<FactoryPreset> factoryPresets; ///< beim ersten Zugriff geladen
+    bool presetsLoaded = false;
+    int currentPreset = 0; ///< 0 = Default
 };
 
 } // namespace fk::plugins

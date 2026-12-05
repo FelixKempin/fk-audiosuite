@@ -1,4 +1,5 @@
 #include "fk/plugins/GateProcessor.h"
+#include "fk/plugins/ui/Scenes.h"
 
 #include <algorithm>
 #include <span>
@@ -72,6 +73,7 @@ void GateProcessor::releaseResources()
 void GateProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
     juce::ScopedNoDenormals noDenormals;
+    inputProbe.push (buffer); // Eingangspegel für die Anzeige
 
     if (buffer.getNumChannels() < 2 || gains.empty())
         return;
@@ -126,6 +128,10 @@ ui::PanelDescription GateProcessor::describePanel()
 {
     return { .title = info().name,
              .sections = {
+                 { .title = TRANS ("Display"),
+                   .controls = {},
+                   .scene = [this] { return ui::makeLevelHistoryScene (getParameterState(), { .readLevelDb = [this] { return inputProbe.readDb(); }, .readChangeDb = [this] { return getGainReductionDb(); }, .lineId = "threshold", .lineLabel = TRANS ("Threshold"), .amountId = {}, .minDb = -80.0f }); },
+                   .sceneHeight = 150 },
                  { .title = TRANS ("Gate"),
                    .controls = { ui::knob (thresholdId, TRANS ("The gate closes below this level")),
                                  ui::knob (rangeId, TRANS ("How far it attenuates: -80 dB = closed, -10 dB = just quieter")),

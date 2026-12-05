@@ -16,6 +16,9 @@ public:
 
     void resized() override;
 
+    /// Anzeigename statt des Parameternamens.
+    void setDisplayName (const juce::String& name);
+
     [[nodiscard]] juce::ComboBox& getComboBox() noexcept;
 
 private:

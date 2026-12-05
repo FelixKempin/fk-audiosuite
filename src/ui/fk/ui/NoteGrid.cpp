@@ -428,6 +428,34 @@ bool NoteGrid::keyPressed (const juce::KeyPress& keyPress)
         return true;
     }
 
+    // Duplizieren und Zwischenablage. Die Tasten gelten hier den Noten, nicht den Clips im Arrangement.
+    if (keyPress == juce::KeyPress ('d', juce::ModifierKeys::ctrlModifier, 0))
+    {
+        duplicateSelection();
+        return true;
+    }
+
+    const bool cut = keyPress == juce::KeyPress ('x', juce::ModifierKeys::ctrlModifier, 0);
+
+    if (cut || keyPress == juce::KeyPress ('c', juce::ModifierKeys::ctrlModifier, 0))
+    {
+        if (auto notes = editing.getSelectedNotes(); ! notes.empty())
+        {
+            clipboard = std::move (notes);
+
+            if (cut)
+                editing.removeSelection();
+        }
+
+        return true;
+    }
+
+    if (keyPress == juce::KeyPress ('v', juce::ModifierKeys::ctrlModifier, 0))
+    {
+        pasteClipboard();
+        return true;
+    }
+
     const bool up = keyPress.isKeyCode (juce::KeyPress::upKey);
 
     if (up || keyPress.isKeyCode (juce::KeyPress::downKey))
@@ -451,6 +479,54 @@ bool NoteGrid::keyPressed (const juce::KeyPress& keyPress)
     }
 
     return false;
+}
+
+void NoteGrid::duplicateSelection()
+{
+    auto notes = editing.getSelectedNotes();
+
+    if (notes.empty())
+        return;
+
+    // Die Kopien beginnen dort, wo die Auswahl endet, auf den nächsten Rasterschritt aufgerundet:
+    // Mehrmals Strg+D reiht ein Muster lückenlos aneinander.
+    double first = notes.front().startBeats;
+    double end = 0.0;
+
+    for (const auto& note : notes)
+    {
+        first = juce::jmin (first, note.startBeats);
+        end = juce::jmax (end, note.startBeats + note.lengthBeats);
+    }
+
+    const double step = juce::jmax (0.001, gridBeats);
+    const double shift = juce::jmax (step, std::ceil ((end - first) / step - 1.0e-6) * step);
+
+    for (auto& note : notes)
+        note.startBeats += shift;
+
+    editing.addNotes (notes, TRANS ("Duplicate notes"));
+}
+
+void NoteGrid::pasteClipboard()
+{
+    if (clipboard.empty())
+        return;
+
+    // Einfügen an der Abspielposition (eingerastet), wenn sie im Clip liegt, sonst am Clip-Anfang.
+    double first = clipboard.front().startBeats;
+
+    for (const auto& note : clipboard)
+        first = juce::jmin (first, note.startBeats);
+
+    const double step = juce::jmax (0.001, gridBeats);
+    const double target = playheadBeats ? std::round (*playheadBeats / step) * step : 0.0;
+    auto notes = clipboard;
+
+    for (auto& note : notes)
+        note.startBeats += target - first;
+
+    editing.addNotes (notes, TRANS ("Paste notes"));
 }
 
 void NoteGrid::updateSize()

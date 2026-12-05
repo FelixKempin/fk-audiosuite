@@ -36,6 +36,7 @@ private:
     juce::String title;
     PluginLookAndFeel lookAndFeel;
     PanelView view;
+    juce::ComboBox presetBox; ///< Werks-Presets des Plugins; nur sichtbar, wenn es welche gibt
 };
 
 } // namespace fk::plugins::ui

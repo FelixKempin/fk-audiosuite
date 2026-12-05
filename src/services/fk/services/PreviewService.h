@@ -21,8 +21,8 @@ public:
     explicit PreviewService (engine::EngineContext& engineContext);
     ~PreviewService();
 
-    /// Startet die Datei von vorn; eine laufende Vorschau wird ersetzt.
-    [[nodiscard]] core::Result<void> play (const juce::File& audioFile);
+    /// Startet die Datei ab startSeconds (Vorgabe: von vorn); eine laufende Vorschau wird ersetzt.
+    [[nodiscard]] core::Result<void> play (const juce::File& audioFile, double startSeconds = 0.0);
     void stop();
 
     [[nodiscard]] bool isPlaying() const;

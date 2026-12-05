@@ -16,6 +16,8 @@
 #include "fk/ui/Tool.h"
 #include "fk/ui/VelocityLane.h"
 
+#include "fk/ui/EditorRuler.h"
+
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include <memory>
@@ -157,6 +159,7 @@ private:
         }
     };
 
+    EditorRuler ruler; ///< Takte, Projektzeit und Abspielposition über dem Raster
     ScrollReportingViewport viewport;
     juce::Component content;
     PianoKeys keys;

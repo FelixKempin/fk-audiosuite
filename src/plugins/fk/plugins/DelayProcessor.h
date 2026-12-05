@@ -26,6 +26,10 @@ public:
     /// Notenwerte der Sync-Auswahl als Länge in Viertelnoten, gleiche Reihenfolge wie die Auswahl.
     [[nodiscard]] static double noteLengthInQuarters (int choiceIndex) noexcept;
 
+    /// Namen der Notenwerte in der Reihenfolge der Auswahl, und der Werkswert (1/8 punktiert).
+    [[nodiscard]] static juce::StringArray noteNames();
+    static const int defaultNoteIndex;
+
     /// Aktuelle Verzögerung in Sekunden (für die Anzeige und Tests), nach Sync und Tempo.
     [[nodiscard]] float getDelaySeconds() const noexcept;
 
@@ -41,6 +45,10 @@ private:
     std::atomic<float>& lowCutHz;
     std::atomic<float>& highCutHz;
     std::atomic<float>& mixPercent;
+    std::atomic<float>& rightTimePercent;
+    std::atomic<float>& modulationPercent;
+    std::atomic<float>& modulationRateHz;
+    std::atomic<float>& duckingPercent;
 
     dsp::delay::StereoDelay delay;
     std::vector<float> wetLeft;

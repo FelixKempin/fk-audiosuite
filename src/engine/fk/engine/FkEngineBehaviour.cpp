@@ -7,8 +7,10 @@ namespace fk::engine
 
 juce::File FkEngineBehaviour::getFileForNewAudioRecording (te::Track& track, const juce::String& fileExtension)
 {
-    // ProjectService setzt das Temp-Verzeichnis des Edits auf <Projekt>/Audio.
-    const auto audioFolder = track.edit.getTempDirectory (true);
+    // ProjectService setzt das Temp-Verzeichnis des Edits auf <Projekt>/Audio/Cache; Aufnahmen
+    // gehören eine Ebene höher nach <Projekt>/Audio (im Temp-Verzeichnis löscht die Engine Dateien).
+    const auto audioFolder = track.edit.getTempDirectory (false).getParentDirectory();
+    audioFolder.createDirectory();
 
     // Spurname als Dateiname, aber nur Zeichen, die auf jedem Dateisystem erlaubt sind.
     const auto baseName = juce::File::createLegalFileName (track.getName().trim());

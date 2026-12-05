@@ -585,11 +585,11 @@ Typen: **Bug** (falsches Verhalten), **Unstimmigkeit** (verschiedene Stellen ver
 
 ## F-1103 · UX · Sample Editor: kein Vorhören, kein Positionszeiger, nur Sekunden
 
-- **Status:** offen
+- **Status:** offen (teilweise erledigt 2026-12-04: Lineal mit Takten und Projektzeit, Positionszeiger zum Ziehen, Vorhören einzelner Noten in der Tonhöhen-Ansicht; weiter offen: Auswahl abspielen, Einrasten an Raster und Nulldurchgängen)
 - **Code:** `src/ui/fk/ui/SampleEditor.cpp:221-274` (`paint`: nur Wellenform, Auswahl, Sekundenmarken), keine Verbindung zum Transport.
 - **Beobachtung:** Ein Abschnitt lässt sich vor dem Bearbeiten nicht anhören. Kein Positionszeiger, keine Takte/Zählzeiten, die Auswahl rastet weder am Raster noch an Nulldurchgängen ein. Cubase spielt die Auswahl im Sample Editor ab.
 - **Erwartung:** Button/Taste „Auswahl abspielen“, Positionszeiger, wahlweise Takte und Zählzeiten, Einrasten an Nulldurchgängen.
-- **Handbuch:** sample-editor.md §8.
+- **Handbuch:** sample-editor.md §10.
 
 ## F-1104 · Bug · Sample Editor passt die Ansicht nicht an, wenn sich die Clip-Länge ändert
 

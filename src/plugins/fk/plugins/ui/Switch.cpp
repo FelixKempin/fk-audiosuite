@@ -1,6 +1,7 @@
 #include "fk/plugins/ui/Switch.h"
 
 #include "fk/plugins/i18n/Text.h"
+#include "fk/plugins/ui/PluginTheme.h"
 
 namespace fk::plugins::ui
 {
@@ -21,6 +22,15 @@ void Switch::resized()
 juce::ToggleButton& Switch::getButton() noexcept
 {
     return button;
+}
+
+int Switch::getPreferredWidth() const
+{
+    // Pille (rund 34) plus Abstand, dahinter der Text in der Schrift aus drawToggleButton.
+    constexpr int pillAndGaps = 46;
+    const int textWidth =
+        juce::GlyphArrangement::getStringWidthInt (juce::Font (juce::FontOptions (12.0f)), button.getButtonText());
+    return juce::jmax (theme::switchWidth, pillAndGaps + textWidth);
 }
 
 } // namespace fk::plugins::ui

@@ -11,6 +11,8 @@ add_library(fk_dsp STATIC
   fk/dsp/dynamics/Compressor.h
   fk/dsp/dynamics/Compressor.cpp
   fk/dsp/delay/DelayLine.h
+  fk/dsp/dynamics/SlidingMaximum.h
+  fk/dsp/dynamics/SlidingMaximum.cpp
   fk/dsp/dynamics/Limiter.h
   fk/dsp/dynamics/Limiter.cpp
   fk/dsp/nonlinear/Waveshaper.h
@@ -26,12 +28,83 @@ add_library(fk_dsp STATIC
   fk/dsp/dynamics/NoiseGate.cpp
   fk/dsp/analysis/TempoEstimator.h
   fk/dsp/analysis/TempoEstimator.cpp
+  fk/dsp/dynamics/DeEsser.h
+  fk/dsp/dynamics/DeEsser.cpp
+  fk/dsp/dynamics/TransientShaper.h
+  fk/dsp/dynamics/TransientShaper.cpp
+  fk/dsp/nonlinear/TapeSaturation.h
+  fk/dsp/nonlinear/TapeSaturation.cpp
+  fk/dsp/analysis/PitchEstimate.h
+  fk/dsp/analysis/PitchEstimate.cpp
+  fk/dsp/analysis/PitchTracker.h
+  fk/dsp/analysis/PitchTracker.cpp
+  fk/dsp/analysis/LoudnessMeter.h
+  fk/dsp/analysis/LoudnessMeter.cpp
+  fk/dsp/dynamics/Expander.h
+  fk/dsp/dynamics/Expander.cpp
+  fk/dsp/filters/DynamicEq.h
+  fk/dsp/filters/DynamicEq.cpp
+  fk/dsp/modulation/RotarySpeaker.h
+  fk/dsp/modulation/RotarySpeaker.cpp
+  fk/dsp/analysis/OnsetDetector.h
+  fk/dsp/analysis/OnsetDetector.cpp
+  fk/dsp/warp/WarpMap.h
+  fk/dsp/warp/WarpMap.cpp
+  fk/dsp/pitch/PitchCurve.h
+  fk/dsp/pitch/PitchCurve.cpp
+  fk/dsp/pitch/NoteSegmenter.h
+  fk/dsp/pitch/NoteSegmenter.cpp
+  fk/dsp/pitch/NoteCorrection.h
+  fk/dsp/pitch/NoteCorrection.cpp
+  fk/dsp/pitch/PsolaShifter.h
+  fk/dsp/pitch/PsolaShifter.cpp
+  fk/dsp/pitch/PitchShifter.h
+  fk/dsp/pitch/PitchShifter.cpp
+  fk/dsp/generators/SignalGenerator.h
+  fk/dsp/generators/SignalGenerator.cpp
+  fk/dsp/modulation/Lfo.h
+  fk/dsp/modulation/Chorus.h
+  fk/dsp/modulation/Chorus.cpp
+  fk/dsp/modulation/Phaser.h
+  fk/dsp/modulation/Phaser.cpp
+  fk/dsp/modulation/Tremolo.h
+  fk/dsp/modulation/Tremolo.cpp
+  fk/dsp/filters/AutoFilter.h
+  fk/dsp/filters/AutoFilter.cpp
+  fk/dsp/nonlinear/Bitcrusher.h
+  fk/dsp/nonlinear/Bitcrusher.cpp
+  fk/dsp/delay/TubeDelay.h
+  fk/dsp/delay/TubeDelay.cpp
+  fk/dsp/spatial/StereoEnhancer.h
+  fk/dsp/spatial/StereoEnhancer.cpp
   fk/dsp/delay/StereoDelay.h
   fk/dsp/delay/StereoDelay.cpp
+  fk/dsp/reverb/RoomReverb.h
+  fk/dsp/reverb/RoomReverb.cpp
   fk/dsp/reverb/FdnReverb.h
   fk/dsp/reverb/FdnReverb.cpp
   fk/dsp/delay/FractionalDelayLine.h
-  fk/dsp/delay/FractionalDelayLine.cpp)
+  fk/dsp/delay/FractionalDelayLine.cpp
+  fk/dsp/dynamics/TubeCompressor.h
+  fk/dsp/dynamics/TubeCompressor.cpp
+  fk/dsp/dynamics/MultibandCompressor.h
+  fk/dsp/dynamics/MultibandCompressor.cpp
+  fk/dsp/dynamics/MassStage.h
+  fk/dsp/dynamics/MassStage.cpp
+  fk/dsp/nonlinear/HalfbandOversampler.h
+  fk/dsp/nonlinear/HalfbandOversampler.cpp
+  fk/dsp/nonlinear/Clipper.h
+  fk/dsp/nonlinear/Clipper.cpp
+  fk/dsp/nonlinear/TubeStage.h
+  fk/dsp/nonlinear/TubeStage.cpp
+  fk/dsp/filters/GraphicEq.h
+  fk/dsp/filters/GraphicEq.cpp
+  fk/dsp/filters/ParametricEq.h
+  fk/dsp/filters/ParametricEq.cpp
+  fk/dsp/filters/BandSplitter.h
+  fk/dsp/filters/BandSplitter.cpp
+  fk/dsp/analysis/TruePeakMeter.h
+  fk/dsp/analysis/TruePeakMeter.cpp)
 
 add_library(fk::dsp ALIAS fk_dsp)
 

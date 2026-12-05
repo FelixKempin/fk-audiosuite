@@ -1,6 +1,6 @@
 ---
 title: Instruments and effects
-reviewed: 2026-11-12
+reviewed: 2026-12-04
 sources:
   - src/ui/fk/ui/PluginManagerWindow.*
   - src/ui/fk/ui/PluginLibraryPanel.*
@@ -41,6 +41,32 @@ images:
   - instruments-and-effects/fk-transpose
   - instruments-and-effects/fk-chord
   - instruments-and-effects/fk-arpeggiator
+  - instruments-and-effects/fk-graphic-eq-10
+  - instruments-and-effects/fk-graphic-eq-30
+  - instruments-and-effects/fk-dynamic-eq
+  - instruments-and-effects/fk-tube-compressor
+  - instruments-and-effects/fk-multiband-compressor
+  - instruments-and-effects/fk-expander
+  - instruments-and-effects/fk-de-esser
+  - instruments-and-effects/fk-transient-shaper
+  - instruments-and-effects/fk-clipper
+  - instruments-and-effects/fk-mass
+  - instruments-and-effects/fk-channel-strip
+  - instruments-and-effects/fk-tape
+  - instruments-and-effects/fk-bitcrusher
+  - instruments-and-effects/fk-tube-delay
+  - instruments-and-effects/fk-convolution-reverb
+  - instruments-and-effects/fk-chorus
+  - instruments-and-effects/fk-flanger
+  - instruments-and-effects/fk-phaser
+  - instruments-and-effects/fk-tremolo
+  - instruments-and-effects/fk-rotary
+  - instruments-and-effects/fk-pitch-shifter
+  - instruments-and-effects/fk-auto-filter
+  - instruments-and-effects/fk-stereo-enhancer
+  - instruments-and-effects/fk-tuner
+  - instruments-and-effects/fk-meter
+  - instruments-and-effects/fk-test-generator
 ---
 
 # Instruments and effects
@@ -552,6 +578,36 @@ FK Audio Suite includes these plugins. They are always available (format **FK**,
 | **FK Transpose** | MIDI effect | MIDI effects | [§14.11](#1411-fk-transpose) |
 | **FK Chord** | MIDI effect | MIDI effects | [§14.12](#1412-fk-chord) |
 | **FK Arpeggiator** | MIDI effect | MIDI effects | [§14.13](#1413-fk-arpeggiator) |
+| **FK Graphic EQ 10** | Effect | EQ | [§14.14](#1414-fk-graphic-eq-10) |
+| **FK Graphic EQ 30** | Effect | EQ | [§14.15](#1415-fk-graphic-eq-30) |
+| **FK Dynamic EQ** | Effect | EQ | [§14.16](#1416-fk-dynamic-eq) |
+| **FK Tube Compressor** | Effect, sidechain input | Dynamics | [§14.17](#1417-fk-tube-compressor) |
+| **FK Multiband Compressor** | Effect, sidechain input | Dynamics | [§14.18](#1418-fk-multiband-compressor) |
+| **FK Expander** | Effect, sidechain input | Dynamics | [§14.19](#1419-fk-expander) |
+| **FK De-Esser** | Effect | Dynamics | [§14.20](#1420-fk-de-esser) |
+| **FK Transient Shaper** | Effect | Dynamics | [§14.21](#1421-fk-transient-shaper) |
+| **FK Clipper** | Effect | Dynamics | [§14.22](#1422-fk-clipper) |
+| **FK Mass** | Effect | Dynamics | [§14.23](#1423-fk-mass) |
+| **FK Channel Strip** | Effect | Dynamics | [§14.24](#1424-fk-channel-strip) |
+| **FK Tape** | Effect | Distortion | [§14.25](#1425-fk-tape) |
+| **FK Bitcrusher** | Effect | Distortion | [§14.26](#1426-fk-bitcrusher) |
+| **FK Tube Delay** | Effect | Reverb and delay | [§14.27](#1427-fk-tube-delay) |
+| **FK Convolution Reverb** | Effect | Reverb and delay | [§14.28](#1428-fk-convolution-reverb) |
+| **FK Chorus** | Effect | Modulation | [§14.29](#1429-fk-chorus) |
+| **FK Flanger** | Effect | Modulation | [§14.30](#1430-fk-flanger) |
+| **FK Phaser** | Effect | Modulation | [§14.31](#1431-fk-phaser) |
+| **FK Tremolo** | Effect | Modulation | [§14.32](#1432-fk-tremolo) |
+| **FK Rotary** | Effect | Modulation | [§14.33](#1433-fk-rotary) |
+| **FK Pitch Shifter** | Effect | Modulation | [§14.34](#1434-fk-pitch-shifter) |
+| **FK Auto Filter** | Effect | Filter | [§14.35](#1435-fk-auto-filter) |
+| **FK Stereo Enhancer** | Effect | Tools | [§14.36](#1436-fk-stereo-enhancer) |
+| **FK Tuner** | Effect | Tools | [§14.37](#1437-fk-tuner) |
+| **FK Meter** | Effect | Tools | [§14.38](#1438-fk-meter) |
+| **FK Test Generator** | Effect | Tools | [§14.39](#1439-fk-test-generator) |
+
+**Presets.** Every plugin window has a **Presets** list at the top right with the factory presets of the plugin (tooltip *Factory presets: sets all controls of the plugin*). Choosing one sets all controls; **Default** puts everything back to the normal state. A preset does not touch the **Ext. Sidechain** switch. The same presets are in the insert slot's menu under **Factory presets of the plugin** ([§11](#11-presets)); there, loading one is an undo step. FK Meter and FK Sampler have none.
+
+**Display.** Most plugins show at the top what they are doing: level and gain reduction, echoes, the decay of the reverb, the movement of a modulation, a spectrum with a curve. You can work directly in these displays: drag sideways or up and down (a small line at the bottom right says what dragging changes), hold **Shift** for fine steps, and double-click to set the dragged controls back.
 
 All of them work in stereo. The numbers in the pictures mark the sections of each window; the tables list every control of a section with its range and default value. The tooltip explanations of the controls are quoted where a control has one.
 
@@ -615,61 +671,65 @@ The status line shows the file name and the number of regions. While the file lo
 
 ### 14.3 FK EQ
 
-A parametric equalizer with a high-pass filter and four bands: low shelf, two bell bands, high shelf. A graph shows the frequency response and the spectrum of the output.
+A parametric equalizer with eight bands, a high-pass and a low-pass filter. Every band can be a bell, a shelf or a notch and can work on the whole signal, only on the middle or only on the sides (**Mode**).
 
 ![FK EQ](images/instruments-and-effects/fk-eq.png)
 
 | # | Section | Control | Range | Default | What it does |
 |---|---|---|---|---|---|
-| 1 | **Frequency response** | Graph | 20 Hz to 20 kHz, −24 to +24 dB | – | The curve shows the sum of all bands, behind it the spectrum of the output signal. Coloured round handles: **HP** for the high-pass and **1** to **4** for the bands. |
-| 2 | **High-pass** | **HP On** | on/off | off | Switches the high-pass filter on |
-| | | **HP Freq** | 20 to 1000 Hz | 80 Hz | Below this frequency the high-pass removes the lows (12 dB per octave) |
-| 3 | **Low Shelf** | **Low Shelf Freq** | 20 to 20000 Hz | 100 Hz | Raises or lowers everything below this frequency |
-| | | **Low Shelf Gain** | −18 to +18 dB | 0 dB | Amount |
-| | | **Low Shelf Q** | 0.1 to 10 | 0.707 | Steepness of the transition |
-| 4 | **Low Mid** | **Low Mid Freq** | 20 to 20000 Hz | 400 Hz | Centre of a bell-shaped boost or cut |
-| | | **Low Mid Gain** | −18 to +18 dB | 0 dB | Amount |
-| | | **Low Mid Q** | 0.1 to 10 | 0.707 | Width: higher = narrower |
-| 5 | **High Mid** | **High Mid Freq**, **High Mid Gain**, **High Mid Q** | as Low Mid | 2500 Hz, 0 dB, 0.707 | Second bell band |
-| 6 | **High Shelf** | **High Shelf Freq**, **High Shelf Gain**, **High Shelf Q** | as Low Shelf | 8000 Hz, 0 dB, 0.707 | Raises or lowers everything above the frequency |
-
-**Working in the graph** (tooltip *Drag band: frequency and gain. Mouse wheel: Q. Double-click: gain to 0 dB*):
-
-- **Drag a handle:** left and right change the frequency, up and down the gain. The **HP** handle only moves left and right.
-- **Mouse wheel over a handle:** changes Q (the HP handle has none).
-- **Double-click a handle:** sets its gain back to 0 dB.
-
-The knobs below always show the same values as the handles. Bands with 0 dB gain do not change the sound.
+| 1 | **Frequency response** | Graph | – | – | The curve shows the sum of all bands over the spectrum of the signal. Every band that is switched on has a round handle: drag it to change frequency and gain, use the mouse wheel on it for Q, double-click it to set its gain back to 0 dB. Clicking a handle selects the band in the band strip below. |
+| 2 | **Bands** | Graph | – | – | One column per band (1 to 8) with its switch and its settings. All bands have the same controls; the rows below list them for band 1. Default frequencies of bands 1 to 8: 60, 100, 250, 500, 1000, 3000, 6000 and 10000 Hz; band 2 starts as **Low Shelf**, band 8 as **High Shelf**, all others as **Bell**. |
+|  |  | **On** | on/off | on | Switches the band on or off |
+|  |  | **Type** | **Bell**, **Low Shelf**, **High Shelf**, **Notch** | see above | **Bell** raises or lowers around the frequency, the shelves everything below or above it, **Notch** removes a narrow range |
+|  |  | **Mode** | **Stereo**, **Mid**, **Side** | Stereo | **Stereo**: the whole signal. **Mid**: only what is the same left and right. **Side**: only the difference between left and right |
+|  |  | **Freq** | 20 to 20000 Hz | see above | Frequency of the band |
+|  |  | **Gain** | −18 to 18 dB | 0 dB | Boost or cut (not for **Notch**) |
+|  |  | **Q** | 0.10 to 10 | 0.71 | Width of the band: higher = narrower |
+| 3 | **High-pass** | **HP On** | on/off | off | Switches the high-pass filter on |
+|  |  | **HP Freq** | 20 to 1000 Hz | 80 Hz | Everything below this frequency is removed |
+|  |  | **HP Slope** | **12 dB/Oct**, **24 dB/Oct**, **48 dB/Oct** | 12 dB/Oct | Steepness of the high-pass filter |
+| 4 | **Low-pass** | **LP On** | on/off | off | Switches the low-pass filter on |
+|  |  | **LP Freq** | 1000 to 20000 Hz | 18000 Hz | Everything above this frequency is removed |
+|  |  | **LP Slope** | **12 dB/Oct**, **24 dB/Oct**, **48 dB/Oct** | 12 dB/Oct | Steepness of the low-pass filter |
+| 5 | **Output** | **Output** | −24 to 24 dB | 0 dB | Output level |
 
 ### 14.4 FK Compressor
 
-A compressor lowers the level when the signal gets louder than the threshold. With a sidechain, another track can control it ([MixConsole §13](mixconsole.md#13-sidechain)).
+A clean, digital compressor: it lowers the level when the signal gets louder than the threshold. With a sidechain, another track can control it ([MixConsole §13](mixconsole.md#13-sidechain)). **Lookahead** adds latency.
 
 ![FK Compressor](images/instruments-and-effects/fk-compressor.png)
 
 | # | Section | Control | Range | Default | What it does |
 |---|---|---|---|---|---|
-| 1 | **Curve** | Graph | **Input dB** −60 to 0, **Output dB** −60 to +12 | – | The curve shows the output level for every input level with the current settings. While signal arrives, a dot marks the current input level on the curve. |
-| 2 | **Dynamics** | **Threshold** | −60 to 0 dB | −18 dB | Level above which compression starts |
-| | | **Ratio** | 1:1 to 20:1 | 4:1 | Strength: at 4:1, 4 dB more input above the threshold give 1 dB more output |
-| | | **Knee** | 0 to 24 dB | 6 dB | Range around the threshold in which compression sets in gradually; 0 = abrupt |
-| | | **Ext. Sidechain** | on/off | off | *Measure the level of another track (e.g. the kick ducks the bass). Source: right-click the insert slot, then Sidechain source*. Switched on and off automatically when you set or remove a sidechain source. |
-| 3 | **Time** | **Attack** | 0.1 to 200 ms | 10 ms | How fast the compressor reacts when the level rises |
-| | | **Release** | 5 to 2000 ms | 100 ms | How fast it lets go when the level falls |
-| 4 | **Output** | **Makeup** | 0 to 24 dB | 0 dB | Raises the output to make up for the reduction |
-| | | **GR** meter | 0 to 24 dB | – | Current gain reduction. The insert slot shows it too ([MixConsole §4](mixconsole.md#4-insert-slots)). |
+| 1 | **Curve** | Graph | – | – | The curve shows the output level for every input level with the current settings. While signal arrives, a dot marks the current input level on the curve. |
+| 2 | **Dynamics** | **Threshold** | −60 to 0 dB | −18 dB | Level above which the processor starts to work |
+|  |  | **Ratio** | 1 to 20 :1 | 4 :1 | Strength of the reduction above the threshold |
+|  |  | **Knee** | 0 to 24 dB | 6 dB | Range around the threshold in which the reduction sets in gradually; 0 = abrupt |
+|  |  | **GR** meter | – | – | Current gain reduction; the insert slot shows it too |
+| 3 | **Time** | **Attack** | 0.1 to 200 ms | 10 ms | How fast it reacts when the level rises |
+|  |  | **Release** | 5 to 2000 ms | 100 ms | How fast it lets go when the level falls |
+|  |  | **Lookahead** | 0 to 10 ms | 0 ms | *Delays the signal so the compressor reacts before a peak arrives. Catches fast transients; adds latency, so leave at 0 while recording* |
+| 4 | **Sidechain** | **Ext. Sidechain** | on/off | off | *Measure the level of another track (e.g. the kick ducks the bass). Source: right-click the insert slot, then Sidechain source* |
+|  |  | **SC High Pass** | Off to 500 Hz | Off | *The compressor ignores everything below this frequency when measuring. Keeps kick and bass from pulling the whole mix down* |
+| 5 | **Output** | **Makeup** | 0 to 24 dB | 0 dB | Raises the output to make up for the reduction |
+|  |  | **Auto Makeup** | on/off | off | *Makes up for the level the compression takes away, depending on threshold and ratio* |
+|  |  | **Mix** | 0 to 100 % | 100 % | *Blends the uncompressed signal back in (parallel compression): dense but still lively* |
 
 ### 14.5 FK Limiter
 
-A limiter keeps the level below a ceiling, for example on the sum of a mix. It looks 5 ms ahead so it can react before a peak arrives.
+A limiter keeps the level below a ceiling, for example on the sum of a mix. It looks ahead so it can react before a peak arrives, and with **True Peak** it also catches peaks between the samples.
 
 ![FK Limiter](images/instruments-and-effects/fk-limiter.png)
 
 | # | Section | Control | Range | Default | What it does |
 |---|---|---|---|---|---|
-| 1 | **Limiter** | **Ceiling** | −12 to 0 dB | −0.3 dB | Maximum output level |
-| | | **Release** | 10 to 1000 ms | 100 ms | How fast the limiter lets go after a peak |
-| | | **GR** meter | 0 to 24 dB | – | Current gain reduction; also shown in the insert slot |
+| 1 | **Display** | Graph | – | – | The input level of the last 10 seconds (blue, newest at the right), the gain reduction hanging from the top (orange) and the ceiling as a line. Drag up or down in the display to move the ceiling. |
+| 2 | **Limiter** | **Input** | 0 to 24 dB | 0 dB | *Raises the level into the limiter: more input, louder and denser* |
+|  |  | **Ceiling** | −12 to 0 dB | −0.3 dB | *Maximum output level; nothing gets past it* |
+|  |  | **GR** meter | – | – | Current gain reduction; the insert slot shows it too |
+| 3 | **Release** | **Release** | 10 to 1000 ms | 100 ms | *How fast the level comes back after a peak. Short: loud but can distort bass. Long: clean but can pump* |
+|  |  | **Auto Release** | on/off | off | *Adapts the release to the material: single hits recover quickly, dense passages are held longer* |
+|  |  | **True Peak** | on/off | on | *Also catches peaks between the samples, so the converter and MP3 encoders do not clip. Recommended on the master* |
 
 ### 14.6 FK Gate
 
@@ -679,12 +739,13 @@ A gate lowers the signal while it is quieter than a threshold, for example to si
 
 | # | Section | Control | Range | Default | What it does (tooltip) |
 |---|---|---|---|---|---|
-| 1 | **Gate** | **Threshold** | −80 to 0 dB | −40 dB | *The gate closes below this level* |
+| 1 | **Display** | Graph | – | – | The input level of the last 10 seconds (blue, newest at the right), the gain reduction hanging from the top (orange) and the threshold as a line. Drag up or down in the display to move the threshold. |
+| 2 | **Gate** | **Threshold** | −80 to 0 dB | −40 dB | *The gate closes below this level* |
 | | | **Range** | −80 to 0 dB | −80 dB | *How far it attenuates: -80 dB = closed, -10 dB = just quieter* |
 | | | **Hysteresis** | 0 to 12 dB | 6 dB | *Closes only this far below the threshold: prevents chattering* |
 | | | **Ext. Sidechain** | on/off | off | *Open by another track (e.g. the bass opens with the kick). Source: right-click the insert slot, then Sidechain source*. Switched automatically with the sidechain source. |
 | | | **GR** meter | 0 to 24 dB | – | Current attenuation. The insert slot shows no bar for FK Gate. |
-| 2 | **Time** | **Attack** | 0.05 to 50 ms | 0.5 ms | *How fast it opens: short = the attack stays crisp* |
+| 3 | **Time** | **Attack** | 0.05 to 50 ms | 0.5 ms | *How fast it opens: short = the attack stays crisp* |
 | | | **Hold** | 0 to 500 ms | 50 ms | *Stays open this long after the level drops below the threshold* |
 | | | **Release** | 5 to 2000 ms | 150 ms | *How slowly it closes: long = natural decay* |
 
@@ -707,43 +768,51 @@ Saturation and distortion with three characters, a tone filter and a dry/wet mix
 
 ### 14.8 FK Delay
 
-An echo with tempo sync, ping-pong and filters in the feedback.
+A stereo delay with tempo sync, separate times for left and right, ping-pong, filters in the feedback path, modulation and ducking.
 
 ![FK Delay](images/instruments-and-effects/fk-delay.png)
 
-| # | Section | Control | Range | Default | What it does (tooltip) |
+| # | Section | Control | Range | Default | What it does |
 |---|---|---|---|---|---|
-| 1 | **Time** | **Sync** | on/off | on | *Time in the project's tempo (note value) instead of milliseconds* |
-| | | **Note** | **1/32**, **1/16T**, **1/16**, **1/16.**, **1/8T**, **1/8**, **1/8.**, **1/4T**, **1/4**, **1/4.**, **1/2**, **1/1** | **1/8.** | *Note value when synced: . = dotted, T = triplet* |
-| | | **Time** | 1 to 2000 ms | 375 ms | *Time in milliseconds when Sync is off* |
-| | | Status line | – | – | The delay time in effect, in ms. Before the first playback it is calculated at 120 BPM. |
-| 2 | **Repeats** | **Feedback** | 0 to 95 % | 35 % | *How much of the echo is fed back: more = more repeats* |
-| | | **Ping-Pong** | on/off | off | *Echoes alternate between left and right* |
-| | | **Low Cut** | 20 to 2000 Hz | 120 Hz | *Each repeat gets thinner: keeps the bass clean* |
-| | | **High Cut** | 1000 to 20000 Hz | 6000 Hz | *Each repeat gets duller, like a tape echo* |
-| 3 | **Output** | **Mix** | 0 to 100 % | 30 % | *Amount of echo. On an FX track (send) use 100 %* |
-
-With **Sync** on, the delay follows the project tempo, including tempo changes.
+| 1 | **Display** | Graph | – | – | The echoes over time: the original at the left, then every repeat, left channel above the line and right channel below it, each quieter by the feedback. Drag sideways to change the time (the note value when synced), up or down to change **Feedback**. |
+| 2 | **Time** | **Sync** | on/off | on | *Time in the project's tempo (note value) instead of milliseconds* |
+|  |  | **Note** | **1/32**, **1/16T**, **1/16**, **1/16.**, **1/8T**, **1/8**, **1/8.**, **1/4T**, **1/4**, **1/4.**, **1/2**, **1/1** | 1/8. | *Note value when synced: . = dotted, T = triplet* |
+|  |  | **Time** | 1 to 2000 ms | 375 ms | *Time in milliseconds when Sync is off* |
+|  |  | Display | – | – | The delay time in milliseconds that results from the settings |
+| 3 | **Repeats** | **Feedback** | 0 to 95 % | 35 % | *How much of the echo is fed back: more = more repeats* |
+|  |  | **Ping-Pong** | on/off | off | *Echoes alternate between left and right* |
+|  |  | **Low Cut** | 20 to 2000 Hz | 120 Hz | *Each repeat gets thinner: keeps the bass clean* |
+|  |  | **High Cut** | 1000 to 20000 Hz | 6000 Hz | *Each repeat gets duller, like a tape echo* |
+| 4 | **Stereo and movement** | **R Time** | 50 to 150 % | 100 % | *Time of the right channel against the left. Away from 100 % the echoes spread across the stereo field* |
+|  |  | **Mod Depth** | 0 to 100 % | 0 % | *Lets the echo time drift slowly: the repeats shimmer like a chorus* |
+|  |  | **Mod Rate** | 0.05 to 5 Hz | 0.50 Hz | *Speed of the drift* |
+| 5 | **Output** | **Ducking** | 0 to 100 % | 0 % | *Lowers the echo while the signal plays and lets it come up in the gaps* |
+|  |  | **Mix** | 0 to 100 % | 30 % | *Amount of echo. On an FX track (send) use 100 %* |
 
 ### 14.9 FK Reverb
 
-An algorithmic reverb for rooms from small to large.
+An algorithmic reverb with seven kinds of space, from a small room to a cathedral, plus plate and ambience. **Classic** is the reverb of earlier versions; projects saved with them open with it and sound as before.
 
 ![FK Reverb](images/instruments-and-effects/fk-reverb.png)
 
-| # | Section | Control | Range | Default | What it does (tooltip) |
+| # | Section | Control | Range | Default | What it does |
 |---|---|---|---|---|---|
-| 1 | **Room** | **Pre-Delay** | 0 to 250 ms | 20 ms | *Gap before the first reflections: separates the voice from the room* |
-| | | **Decay** | 0.2 to 20 s | 2 s | *Reverb time: how long until the tail has decayed by 60 dB* |
-| | | **Size** | 50 to 150 % | 100 % | *Room size: spacing of the reflections* |
-| | | **Diffusion** | 0 to 100 % | 70 % | *Density: low = single echoes, high = smooth cloud* |
-| 2 | **Tone** | **Damping** | 1000 to 20000 Hz | 8000 Hz | *Highs decay faster: lower = darker, warmer* |
-| | | **Low Cut** | 20 to 1000 Hz | 80 Hz | *Keeps bass out of the reverb so it does not boom* |
-| | | **Modulation** | 0 to 100 % | 30 % | *Slight movement against a metallic sound* |
-| | | **Width** | 0 to 100 % | 100 % | *Stereo width of the reverb* |
-| 3 | **Output** | **Mix** | 0 to 100 % | 25 % | *Amount of reverb. On an FX track (send) use 100 %* |
-
-> **Tip:** For a reverb shared by several tracks, put FK Reverb on an FX track, set **Mix** to 100 % and send the tracks to it ([MixConsole §15.2](mixconsole.md#152-a-shared-reverb-on-an-fx-track)).
+| 1 | **Display** | Graph | – | – | How the reverb dies away: the original at the left, the gap of the pre-delay, the first reflections (green) and the tail falling to −60 dB after the decay time (blue); the yellow line shows the highs, which die away faster with more damping. Drag sideways to change **Decay** (at the far left: **Pre-Delay**), up or down to change **Mix**. |
+| 2 | **Room** | **Room Type** | **Classic**, **Room**, **Chamber**, **Hall**, **Cathedral**, **Plate**, **Ambience** | Hall | *The kind of space: Room, Chamber, Hall and Cathedral grow in size, Plate is a dense metal plate without early reflections, Ambience adds space without an audible tail. Classic is the reverb of earlier versions* |
+|  |  | **Pre-Delay** | 0 to 250 ms | 20 ms | *Gap before the first reflections: separates the voice from the room* |
+|  |  | **Decay** | 0.20 to 20 s | 2 s | *Reverb time: how long until the tail has decayed by 60 dB* |
+|  |  | **Size** | 50 to 150 % | 100 % | *Room size: spacing of the reflections* |
+|  |  | **Early / Late** | 0 to 100 % | 50 % | *Balance between the first reflections off the walls and the tail. Left: only tail, far away. Right: only reflections, close and dry* |
+| 3 | **Tone** | **Damping** | 1000 to 20000 Hz | 8000 Hz | *Highs decay faster: lower = darker, warmer* |
+|  |  | **Bass Decay** | 50 to 200 % | 100 % | *Reverb time of the bass against the mids. Above 100 %: big and warm. Below: tight, does not boom* |
+|  |  | **Low Cut** | 20 to 1000 Hz | 80 Hz | *Keeps bass out of the reverb so it does not boom* |
+|  |  | **High Cut** | 1000 to 20000 Hz | 20000 Hz | *Removes highs from the whole reverb, also from the first reflections* |
+| 4 | **Character** | **Diffusion** | 0 to 100 % | 70 % | *Density: low = single echoes, high = smooth cloud* |
+|  |  | **Modulation** | 0 to 100 % | 30 % | *Slight movement against a metallic sound* |
+|  |  | **Width** | 0 to 100 % | 100 % | *Stereo width of the reverb* |
+| 5 | **Output** | **Ducking** | 0 to 100 % | 0 % | *Lowers the reverb while the signal plays and lets it bloom in the gaps: lots of space without washing out the voice* |
+|  |  | **Freeze** | on/off | off | *Holds the current tail endlessly and takes no new input* |
+|  |  | **Mix** | 0 to 100 % | 25 % | *Amount of reverb. On an FX track (send) use 100 %* |
 
 ### 14.10 FK Gain
 
@@ -811,6 +880,486 @@ Plays the held notes one after another in a rhythm.
 - With **Octaves** above 1, the pattern is repeated one octave higher each time.
 - During playback the steps follow the bars and beats of the project; when the transport is stopped, the arpeggiator runs on its own clock in the project tempo, so you can play it live.
 - Controllers and pitch bend pass through unchanged.
+
+### 14.14 FK Graphic EQ 10
+
+A graphic equalizer with ten bands, one octave apart: quick tone shaping with faders.
+
+![FK Graphic EQ 10](images/instruments-and-effects/fk-graphic-eq-10.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Bands** | Graph | – | – | One fader per band, with the resulting curve behind the faders. Drag a fader up or down; double-click sets it back to 0 dB. |
+| | | Band faders | −12 to 12 dB | 0 dB | One fader each for 31 Hz, 63 Hz, 125 Hz, 250 Hz, 500 Hz, 1k Hz, 2k Hz, 4k Hz, 8k Hz and 16k Hz |
+| 2 | **Output** | **Output** | −24 to 12 dB | 0 dB | Output level |
+|  |  | **Flat** button | – | – | Sets all bands to 0 dB |
+
+### 14.15 FK Graphic EQ 30
+
+A graphic equalizer with thirty bands, a third of an octave apart, for fine corrections.
+
+![FK Graphic EQ 30](images/instruments-and-effects/fk-graphic-eq-30.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Bands** | Graph | – | – | One fader per band, with the resulting curve behind the faders. Drag a fader up or down; double-click sets it back to 0 dB. |
+| | | Band faders | −12 to 12 dB | 0 dB | One fader each for 25 Hz, 31 Hz, 40 Hz, 50 Hz, 63 Hz, 80 Hz, 100 Hz, 125 Hz, 160 Hz, 200 Hz, 250 Hz, 315 Hz, 400 Hz, 500 Hz, 630 Hz, 800 Hz, 1k Hz, 1k25 Hz, 1k6 Hz, 2k Hz, 2k5 Hz, 3k15 Hz, 4k Hz, 5k Hz, 6k3 Hz, 8k Hz, 10k Hz, 12k5 Hz, 16k Hz and 20k Hz |
+| 2 | **Output** | **Output** | −24 to 12 dB | 0 dB | Output level |
+|  |  | **Flat** button | – | – | Sets all bands to 0 dB |
+
+### 14.16 FK Dynamic EQ
+
+An equalizer whose bands only work when the signal gets loud in their range: it lowers a boomy note or a harsh tone only when it occurs.
+
+![FK Dynamic EQ](images/instruments-and-effects/fk-dynamic-eq.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Display** | Graph | – | – | The spectrum of the output with the curve of all bands, including what each band is doing dynamically right now. Every band has a handle: drag it to change frequency and gain, use the mouse wheel on it for Q. |
+| 2 | **Band 1** | **On** | on/off | on | Switches this part on or off |
+|  |  | **Freq** | 20 to 20000 Hz | 120 Hz | Centre frequency of the band |
+|  |  | **Q** | 0.30 to 10 | 1.50 | Width of the band: higher = narrower |
+|  |  | **Gain** | −18 to 18 dB | 0 dB | Level of the band after processing |
+|  |  | **Threshold** | −60 to 0 dB | −24 dB | Level above which the processor starts to work |
+|  |  | **Range** | −18 to 18 dB | 0 dB | How far the band may be lowered or raised at most |
+|  |  | **GR** meter | – | – | Current gain reduction; the insert slot shows it too |
+| 3 | **Band 2** | **On** | on/off | on | Switches this part on or off |
+|  |  | **Freq** | 20 to 20000 Hz | 500 Hz | Centre frequency of the band |
+|  |  | **Q** | 0.30 to 10 | 1.50 | Width of the band: higher = narrower |
+|  |  | **Gain** | −18 to 18 dB | 0 dB | Level of the band after processing |
+|  |  | **Threshold** | −60 to 0 dB | −24 dB | Level above which the processor starts to work |
+|  |  | **Range** | −18 to 18 dB | 0 dB | How far the band may be lowered or raised at most |
+|  |  | **GR** meter | – | – | Current gain reduction; the insert slot shows it too |
+| 4 | **Band 3** | **On** | on/off | on | Switches this part on or off |
+|  |  | **Freq** | 20 to 20000 Hz | 3000 Hz | Centre frequency of the band |
+|  |  | **Q** | 0.30 to 10 | 1.50 | Width of the band: higher = narrower |
+|  |  | **Gain** | −18 to 18 dB | 0 dB | Level of the band after processing |
+|  |  | **Threshold** | −60 to 0 dB | −24 dB | Level above which the processor starts to work |
+|  |  | **Range** | −18 to 18 dB | 0 dB | How far the band may be lowered or raised at most |
+|  |  | **GR** meter | – | – | Current gain reduction; the insert slot shows it too |
+| 5 | **Band 4** | **On** | on/off | on | Switches this part on or off |
+|  |  | **Freq** | 20 to 20000 Hz | 8000 Hz | Centre frequency of the band |
+|  |  | **Q** | 0.30 to 10 | 1.50 | Width of the band: higher = narrower |
+|  |  | **Gain** | −18 to 18 dB | 0 dB | Level of the band after processing |
+|  |  | **Threshold** | −60 to 0 dB | −24 dB | Level above which the processor starts to work |
+|  |  | **Range** | −18 to 18 dB | 0 dB | How far the band may be lowered or raised at most |
+|  |  | **GR** meter | – | – | Current gain reduction; the insert slot shows it too |
+
+### 14.17 FK Tube Compressor
+
+A compressor with the character of a tube unit: it measures the loudness rather than peaks, sets in softly and lets go more slowly after long loud passages. A tube stage behind it adds overtones and density. With a sidechain, another track can control it ([MixConsole §13](mixconsole.md#13-sidechain)).
+
+![FK Tube Compressor](images/instruments-and-effects/fk-tube-compressor.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Curve** | Graph | – | – | The curve shows the output level for every input level with the current settings. While signal arrives, a dot marks the current input level on the curve. |
+| 2 | **Dynamics** | **Threshold** | −40 to 0 dB | −18 dB | Level above which the processor starts to work |
+|  |  | **Ratio** | 1.5 to 10 :1 | 3 :1 | Strength of the reduction above the threshold |
+|  |  | **Attack** | 1 to 100 ms | 15 ms | How fast it reacts when the level rises |
+|  |  | **Release** | 50 to 2000 ms | 250 ms | *Release after short peaks. After long loud passages the compressor lets go up to five times slower by itself* |
+|  |  | **GR** meter | – | – | Current gain reduction; the insert slot shows it too |
+| 3 | **Tube** | **Drive** | 0 to 24 dB | 6 dB | *How hard the tube stage is driven: more overtones and density, the level of quiet passages stays the same* |
+|  |  | **Character** | −100 to 100 % | 0 % | *Operating point of the tube. Left: softer and warmer (more second harmonic). Right: harder, more bite* |
+| 4 | **Sidechain** | **Ext. Sidechain** | on/off | off | *Measure the level of another track (e.g. the kick ducks the bass). Source: right-click the insert slot, then Sidechain source* |
+|  |  | **SC High Pass** | Off to 500 Hz | Off | *The compressor ignores everything below this frequency when measuring. Keeps kick and bass from pulling the whole mix down* |
+| 5 | **Output** | **Output** | −12 to 24 dB | 0 dB | Output level |
+|  |  | **Mix** | 0 to 100 % | 100 % | *Blends the uncompressed signal back in (parallel compression): dense but still lively* |
+
+### 14.18 FK Multiband Compressor
+
+Four compressors, one for each frequency band. Use it to tame only the lows of a bass or only the harshness of a voice, or to glue a mix. Each band has the same controls; the tables list them once per band.
+
+![FK Multiband Compressor](images/instruments-and-effects/fk-multiband-compressor.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Bands** | Graph | – | – | The spectrum of the output with the four bands as coloured fields. Drag a dividing line sideways to move a crossover; drag the horizontal line of a band up or down to change its threshold; from the top of each band hangs a bar that shows its gain reduction. Click a band name to solo the band, double-click it to bypass the band. |
+| 2 | **Crossover** | **Split 1** | 30 to 16000 Hz | 120 Hz | Frequency between band 1 and band 2 |
+|  |  | **Split 2** | 30 to 16000 Hz | 1000 Hz | Frequency between band 2 and band 3 |
+|  |  | **Split 3** | 30 to 16000 Hz | 6000 Hz | Frequency between band 3 and band 4 |
+|  |  | **Ext. Sidechain** | on/off | off | *Each band measures its own range of another track. Source: right-click the insert slot, then Sidechain source* |
+|  |  | **Output** | −24 to 12 dB | 0 dB | Output level |
+| 3 | **Low** | **Threshold** | −60 to 0 dB | −20 dB | Level above which the processor starts to work |
+|  |  | **Ratio** | 1 to 20 :1 | 3 :1 | Strength of the reduction above the threshold |
+|  |  | **Attack** | 0.1 to 200 ms | 30 ms | How fast it reacts when the level rises |
+|  |  | **Release** | 5 to 2000 ms | 200 ms | How fast it lets go when the level falls |
+|  |  | **Gain** | −12 to 12 dB | 0 dB | Level of the band after processing |
+|  |  | **Solo** | on/off | off | Listen to this band alone |
+|  |  | **Bypass** | on/off | off | Leaves this band unprocessed |
+|  |  | **GR** meter | – | – | Current gain reduction; the insert slot shows it too |
+| 4 | **Low Mid** | **Threshold** | −60 to 0 dB | −20 dB | Level above which the processor starts to work |
+|  |  | **Ratio** | 1 to 20 :1 | 3 :1 | Strength of the reduction above the threshold |
+|  |  | **Attack** | 0.1 to 200 ms | 15 ms | How fast it reacts when the level rises |
+|  |  | **Release** | 5 to 2000 ms | 150 ms | How fast it lets go when the level falls |
+|  |  | **Gain** | −12 to 12 dB | 0 dB | Level of the band after processing |
+|  |  | **Solo** | on/off | off | Listen to this band alone |
+|  |  | **Bypass** | on/off | off | Leaves this band unprocessed |
+|  |  | **GR** meter | – | – | Current gain reduction; the insert slot shows it too |
+| 5 | **High Mid** | **Threshold** | −60 to 0 dB | −20 dB | Level above which the processor starts to work |
+|  |  | **Ratio** | 1 to 20 :1 | 3 :1 | Strength of the reduction above the threshold |
+|  |  | **Attack** | 0.1 to 200 ms | 10 ms | How fast it reacts when the level rises |
+|  |  | **Release** | 5 to 2000 ms | 100 ms | How fast it lets go when the level falls |
+|  |  | **Gain** | −12 to 12 dB | 0 dB | Level of the band after processing |
+|  |  | **Solo** | on/off | off | Listen to this band alone |
+|  |  | **Bypass** | on/off | off | Leaves this band unprocessed |
+|  |  | **GR** meter | – | – | Current gain reduction; the insert slot shows it too |
+| 6 | **High** | **Threshold** | −60 to 0 dB | −20 dB | Level above which the processor starts to work |
+|  |  | **Ratio** | 1 to 20 :1 | 3 :1 | Strength of the reduction above the threshold |
+|  |  | **Attack** | 0.1 to 200 ms | 5 ms | How fast it reacts when the level rises |
+|  |  | **Release** | 5 to 2000 ms | 80 ms | How fast it lets go when the level falls |
+|  |  | **Gain** | −12 to 12 dB | 0 dB | Level of the band after processing |
+|  |  | **Solo** | on/off | off | Listen to this band alone |
+|  |  | **Bypass** | on/off | off | Leaves this band unprocessed |
+|  |  | **GR** meter | – | – | Current gain reduction; the insert slot shows it too |
+
+### 14.19 FK Expander
+
+The opposite of a compressor: it makes quiet parts quieter. Softer than a gate, for noise and room sound between phrases. With a sidechain, another track can control it ([MixConsole §13](mixconsole.md#13-sidechain)).
+
+![FK Expander](images/instruments-and-effects/fk-expander.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Curve** | Graph | – | – | The curve shows the output level for every input level with the current settings. While signal arrives, a dot marks the current input level on the curve. |
+| 2 | **Expander** | **Threshold** | −80 to 0 dB | −40 dB | *Below this level the signal is pushed down* |
+|  |  | **Ratio** | 1 to 10 :1 | 2 :1 | *How strongly: 2 doubles every dB below the threshold, high values work like a gate* |
+|  |  | **Range** | 0 to 80 dB | 40 dB | *Largest reduction: a small range keeps some of the room* |
+|  |  | **GR** meter | – | – | Current gain reduction; the insert slot shows it too |
+| 3 | **Time** | **Attack** | 0.1 to 100 ms | 2 ms | *How fast it opens when the signal comes back* |
+|  |  | **Release** | 10 to 2000 ms | 150 ms | *How fast it pushes down after the signal ends* |
+|  |  | **Ext. Sidechain** | on/off | off | *Measure the level of another track. Source: right-click the insert slot, then Sidechain source* |
+
+### 14.20 FK De-Esser
+
+Lowers sharp S and T sounds of a voice, and only those.
+
+![FK De-Esser](images/instruments-and-effects/fk-de-esser.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Display** | Graph | – | – | The input level of the last 10 seconds (blue, newest at the right), the gain reduction hanging from the top (orange) and the threshold as a line. Drag up or down in the display to move the threshold. |
+| 2 | **De-Esser** | **Frequency** | 2000 to 12000 Hz | 6000 Hz | *Everything above this frequency is watched and lowered. Sibilance sits at 5 to 8 kHz; find it with Listen* |
+|  |  | **Threshold** | −60 to 0 dB | −30 dB | *Highs louder than this are lowered* |
+|  |  | **Range** | 0 to 24 dB | 9 dB | *Largest reduction: keeps the voice from lisping* |
+|  |  | **Listen** | on/off | off | *Plays only the part the de-esser works on* |
+|  |  | **GR** meter | – | – | Current gain reduction; the insert slot shows it too |
+
+### 14.21 FK Transient Shaper
+
+Makes the attack of a sound stronger or softer and its sustain longer or shorter, independent of the level. For drums, plucked and picked instruments.
+
+![FK Transient Shaper](images/instruments-and-effects/fk-transient-shaper.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Display** | Graph | – | – | A drum hit before (pale) and after shaping. Drag up or down in the left part to change **Attack**, in the right part to change **Sustain**. |
+| 2 | **Transients** | **Attack** | −100 to 100 % | 0 % | *The first milliseconds of every hit. Right: snappier, cuts through. Left: softer, further back* |
+|  |  | **Sustain** | −100 to 100 % | 0 % | *What rings after the hit. Right: more body and room. Left: shorter, drier* |
+|  |  | **Output** | −24 to 12 dB | 0 dB | Output level |
+
+### 14.22 FK Clipper
+
+A clipper cuts peaks instead of turning the level down. It makes drums and whole mixes louder without the pumping of a limiter; **Oversampling** keeps the cut clean.
+
+![FK Clipper](images/instruments-and-effects/fk-clipper.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Curve** | Graph | – | – | The curve shows where peaks are cut: straight up to the ceiling, then bent over (soft) or cut flat (hard). |
+| 2 | **Clipper** | **Input** | −12 to 24 dB | 0 dB | *Level into the clipper: more input, more clipping* |
+|  |  | **Ceiling** | −24 to 0 dB | −0.3 dB | *Peaks above this level are cut off* |
+|  |  | **Softness** | 0 to 100 % | 25 % | *0 %: hard edge, loud and aggressive. Higher: rounded edge, fewer harsh overtones* |
+|  |  | **GR** meter | – | – | Current gain reduction; the insert slot shows it too |
+| 3 | **Output** | **Oversampling** | **Off**, **2x**, **4x**, **8x** | 4x | *Works at a higher sample rate so that overtones do not fold back as noise. With oversampling, peaks can exceed the ceiling slightly; Off keeps it exactly* |
+|  |  | **Output** | −24 to 12 dB | 0 dB | Output level |
+
+### 14.23 FK Mass
+
+One knob for size: it makes quiet parts denser and louder without raising the peaks, like the **MASS** control of FK Wave.
+
+![FK Mass](images/instruments-and-effects/fk-mass.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Display** | Graph | – | – | The input level of the last 10 seconds (blue) and, from the top, how much the plugin adds (green). Drag up or down in the display to change **Mass**. |
+| 2 | **Mass** | **Mass** | 0 to 100 % | 30 % | *Makes the sound denser and bigger: quiet details and tails come forward, lows and highs move closer to the mids, the bass narrows to the centre. Peaks stay where they are* |
+|  |  | **Output** | −24 to 12 dB | 0 dB | Output level |
+|  |  | Display | – | – | How many dB the plugin is adding right now, for example **+3.2 dB** |
+
+### 14.24 FK Channel Strip
+
+The most important tools of a channel in one plugin: high-pass, a four-band equalizer, a compressor, saturation and a limiter.
+
+![FK Channel Strip](images/instruments-and-effects/fk-channel-strip.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Display** | Graph | – | – | The spectrum of the output with the curve of the equalizer. Handles for the high-pass (HP) and the four bands (L, LM, HM, H): drag them to change frequency and gain. |
+| 2 | **Gate** | **On** | on/off | off | Switches this part on or off |
+|  |  | **Threshold** | −80 to 0 dB | −50 dB | Level above which the processor starts to work |
+|  |  | **Release** | 10 to 1000 ms | 120 ms | How fast it lets go when the level falls |
+| 3 | **Compressor** | **On** | on/off | on | Switches this part on or off |
+|  |  | **Threshold** | −60 to 0 dB | −18 dB | Level above which the processor starts to work |
+|  |  | **Ratio** | 1 to 20 :1 | 3 :1 | Strength of the reduction above the threshold |
+|  |  | **Attack** | 0.1 to 200 ms | 10 ms | How fast it reacts when the level rises |
+|  |  | **Release** | 5 to 2000 ms | 120 ms | How fast it lets go when the level falls |
+|  |  | **Makeup** | 0 to 24 dB | 0 dB | Raises the output to make up for the reduction |
+|  |  | **GR** meter | – | – | Current gain reduction; the insert slot shows it too |
+| 4 | **EQ** | **On** | on/off | on | Switches this part on or off |
+|  |  | **HP On** | on/off | off | Switches the high-pass filter on |
+|  |  | **HP Freq** | 20 to 1000 Hz | 80 Hz | Everything below this frequency is removed |
+|  |  | **Low Freq** | 20 to 20000 Hz | 100 Hz | Corner frequency of the low shelf |
+|  |  | **Low Gain** | −18 to 18 dB | 0 dB | Boost or cut of the lows |
+|  |  | **Low Mid Freq** | 20 to 20000 Hz | 400 Hz | Centre frequency of the low mids |
+|  |  | **Low Mid Gain** | −18 to 18 dB | 0 dB | Boost or cut of the low mids |
+| 5 | **EQ High** | **High Mid Freq** | 20 to 20000 Hz | 2500 Hz | Centre frequency of the high mids |
+|  |  | **High Mid Gain** | −18 to 18 dB | 0 dB | Boost or cut of the high mids |
+|  |  | **High Freq** | 20 to 20000 Hz | 8000 Hz | Corner frequency of the high shelf |
+|  |  | **High Gain** | −18 to 18 dB | 0 dB | Boost or cut of the highs |
+| 6 | **Saturation** | **On** | on/off | off | Switches this part on or off |
+|  |  | **Drive** | 0 to 24 dB | 6 dB | How hard the saturation stage is driven |
+| 7 | **Limiter** | **On** | on/off | off | Switches this part on or off |
+|  |  | **Ceiling** | −12 to 0 dB | −0.3 dB | Maximum output level |
+|  |  | **GR** meter | – | – | Current gain reduction; the insert slot shows it too |
+|  |  | **Output** | −24 to 12 dB | 0 dB | Output level |
+
+### 14.25 FK Tape
+
+The saturation and tone of a tape machine: soft compression of peaks, more density, slightly rounded highs.
+
+![FK Tape](images/instruments-and-effects/fk-tape.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Curve** | Graph | – | – | The curve shows how the tape saturates: the louder the input, the more it is pressed together. |
+| 2 | **Tape** | **Drive** | 0 to 24 dB | 6 dB | *How hard the tape is driven: denser, louder, peaks get rounded. The level stays roughly the same* |
+|  |  | **Bias** | 0 to 100 % | 20 % | *Shifts the operating point: adds second harmonic, warmer* |
+|  |  | **Head Bump** | 0 to 6 dB | 2 dB | *The bass lift of a tape head around 80 Hz* |
+|  |  | **Tone** | 4000 to 20000 Hz | 16000 Hz | *Tape loses highs above this frequency: lower = slower tape speed, darker* |
+| 3 | **Output** | **Output** | −24 to 12 dB | 0 dB | Output level |
+|  |  | **Mix** | 0 to 100 % | 100 % | Balance between the unprocessed and the processed signal |
+
+### 14.26 FK Bitcrusher
+
+Lowers the bit depth and the sample rate on purpose: the gritty sound of old samplers and games.
+
+![FK Bitcrusher](images/instruments-and-effects/fk-bitcrusher.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Display** | Graph | – | – | A sine wave as it looks after crushing (the pale line is the original): steps in height from the bit depth, steps in time from the sample rate. Drag sideways to change **Sample Rate**, up or down to change **Bits**. |
+| 2 | **Bitcrusher** | **Bits** | 1 to 24 bit | 8 bit | *Fewer bits: the signal snaps to coarse steps, gritty noise that follows the sound* |
+|  |  | **Sample Rate** | 200 to 48000 Hz | 48000 Hz | *Lower sample rate: metallic mirror tones, like old samplers* |
+|  |  | **Mix** | 0 to 100 % | 100 % | Balance between the unprocessed and the processed signal |
+
+### 14.27 FK Tube Delay
+
+A warm echo in the style of a tape delay with a tube in the feedback path: every repeat gets darker and denser, and the tape speed wavers slightly.
+
+![FK Tube Delay](images/instruments-and-effects/fk-tube-delay.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Display** | Graph | – | – | The echoes over time: the original at the left, then every repeat, each quieter by the feedback. Drag sideways to change the time (the note value when synced), up or down to change **Feedback**. |
+| 2 | **Time** | **Sync** | on/off | on | *Time in the project's tempo (note value) instead of milliseconds* |
+|  |  | **Note** | **1/32**, **1/16T**, **1/16**, **1/16.**, **1/8T**, **1/8**, **1/8.**, **1/4T**, **1/4**, **1/4.**, **1/2**, **1/1** | 1/8. | *Note value when synced: . = dotted, T = triplet* |
+|  |  | **Time** | 1 to 2000 ms | 375 ms | *Time in milliseconds when Sync is off* |
+|  |  | Display | – | – | The delay time in milliseconds that results from the settings |
+| 3 | **Tape and tube** | **Feedback** | 0 to 110 % | 40 % | *How much of the echo is fed back. Above 100 % the echo builds up by itself and the tube holds it at a steady level* |
+|  |  | **Drive** | 0 to 24 dB | 6 dB | *How hard the tube in the feedback path is driven: each repeat gets denser and richer in overtones* |
+|  |  | **Tone** | 800 to 8000 Hz | 3500 Hz | *Each repeat loses highs above this frequency, like tape* |
+|  |  | **Wow & Flutter** | 0 to 100 % | 20 % | *Uneven tape speed: the pitch of the echoes wavers slightly and they spread across the stereo field* |
+| 4 | **Output** | **Mix** | 0 to 100 % | 30 % | *Amount of echo. On an FX track (send) use 100 %* |
+
+### 14.28 FK Convolution Reverb
+
+A reverb that uses the recording of a real room (an impulse response, a WAV file). FK Audio Suite does not come with impulse responses; load your own with **Load...**. The file is remembered in the project.
+
+![FK Convolution Reverb](images/instruments-and-effects/fk-convolution-reverb.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Impulse response** | **Load...** button | – | – | Opens a file window to choose the file |
+|  |  | Display | – | – | Name of the loaded impulse response, or a hint when none is loaded |
+| 2 | **Reverb** | **Pre-Delay** | 0 to 250 ms | 0 ms | *Gap before the first reflections: separates the voice from the room* |
+|  |  | **Low Cut** | 20 to 1000 Hz | 80 Hz | *Keeps bass out of the reverb so it does not boom* |
+|  |  | **High Cut** | 1000 to 20000 Hz | 20000 Hz | *Removes highs from the reverb: darker, further away* |
+|  |  | **Mix** | 0 to 100 % | 25 % | *Amount of reverb. On an FX track (send) use 100 %* |
+
+### 14.29 FK Chorus
+
+Doubles the signal with copies whose pitch moves slowly: wider and thicker, for guitars, pads and voices.
+
+![FK Chorus](images/instruments-and-effects/fk-chorus.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Display** | Graph | – | – | The movement of the delay time for the left (blue) and right channel (yellow) with a running dot. Drag sideways to change **Rate**, up or down to change **Depth**. |
+| 2 | **Chorus** | **Rate** | 0.05 to 10 Hz | 0.80 Hz | *Speed of the wavering* |
+|  |  | **Depth** | 0 to 100 % | 40 % | *How far the copies drift in pitch: low = subtle thickening, high = seasick* |
+|  |  | **Delay** | 5 to 30 ms | 12 ms | *Distance of the copies from the original: short = tight, long = roomy* |
+| 3 | **Output** | **Width** | 0 to 100 % | 100 % | *Left and right waver out of step: wider* |
+|  |  | **Mix** | 0 to 100 % | 50 % | *50 % gives the strongest effect* |
+
+### 14.30 FK Flanger
+
+A very short, moving delay mixed with the signal: the sweeping, jet-like sound.
+
+![FK Flanger](images/instruments-and-effects/fk-flanger.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Display** | Graph | – | – | The movement of the delay time for the left (blue) and right channel (yellow) with a running dot. Drag sideways to change **Rate**, up or down to change **Depth**. |
+| 2 | **Flanger** | **Rate** | 0.05 to 10 Hz | 0.30 Hz | *Speed of the sweep* |
+|  |  | **Depth** | 0 to 100 % | 70 % | *How far the notches travel through the spectrum* |
+|  |  | **Delay** | 0.30 to 10 ms | 2.50 ms | *Position of the notches: short = bright and metallic, long = deep* |
+|  |  | **Feedback** | −95 to 95 % | 50 % | *Sharpens the notches into a jet sound. Negative values sound hollow* |
+| 3 | **Output** | **Width** | 0 to 100 % | 50 % | *Left and right sweep out of step: wider* |
+|  |  | **Mix** | 0 to 100 % | 50 % | *50 % gives the strongest effect* |
+
+### 14.31 FK Phaser
+
+Moving notches in the spectrum: the swirling sound of phaser pedals.
+
+![FK Phaser](images/instruments-and-effects/fk-phaser.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Display** | Graph | – | – | The movement of the notches for the left (blue) and right channel (yellow) with a running dot. Drag sideways to change **Rate**, up or down to change **Depth**. |
+| 2 | **Phaser** | **Stages** | **4**, **6**, **8**, **12** | 6 | *Every two stages make one notch: more stages = denser, more pronounced* |
+|  |  | **Rate** | 0.05 to 10 Hz | 0.40 Hz | *Speed of the sweep* |
+|  |  | **Depth** | 0 to 100 % | 70 % | *How far the notches travel, up to two octaves up and down* |
+|  |  | **Centre** | 100 to 5000 Hz | 800 Hz | *Frequency the notches move around* |
+|  |  | **Feedback** | 0 to 95 % | 30 % | *Sharpens the notches: from soft swirl to resonant whistle* |
+| 3 | **Output** | **Width** | 0 to 100 % | 50 % | *Left and right sweep out of step: wider* |
+|  |  | **Mix** | 0 to 100 % | 50 % | *50 % gives the strongest effect* |
+
+### 14.32 FK Tremolo
+
+Moves the volume up and down in a rhythm, optionally from left to right (auto-pan).
+
+![FK Tremolo](images/instruments-and-effects/fk-tremolo.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Display** | Graph | – | – | The movement of the volume in the chosen shape, at the real rate (also when synced); with **Auto Pan** a second line shows the right channel. Drag sideways to change **Rate**, up or down to change **Depth**. |
+| 2 | **Time** | **Sync** | on/off | off | *Time in the project's tempo (note value) instead of Hertz* |
+|  |  | **Note** | **1/32**, **1/16T**, **1/16**, **1/16.**, **1/8T**, **1/8**, **1/8.**, **1/4T**, **1/4**, **1/4.**, **1/2**, **1/1** | 1/8 | *One swell per note value when synced: . = dotted, T = triplet* |
+|  |  | **Rate** | 0.10 to 20 Hz | 5 Hz | *Swells per second when Sync is off* |
+| 3 | **Tremolo** | **Depth** | 0 to 100 % | 60 % | *How far the level drops: 100 % = down to silence* |
+|  |  | **Shape** | **Sine**, **Triangle**, **Square** | Sine | *Sine: soft. Triangle: even. Square: chopped* |
+|  |  | **Auto Pan** | 0 to 100 % | 0 % | *0 %: both sides swell together (tremolo). 100 %: the sound travels between left and right* |
+
+### 14.33 FK Rotary
+
+The rotating speaker cabinet of an electric organ: a treble horn and a bass rotor that turn at two speeds.
+
+![FK Rotary](images/instruments-and-effects/fk-rotary.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Display** | Graph | – | – | The cabinet from above: horn and drum turn at the speed the motors have right now, so you see them speed up and slow down after switching. |
+| 2 | **Rotor** | **Speed** | **Stop**, **Slow**, **Fast** | Slow | *Slow (chorale) or fast (tremolo). On switching, the light horn follows quickly and the heavy drum slowly* |
+|  |  | Display | – | – | Current speed of the treble horn in Hz; it follows **Speed** with a delay, like the real motor |
+| 3 | **Cabinet** | **Drive** | 0 to 24 dB | 6 dB | *The tube amplifier in the cabinet: from clean to growl* |
+|  |  | **Depth** | 0 to 100 % | 70 % | *Strength of the pitch and level wobble: like moving the microphones closer* |
+|  |  | **Horn / Drum** | 0 to 100 % | 50 % | *Left: more of the bass drum rotor. Right: more of the treble horn* |
+|  |  | **Width** | 0 to 100 % | 100 % | *Angle between the two microphones* |
+|  |  | **Mix** | 0 to 100 % | 100 % | Balance between the unprocessed and the processed signal |
+
+### 14.34 FK Pitch Shifter
+
+Shifts the pitch of the incoming signal up or down in real time while it keeps its length. To correct single notes of a recording, use the **Pitch** view of the Sample Editor instead ([Sample Editor §9](sample-editor.md#9-pitch-correcting-notes)).
+
+![FK Pitch Shifter](images/instruments-and-effects/fk-pitch-shifter.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Display** | Graph | – | – | A scale from −24 to +24 semitones with the original in the middle and the shifted pitch as a dot, plus the interval and the frequency ratio. Drag sideways to change **Semitones**, up or down to change **Cents**. |
+| 2 | **Pitch** | **Semitones** | −24 to 24 st | 0 st | *Interval in semitones: 12 = one octave, 7 = a fifth* |
+|  |  | **Cents** | −100 to 100 ct | 0 ct | *Fine tuning. A few cents against the original, mixed in, gives a doubling effect* |
+|  |  | **Grain** | 20 to 120 ms | 60 ms | *Length of the pieces: long = smoother, short = keeps attacks. Single notes come out cleanest* |
+| 3 | **Output** | **Feedback** | 0 to 90 % | 0 % | *Feeds the shifted sound back in: each repeat climbs or falls another step* |
+|  |  | **Mix** | 0 to 100 % | 100 % | Balance between the unprocessed and the processed signal |
+
+### 14.35 FK Auto Filter
+
+A filter whose frequency is moved by an LFO or by the level of the signal (envelope): from slow sweeps to auto-wah.
+
+![FK Auto Filter](images/instruments-and-effects/fk-auto-filter.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Display** | Graph | – | – | The filter curve from type, cutoff and resonance; the shaded range is what the LFO sweeps over. Drag sideways to change **Cutoff**, up or down to change **Resonance**. |
+| 2 | **Filter** | **Type** | **Low-pass**, **Band-pass**, **High-pass** | Low-pass | *Low-pass removes highs, high-pass removes lows, band-pass keeps a region (wah)* |
+|  |  | **Cutoff** | 20 to 20000 Hz | 1000 Hz | *Frequency at rest; LFO and envelope move it from here* |
+|  |  | **Resonance** | 0 to 100 % | 40 % | *Emphasis at the cutoff frequency: from smooth to whistling* |
+| 3 | **LFO** | **Sync** | on/off | off | *Time in the project's tempo (note value) instead of Hertz* |
+|  |  | **Note** | **1/32**, **1/16T**, **1/16**, **1/16.**, **1/8T**, **1/8**, **1/8.**, **1/4T**, **1/4**, **1/4.**, **1/2**, **1/1** | 1/4 | *One sweep per note value when synced: . = dotted, T = triplet* |
+|  |  | **Rate** | 0.05 to 10 Hz | 1 Hz | *Sweeps per second when Sync is off* |
+|  |  | **LFO Depth** | 0 to 4 oct | 0 oct | *How far the cutoff sweeps up and down, in octaves* |
+| 4 | **Envelope** | **Envelope** | −4 to 4 oct | 0 oct | *The level of the signal moves the cutoff: positive opens on loud notes (auto-wah), negative closes* |
+| 5 | **Output** | **Width** | 0 to 100 % | 0 % | *Left and right sweep out of step: wider* |
+|  |  | **Mix** | 0 to 100 % | 100 % | Balance between the unprocessed and the processed signal |
+
+### 14.36 FK Stereo Enhancer
+
+Makes a stereo signal wider or narrower and can keep the bass in the middle.
+
+![FK Stereo Enhancer](images/instruments-and-effects/fk-stereo-enhancer.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Display** | Graph | – | – | The stereo width as a fan (the small arc marks normal stereo, 100 %) and below it the measured correlation from −1 to +1. Drag sideways to change **Width**. |
+| 2 | **Stereo** | **Width** | 0 to 200 % | 100 % | *0 %: mono. 100 %: unchanged. Above: wider, the difference between left and right gets louder* |
+|  |  | **Bass Mono** | Off to 500 Hz | Off | *Below this frequency everything comes from the centre: the bass stays tight on every system* |
+|  |  | **Enhance** | 0 to 100 % | 0 % | *Adds width to narrow or mono sources. Folded down to mono it disappears completely, the mono signal stays the original* |
+| 3 | **Output** | **Output** | −24 to 12 dB | 0 dB | Output level |
+|  |  | **Correlation** display | – | – | Stereo correlation from −1 to +1: near +1 is mono-compatible, below 0 parts cancel in mono |
+
+### 14.37 FK Tuner
+
+A tuner for guitar, bass and any other single-note instrument. Put it on the track and play one string at a time.
+
+![FK Tuner](images/instruments-and-effects/fk-tuner.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Tuner** | Graph | – | – | Shows the note that is played, a scale from −50 to +50 cents with a marker (in the middle the note is in tune), and below it the deviation in cents and the frequency. |
+| 2 | **Settings** | **Reference** | 430 to 450 Hz | 440 Hz | *Concert pitch: frequency of the A above middle C* |
+|  |  | **Mute** | on/off | off | *Silences the output while tuning* |
+
+### 14.38 FK Meter
+
+Measures a signal without changing it: spectrum, loudness in LUFS, true peak and stereo correlation. Put it last on the master to check a mix.
+
+![FK Meter](images/instruments-and-effects/fk-meter.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Spectrum** | Graph | – | – | The spectrum of the signal from low (left) to high (right). |
+| 2 | **Loudness** | **M** display | – | – | Momentary loudness in LUFS (the last 400 ms) |
+|  |  | **S** display | – | – | Short-term loudness in LUFS (the last 3 s) |
+| 3 | **Integrated** | **I** display | – | – | Integrated loudness in LUFS since the last reset |
+|  |  | **Reset** button | – | – | Starts the measurement again |
+| 4 | **Peak and stereo** | **TP** display | – | – | Highest true peak in dBTP since the last reset |
+|  |  | **Correlation** display | – | – | Stereo correlation from −1 to +1: near +1 is mono-compatible, below 0 parts cancel in mono |
+
+### 14.39 FK Test Generator
+
+Generates test signals: sine tones, noise and sweeps, for checking levels, speakers and signal paths.
+
+![FK Test Generator](images/instruments-and-effects/fk-test-generator.png)
+
+| # | Section | Control | Range | Default | What it does |
+|---|---|---|---|---|---|
+| 1 | **Display** | Graph | – | – | The waveform of the chosen signal at its level (grey while the generator is off). Drag sideways to change **Frequency**, up or down to change **Level**. |
+| 2 | **Generator** | **On** | on/off | off | *Replaces the signal on this track with the test signal. Start with a low level* |
+|  |  | **Type** | **Sine**, **White Noise**, **Pink Noise**, **Sweep** | Sine | *Sine: one tone. White noise: all frequencies, bright. Pink noise: equal per octave, for speaker setup. Sweep: a tone rising from 20 Hz to 20 kHz* |
+|  |  | **Frequency** | 20 to 20000 Hz | 1000 Hz | *Frequency of the sine* |
+|  |  | **Level** | −80 to 0 dB | −18 dB | *Peak of the sine or average level of the noise* |
+|  |  | **Sweep Time** | 1 to 60 s | 10 s | *Duration of one sweep* |
 
 ---
 

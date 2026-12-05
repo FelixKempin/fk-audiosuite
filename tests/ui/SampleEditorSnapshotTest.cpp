@@ -19,6 +19,9 @@ TEST_CASE ("SampleEditor: Schnappschuss mit Clip und Auswahl als PNG (FK_UI_SNAP
 
     TestEnvironment env;
     fk::services::WaveformService waveforms { env.projectService };
+    fk::services::AudioEditService audioEdit { env.projectService };
+    fk::services::TransportService transport { env.projectService };
+    fk::services::PreviewService preview { env.engineContext };
     fk::ui::FkLookAndFeel lookAndFeel;
     juce::LookAndFeel::setDefaultLookAndFeel (&lookAndFeel);
 
@@ -50,7 +53,7 @@ TEST_CASE ("SampleEditor: Schnappschuss mit Clip und Auswahl als PNG (FK_UI_SNAP
     const auto clipId = *env.clipService.importAudioFile (*track, file, 0.0);
 
     {
-        fk::ui::SampleEditor editor (env.clipService, env.trackService, waveforms);
+        fk::ui::SampleEditor editor ({ env.clipService, env.trackService, waveforms, audioEdit, env.timelineService, transport, preview });
         editor.setSize (900, 260);
         editor.setClip (env.trackService.getTrackId (*track), clipId);
         TestEnvironment::pumpMessages (600); // Wellenform rechnet im Hintergrund

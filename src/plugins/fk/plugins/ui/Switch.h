@@ -15,6 +15,9 @@ public:
 
     [[nodiscard]] juce::ToggleButton& getButton() noexcept;
 
+    /// Breite, bei der der ganze Name neben der Pille Platz hat (mindestens theme::switchWidth).
+    [[nodiscard]] int getPreferredWidth() const;
+
 private:
     juce::ToggleButton button;
     juce::ButtonParameterAttachment attachment;

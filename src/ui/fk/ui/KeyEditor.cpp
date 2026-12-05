@@ -120,11 +120,20 @@ KeyEditor::KeyEditor (Services services)
     , previewButton (
           Icon::speaker,
           TRANS ("Audition: keys and placed or dragged notes sound through the instrument"))
+    , ruler (services.transport, services.timeline)
     , grid (services.midiClips, services.timeline)
     , velocityLane (services.midiClips)
 {
+    // Lineal: x im Lineal → Schläge im Clip (mit Rollposition und Zoom) → Projektzeit über die Tempospur.
+    ruler.xToSeconds = [this] (double x)
+    { return timeline.beatsToSeconds (clipStartBeats + (x + viewport.getViewPositionX()) / grid.getPixelsPerBeat()); };
+    ruler.secondsToX = [this] (double seconds)
+    { return (timeline.secondsToBeats (seconds) - clipStartBeats) * grid.getPixelsPerBeat() - viewport.getViewPositionX(); };
+    addChildComponent (ruler);
+
     viewport.onScrolled = [this] (int x)
     {
+        ruler.repaint();
         velocityLane.setScrollX (x);
         articulationLane.setScrollX (x);
 
@@ -428,6 +437,11 @@ void KeyEditor::resized()
     velocityLane.setVisible (clipId.isNotEmpty());
     velocityLane.setPixelsPerBeat (grid.getPixelsPerBeat());
 
+    // Lineal über dem Raster, bündig rechts der Klaviatur.
+    ruler.setBounds (area.removeFromTop (EditorRuler::preferredHeight).withTrimmedLeft (keysWidth));
+    ruler.setVisible (clipId.isNotEmpty());
+    ruler.repaint();
+
     viewport.setBounds (area);
     viewport.setVisible (clipId.isNotEmpty());
 
@@ -512,6 +526,7 @@ void KeyEditor::timerCallback()
 
     const double beats = timeline.secondsToBeats (transport.getPositionSeconds()) - clipStartBeats;
     grid.setPlayheadBeats (beats >= 0.0 && beats <= clipLengthBeats ? std::optional (beats) : std::nullopt);
+    ruler.setPlayheadSeconds (transport.getPositionSeconds());
 }
 
 void KeyEditor::midiClipChanged()

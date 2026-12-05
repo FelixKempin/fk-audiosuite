@@ -36,6 +36,14 @@ EqView::EqView (EqProcessor& processor)
     // Griff bewegt → Parameter → Kurve neu zeichnen. Der Umweg über den Parameter ist Absicht:
     // Automation und Undo laufen denselben Weg, die Kurve stimmt immer mit dem Klang überein.
     handles.onChanged = [this] { curve.refresh(); };
+
+    // Griff 0 ist der Hochpass, danach kommen die acht Bänder, zuletzt der Tiefpass: Ein Klick auf
+    // einen Bandgriff wählt das Band in der Reglerleiste.
+    handles.onHandleSelected = [&processor] (int handle)
+    {
+        if (handle >= 1 && handle <= static_cast<int> (EqProcessor::numBands))
+            processor.getSelectedBand().setValue (handle - 1);
+    };
 }
 
 void EqView::resized()

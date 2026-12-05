@@ -28,6 +28,7 @@ class UpdateService;
 class TransportService;
 class TimelineService;
 class TrackService;
+class AudioEditService;
 class ClipService;
 class WaveformService;
 class PluginService;
@@ -95,6 +96,7 @@ private:
     std::unique_ptr<services::TrackService> trackService;
     std::unique_ptr<services::ClipService> clipService;
     std::unique_ptr<services::WaveformService> waveformService;
+    std::unique_ptr<services::AudioEditService> audioEditService;
     std::unique_ptr<services::PluginService> pluginService;
     std::unique_ptr<services::MixerService> mixerService;
     std::unique_ptr<services::MidiService> midiService;

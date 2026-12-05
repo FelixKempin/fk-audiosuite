@@ -15,6 +15,27 @@ PanelEditor::PanelEditor (juce::AudioProcessor& owner,
 {
     setLookAndFeel (&lookAndFeel);
     addAndMakeVisible (view);
+
+    // Werks-Presets: Auswahl rechts im Kopf. Ein einzelnes Programm ist kein Preset.
+    if (owner.getNumPrograms() > 1)
+    {
+        for (int i = 0; i < owner.getNumPrograms(); ++i)
+            presetBox.addItem (owner.getProgramName (i), i + 1);
+
+        presetBox.setTextWhenNothingSelected (TRANS ("Presets"));
+        presetBox.setTooltip (TRANS ("Factory presets: sets all controls of the plugin"));
+
+        if (owner.getCurrentProgram() > 0)
+            presetBox.setSelectedId (owner.getCurrentProgram() + 1, juce::dontSendNotification);
+
+        presetBox.onChange = [this]
+        {
+            if (const int id = presetBox.getSelectedId(); id > 0)
+                getAudioProcessor()->setCurrentProgram (id - 1);
+        };
+        addAndMakeVisible (presetBox);
+    }
+
     setSize (view.getPreferredWidth(), theme::editorHeaderHeight + view.getPreferredHeight());
 }
 
@@ -56,6 +77,10 @@ void PanelEditor::paint (juce::Graphics& g)
 void PanelEditor::resized()
 {
     view.setBounds (getLocalBounds().withTrimmedTop (theme::editorHeaderHeight));
+    presetBox.setBounds (getLocalBounds()
+                             .removeFromTop (theme::editorHeaderHeight)
+                             .reduced (theme::spacingMedium, 5)
+                             .removeFromRight (juce::jmin (220, getWidth() / 2)));
 }
 
 } // namespace fk::plugins::ui

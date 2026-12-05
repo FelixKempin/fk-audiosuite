@@ -16,6 +16,10 @@ namespace fk::dsp::delay
 /// Die Verzögerung gleitet weich (Glättung ~50 ms) zum neuen Wert: Ändern während des Spielens
 /// erzeugt einen kurzen Tonhöhen-Schleifer statt eines Knacks, wie bei analogen Geräten.
 ///
+/// Zusätze (alle mit Werkswert "aus"): rechte Zeit als Faktor der linken (breite, versetzte Echos),
+/// langsame Modulation der Zeit (leichtes Schweben wie ein Chorus auf den Wiederholungen) und
+/// Ducking (das Echo tritt zurück, solange das Eingangssignal laut ist).
+///
 /// Gibt nur den Echo-Anteil aus. Echtzeit: prepare() allokiert, process() nicht.
 class StereoDelay final
 {
@@ -27,6 +31,10 @@ public:
         bool pingPong = false;
         float lowCutHz = 120.0f;
         float highCutHz = 6000.0f;
+        float rightTimeRatio = 1.0f;    ///< rechte Verzögerung = linke mal diesen Faktor, 0,5 bis 1,5
+        float modulationDepth = 0.0f;   ///< 0 bis 1 (1 = ±3 ms)
+        float modulationRateHz = 0.5f;
+        float ducking = 0.0f;           ///< 0 bis 1
     };
 
     static constexpr double maxDelaySeconds = 4.0;
@@ -51,6 +59,10 @@ private:
     FractionalDelayLine left;
     FractionalDelayLine right;
     filters::OnePole lowCutLeft, lowCutRight, highCutLeft, highCutRight;
+    double modulationPhase = 0.0;
+    float duckEnvelope = 0.0f;
+    float duckAttack = 0.0f;
+    float duckRelease = 0.0f;
 };
 
 } // namespace fk::dsp::delay

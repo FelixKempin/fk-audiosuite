@@ -8,6 +8,8 @@
 #include "fk/plugins/ui/StatusText.h"
 #include "fk/plugins/ui/Switch.h"
 
+#include <algorithm>
+
 namespace fk::plugins::ui
 {
 
@@ -33,6 +35,7 @@ PanelView::PanelView (juce::AudioProcessorValueTreeState& parameterState,
         {
             built.scene = section.scene();
             built.sceneHeight = section.sceneHeight;
+            built.sceneParameterIds = section.sceneParameterIds;
             built.panel->addAndMakeVisible (*built.scene);
         }
 
@@ -92,9 +95,23 @@ PanelView::BuiltControl PanelView::build (const Control& control)
             }
 
             if (auto* choice = dynamic_cast<juce::AudioParameterChoice*> (parameter))
-                built.component = std::make_unique<Choice> (*choice);
+            {
+                auto list = std::make_unique<Choice> (*choice);
+
+                if (control.label.isNotEmpty())
+                    list->setDisplayName (control.label);
+
+                built.component = std::move (list);
+            }
             else if (dynamic_cast<juce::AudioParameterBool*> (parameter) != nullptr)
-                built.component = std::make_unique<Switch> (*parameter);
+{
+                    auto toggle = std::make_unique<Switch> (*parameter);
+
+                    if (control.label.isNotEmpty())
+                        toggle->getButton().setButtonText (control.label);
+
+                    built.component = std::move (toggle);
+                }
             else
             {
                 auto knob = std::make_unique<Knob> (*parameter);
@@ -139,8 +156,8 @@ int PanelView::widthFor (const juce::Component& component)
     if (dynamic_cast<const Choice*> (&component) != nullptr)
         return theme::choiceWidth;
 
-    if (dynamic_cast<const Switch*> (&component) != nullptr)
-        return theme::switchWidth;
+    if (const auto* toggle = dynamic_cast<const Switch*> (&component))
+        return toggle->getPreferredWidth();
 
     if (dynamic_cast<const Meter*> (&component) != nullptr)
         return theme::meterWidth + theme::spacingLarge;
@@ -329,6 +346,11 @@ juce::Component* PanelView::findControl (const juce::String& parameterId) const
         for (const auto& control : section.controls)
             if (control.parameterId == parameterId)
                 return control.component.get();
+
+    // Kein eigener Baustein: Vielleicht bedient eine Szene den Parameter (Bandleiste des EQ).
+    for (const auto& section : sections)
+        if (section.scene != nullptr && std::ranges::find (section.sceneParameterIds, parameterId) != section.sceneParameterIds.end())
+            return section.scene.get();
 
     return nullptr;
 }

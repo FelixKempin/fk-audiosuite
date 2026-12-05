@@ -79,9 +79,9 @@ Ziel: Die DAW läuft auf Windows und Linux und lässt sich installieren. Phase C
 | # | Meilenstein | Ergebnis | Neue C++-Themen (→ LEARNING.md) | Dauer |
 |---|---|---|---|---|
 | **D1** | Arrangieren | Arranger-Spur (Abschnitte umordnen und wiederholen), Spurvorlagen, Track Versions, Audio-Pool mit Aufräumen, Projekt archivieren | Nicht-lineare Wiedergabe-Ketten | 3 Wochen |
-| **D2** | Audio-Quantisierung | Tempo-Erkennung, Warp-Marker, Audio-Quantisierung, Groove aus Audio, Render in Place | Onset-Erkennung, Transienten-Analyse | 4 Wochen |
+| **D2** | Audio-Quantisierung | Tempo-Erkennung, Warp-Marker, Audio-Quantisierung, Groove aus Audio, Render in Place. **Teilweise fertig 2026-12-04** (Sample-Editor, Ansicht Warp: Einschwinger finden, Marker setzen und ziehen, Audio quantisieren; offen: Groove aus Audio, Render in Place) | Onset-Erkennung, Transienten-Analyse | 4 Wochen |
 | **D3** | Mixer-Ausbau | VCA-Fader, Kanal-EQ und Channel Strip im Kanalzug, Meter für LUFS, True Peak und Korrelation, Mixer-Ansichten (Breite, Sichtbarkeit, Verknüpfen), Export auf Loudness-Ziel | ITU-R BS.1770, SIMD | 4 Wochen |
-| **D4** | Effekt-Sammlung | Chorus, Flanger, Phaser, Stereo-Tool, De-Esser, Multiband-Compressor, Analyzer, Tuner | Modulierte Delays, Linkwitz-Riley-Weichen | 4–6 Wochen |
+| **D4** | Effekt-Sammlung | Chorus, Flanger, Phaser, Stereo-Tool, De-Esser, Multiband-Compressor, Analyzer, Tuner. **Fertig 2026-12-04** als eigene FK-Plugins, dazu Tube Compressor, Clipper, Mass, Graphic EQ 10/30, Dynamic EQ, Expander, Transient Shaper, Tape, Bitcrusher, Tube Delay, Convolution Reverb, Tremolo, Rotary, Auto Filter, Pitch Shifter, Channel Strip, Meter (LUFS, True Peak, Korrelation), Test Generator; EQ, Compressor, Limiter, Delay und Reverb ausgebaut (FEATURES §9). Die DAW liefert keine Fremd-Plugins mit | Modulierte Delays, Linkwitz-Riley-Weichen | 4–6 Wochen |
 | **D5** | Controller und Fenster | Mackie Control, generische Controller-Zuordnung, HUI, OSC; Mixer und Editoren abdockbar, Multi-Monitor, Light Theme, anpassbare Werkzeugleiste, Suche über alles | Protokoll-Parsing, Fensterverwaltung | 4 Wochen |
 | **D6** | Release 1.0 | Stabilisierung, Performance (Multicore-Last, große Projekte), Plugin-Kompatibilitätsliste, Dokumentation | Profiling, Sanitizer-Läufe | 4 Wochen |
 
@@ -89,7 +89,7 @@ Ziel: Die DAW läuft auf Windows und Linux und lässt sich installieren. Phase C
 
 Wird mit Nutzer-Feedback priorisiert. Kandidaten:
 
-- Tonhöhenkorrektur von Gesang (wie VariAudio oder Flex Pitch), Audio zu MIDI
+- Audio zu MIDI (die Tonhöhenkorrektur von Gesang ist seit 2026-12-04 im Sample-Editor, Ansicht Pitch: Noten verschieben, quantisieren, geradeziehen mit ausgenommenem Anfang und Ende, kippen, glätten, Formanten)
 - Akkordspur mit Akkordassistent, Noten-Editor, MusicXML
 - Projekt-Versionierung wie Git, Takes-Vergleich über mehrere Spuren (FEATURES §18)
 - Record-Modus für Musiker, Kopfhörermixe, Control Room

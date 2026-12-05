@@ -17,6 +17,12 @@ constexpr auto releaseId = "release";
 constexpr auto kneeId = "knee";
 constexpr auto makeupId = "makeup";
 constexpr auto sidechainId = "sidechain";
+constexpr auto autoMakeupId = "automakeup";
+constexpr auto mixId = "mix";
+constexpr auto detectorHighPassId = "schighpass";
+constexpr auto lookaheadId = "lookahead";
+
+constexpr float maxLookaheadMs = 10.0f;
 } // namespace
 
 CompressorProcessor::CompressorProcessor()
@@ -28,7 +34,18 @@ CompressorProcessor::CompressorProcessor()
     , kneeDb (parameter (kneeId))
     , makeupDb (parameter (makeupId))
     , externalSidechain (parameter (sidechainId))
+    , autoMakeup (parameter (autoMakeupId))
+    , mix (parameter (mixId))
+    , detectorHighPassHz (parameter (detectorHighPassId))
+    , lookaheadMs (parameter (lookaheadId))
 {
+    parameters.addParameterListener (lookaheadId, this);
+}
+
+CompressorProcessor::~CompressorProcessor()
+{
+    parameters.removeParameterListener (lookaheadId, this);
+    cancelPendingUpdate();
 }
 
 InternalPlugin::Info CompressorProcessor::info()
@@ -71,14 +88,59 @@ juce::AudioProcessorValueTreeState::ParameterLayout CompressorProcessor::createL
                                                              juce::NormalisableRange<float> (0.0f, 24.0f, 0.1f),
                                                              0.0f,
                                                              Attributes().withLabel ("dB")));
+    layout.add (std::make_unique<juce::AudioParameterBool> (
+        juce::ParameterID { sidechainId, 1 }, TRANS ("Ext. Sidechain"), false));
+
+    // Später hinzugekommen (hinten angefügt): Auto-Makeup, Mix, Hochpass im Messweg, Vorausschau.
+    layout.add (std::make_unique<juce::AudioParameterBool> (
+        juce::ParameterID { autoMakeupId, 1 }, TRANS ("Auto Makeup"), false));
+    layout.add (std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { mixId, 1 },
+                                                             TRANS ("Mix"),
+                                                             juce::NormalisableRange<float> (0.0f, 100.0f, 1.0f),
+                                                             100.0f,
+                                                             Attributes().withLabel ("%")));
+    layout.add (std::make_unique<juce::AudioParameterFloat> (
+        juce::ParameterID { detectorHighPassId, 1 },
+        TRANS ("SC High Pass"),
+        juce::NormalisableRange<float> (10.0f, 500.0f, 1.0f, 0.4f),
+        10.0f,
+        Attributes().withStringFromValueFunction (
+            [] (float value, int)
+            { return value < 20.0f ? TRANS ("Off") : juce::String (juce::roundToInt (value)) + " Hz"; })));
     layout.add (
-        std::make_unique<juce::AudioParameterBool> (juce::ParameterID { sidechainId, 1 }, TRANS ("Ext. Sidechain"), false));
+        std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { lookaheadId, 1 },
+                                                     TRANS ("Lookahead"),
+                                                     juce::NormalisableRange<float> (0.0f, maxLookaheadMs, 0.1f),
+                                                     0.0f,
+                                                     Attributes().withLabel ("ms")));
     return layout;
 }
 
 void CompressorProcessor::prepareToPlay (double sampleRate, int)
 {
-    compressor.prepare (sampleRate);
+    currentSampleRate = sampleRate;
+    compressor.prepare (sampleRate, maxLookaheadMs);
+    applyLookahead();
+}
+
+void CompressorProcessor::parameterChanged (const juce::String&, float)
+{
+    triggerAsyncUpdate();
+}
+
+void CompressorProcessor::handleAsyncUpdate()
+{
+    applyLookahead();
+}
+
+void CompressorProcessor::applyLookahead()
+{
+    if (currentSampleRate <= 0.0)
+        return;
+
+    const int samples = juce::roundToInt (static_cast<double> (lookaheadMs.load()) * 0.001 * currentSampleRate);
+    lookaheadSamples.store (samples);
+    setLatencySamples (samples);
 }
 
 void CompressorProcessor::releaseResources()
@@ -99,6 +161,10 @@ void CompressorProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
     compressor.setAttackMs (attackMs.load());
     compressor.setReleaseMs (releaseMs.load());
     compressor.setMakeupGainDb (makeupDb.load());
+    compressor.setAutoMakeup (autoMakeup.load() > 0.5f);
+    compressor.setMix (mix.load() * 0.01f);
+    compressor.setDetectorHighPassHz (detectorHighPassHz.load());
+    compressor.setLookaheadSamples (static_cast<std::size_t> (lookaheadSamples.load()));
 
     const auto numSamples = static_cast<std::size_t> (buffer.getNumSamples());
     const std::span<float> left (buffer.getWritePointer (0), numSamples);
@@ -139,9 +205,12 @@ float CompressorProcessor::transferDb (float inputDb) const noexcept
     computer.setThresholdDb (thresholdDb.load());
     computer.setRatio (ratio.load());
     computer.setKneeDb (kneeDb.load());
-    return inputDb + computer.computeGainReductionDb (inputDb) + makeupDb.load();
+    const float autoDb = autoMakeup.load() > 0.5f ? -0.5f * computer.computeGainReductionDb (0.0f) : 0.0f;
+    return inputDb + computer.computeGainReductionDb (inputDb) + makeupDb.load() + autoDb;
 }
 
+// Lange Tooltips bleiben auf einer Zeile: Die Übersetzungsprüfung liest den Text als ein Stück.
+// clang-format off
 ui::PanelDescription CompressorProcessor::describePanel()
 {
     return { .title = info().name,
@@ -162,7 +231,7 @@ ui::PanelDescription CompressorProcessor::describePanel()
                                if (level < -59.0f)
                                    return std::nullopt;
 
-                               return juce::Point<float> (level, level + getGainReductionDb() + makeupDb.load());
+                               return juce::Point<float> (level, transferDb (level));
                            });
                    },
                    .sceneHeight = 200 },
@@ -170,13 +239,19 @@ ui::PanelDescription CompressorProcessor::describePanel()
                    .controls = { ui::knob (thresholdId),
                                  ui::knob (ratioId),
                                  ui::knob (kneeId),
-                                 ui::knob (
-                                     sidechainId,
-                                     TRANS ("Measure the level of another track (e.g. the kick ducks the bass). Source: right-click the insert slot, then Sidechain source")) } },
-                 { .title = TRANS ("Time"), .controls = { ui::knob (attackId), ui::knob (releaseId) } },
+                                 ui::gainReduction ([this] { return getGainReductionDb(); }) } },
+                 { .title = TRANS ("Time"),
+                   .controls = { ui::knob (attackId),
+                                 ui::knob (releaseId),
+                                 ui::knob (lookaheadId, TRANS ("Delays the signal so the compressor reacts before a peak arrives. Catches fast transients; adds latency, so leave at 0 while recording")) } },
+                 { .title = TRANS ("Sidechain"),
+                   .controls = { ui::knob (sidechainId, TRANS ("Measure the level of another track (e.g. the kick ducks the bass). Source: right-click the insert slot, then Sidechain source")),
+                                 ui::knob (detectorHighPassId, TRANS ("The compressor ignores everything below this frequency when measuring. Keeps kick and bass from pulling the whole mix down")) } },
                  { .title = TRANS ("Output"),
                    .controls = { ui::knob (makeupId),
-                                 ui::gainReduction ([this] { return getGainReductionDb(); }) } } } };
+                                 ui::knob (autoMakeupId, TRANS ("Makes up for the level the compression takes away, depending on threshold and ratio")),
+                                 ui::knob (mixId, TRANS ("Blends the uncompressed signal back in (parallel compression): dense but still lively")) } } } };
 }
+// clang-format on
 
 } // namespace fk::plugins

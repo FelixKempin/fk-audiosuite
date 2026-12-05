@@ -118,7 +118,7 @@ TEST_CASE ("Handbuch: Key Editor Überblick mit nummerierten Elementen", "[manua
                                                 "Grid:", "Length of new notes", "Quantize:", "Quantize options",
                                                 "MIDI functions", "Step input", "Expression map of the track", "Key at the clip start",
                                                 "Degree relative", "Chord type", "Inversion", "Insert the chord" };
-    const std::array<const char*, 4> areas { "Click a key to audition", "Click selects", "Velocity per note", "Add controller lane" };
+    const std::array<const char*, 5> areas { "Click a key to audition", "Click selects", "Velocity per note", "Add controller lane", "Bars and project time" };
     std::vector<Callout> left;
     std::vector<Callout> right;
 

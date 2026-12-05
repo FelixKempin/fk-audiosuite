@@ -80,6 +80,7 @@ struct FullServices
     fk::services::ContentService content { env.tempFolder.getChildFile ("Content") };
     fk::services::LibraryService library { plugins, content, sampler, env.trackService, env.tempFolder.getChildFile ("Bibliothek.json") };
     fk::services::UpdateService updates { {}, "0.1.0" };
+    fk::services::AudioEditService audioEdit { env.projectService };
 
     fk::ui::UiServices ui()
     {
@@ -115,7 +116,8 @@ struct FullServices
                  expressionMaps,
                  content,
                  library,
-                 updates };
+                 updates,
+                 audioEdit };
     }
 };
 } // namespace

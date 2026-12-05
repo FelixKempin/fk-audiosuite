@@ -193,20 +193,32 @@ Alle als interne Plugins auf Basis von `juce::AudioProcessor`, DSP-Kern in `fk::
 
 | Effekt | Prio | Notiz |
 |---|---|---|
-| Parametrischer EQ (4–8 Bänder, Analyzer) | P0 | Erstes DSP-Lernobjekt: Biquad-Filter |
-| Kompressor (Threshold, Ratio, Attack, Release, Knee, Makeup, Sidechain) | P0 | Envelope Follower |
-| Limiter (True Peak, Lookahead) | P0 | |
-| Gate / Expander | P0 | A6 |
-| Distortion / Saturation (mehrere Algorithmen, Oversampling) | P0 | Waveshaper |
-| Delay (Stereo, Ping-Pong, Tempo-Sync) | P0 | A6 |
-| Reverb (algorithmisch) | P0 | A6; eigener (FDN) |
-| Chorus / Flanger / Phaser | P2 | D4 |
-| Stereo-Tool (Breite, M/S) | P2 | D4 |
-| Tuner | P1 | für Gitarristen |
-| Analyzer / Meter (Spektrum, LUFS, Korrelation) | P2 | D3/D4 |
-| Gain / Utility (Trim, Phase, Mono) | P0 | Einfachstes Plugin, erstes Übungsobjekt |
+| Parametrischer EQ | P0 | **FK EQ**: 8 Bänder (Bell, Shelf, Notch; Stereo/Mid/Side), Hoch- und Tiefpass bis 48 dB/Okt., Analyzer |
+| Grafischer EQ | P1 | **FK Graphic EQ 10** (Oktaven) und **FK Graphic EQ 30** (Terzen) |
+| Dynamischer EQ | P2 | **FK Dynamic EQ**: vier Bänder, die nur bei Pegel im Band arbeiten |
+| Kompressor, digital | P0 | **FK Compressor**: Knee, Makeup und Auto-Makeup, Lookahead, Mix, Sidechain mit Hochpass im Messweg |
+| Kompressor, Röhre | P1 | **FK Tube Compressor**: Regelung nach Lautheit, programmabhängiges Release, Röhrenstufe, Sidechain |
+| Multiband-Kompressor | P1 | **FK Multiband Compressor**: vier Bänder, Sidechain |
+| Limiter | P0 | **FK Limiter**: Lookahead, True Peak, Auto-Release |
+| Clipper | P1 | **FK Clipper**: hart bis weich, Oversampling bis 8-fach |
+| Dichte mit einem Regler | P1 | **FK Mass**: der MASS-Regler aus FK Wave als Plugin |
+| Gate / Expander | P0 | **FK Gate**, **FK Expander**, beide mit Sidechain |
+| De-Esser, Transient Shaper | P1 | **FK De-Esser**, **FK Transient Shaper** |
+| Channel Strip | P2 | **FK Channel Strip**: Hochpass, 4-Band-EQ, Kompressor, Sättigung, Limiter |
+| Distortion / Saturation | P0 | **FK Distortion**, **FK Tape** (Bandsättigung), **FK Bitcrusher** |
+| Delay, digital | P0 | **FK Delay**: Tempo-Sync, links/rechts getrennt, Ping-Pong, Modulation, Ducking |
+| Delay, Röhre/Band | P1 | **FK Tube Delay**: Röhre im Rückweg, Bandgleichlauf |
+| Reverb, algorithmisch | P0 | **FK Reverb**: sechs Raumprofile (Room, Chamber, Hall, Cathedral, Plate, Ambience) und Classic, frühe Reflexionen, Bass Decay, Freeze, Ducking |
+| Reverb, Faltung | P2 | **FK Convolution Reverb**: lädt eigene Impulsantworten (keine mitgeliefert) |
+| Modulation | P2 | **FK Chorus**, **FK Flanger**, **FK Phaser**, **FK Tremolo**, **FK Rotary**, **FK Auto Filter** |
+| Tonhöhe | P2 | **FK Pitch Shifter** (Echtzeit); einzelne Noten korrigiert der Sample-Editor (Ansicht Pitch) |
+| Stereo-Tool | P2 | **FK Stereo Enhancer**: Breite, Bass in die Mitte, Korrelation |
+| Tuner | P1 | **FK Tuner** |
+| Analyzer / Meter | P2 | **FK Meter**: Spektrum, LUFS (M, S, I), True Peak, Korrelation |
+| Testsignale | P3 | **FK Test Generator**: Sinus, Rauschen, Sweep |
+| Gain / Utility (Trim, Phase, Mono) | P0 | **FK Gain** |
 
-Ergänzend bündeln wir freie Fremd-Plugins als separate Binaries (siehe Lizenz-ADR): Airwindows (MIT), optional Dragonfly Reverb, LSP.
+Die DAW liefert keine Fremd-Plugins mit: Alle Standard-Effekte sind eigene FK-Plugins. Fremde Plugins nutzt man wie gewohnt über VST3 und LV2 (Abschnitt 8).
 
 ## 10. Mitgelieferte Instrumente (eigene Entwicklung)
 
@@ -217,7 +229,6 @@ Ergänzend bündeln wir freie Fremd-Plugins als separate Binaries (siehe Lizenz-
 | **Subtraktiver Synth** (2 Osz, Filter, 2 Env, 2 LFO, Unisono) | P1 | Lehrbuch-Synth, gut zum Lernen |
 | Einfacher Sample-Player für eigene Samples per Drag & Drop | P1 | B2 fertig: Sampler-Spur aus Datei (chromatisch) oder als leeres Kit, Samples im Drum-Editor auf Zeilen ziehen |
 | FM- oder Wavetable-Synth | P3 | |
-| Gebündelte freie Synths als separate Binaries: Surge XT, Vitalium, Dexed | P2 | GPL, getrennt ausgeliefert |
 
 ## 10a. Eigene Instrumente und Effekte
 

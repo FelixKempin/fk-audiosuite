@@ -43,6 +43,9 @@ struct Section
     bool proOnly = false; ///< in Lite gesperrt sichtbar (Schloss), nie versteckt
     std::function<std::unique_ptr<juce::Component>()> scene;
     int sceneHeight = 220;
+    /// Parameter, die die Szene selbst bedient (z. B. die Bandleiste des EQ). Sie gelten als
+    /// erreichbar, obwohl sie keinen eigenen Baustein in controls haben.
+    std::vector<juce::String> sceneParameterIds;
 };
 
 /// Die ganze Oberfläche als Daten. Ein Plugin liefert sie in describePanel(); PanelEditor baut

@@ -25,6 +25,11 @@ void Choice::resized()
     comboBox.setBounds (area.withSizeKeepingCentre (area.getWidth() - theme::spacingSmall * 2, 24));
 }
 
+void Choice::setDisplayName (const juce::String& name)
+{
+    nameLabel.setText (name, juce::dontSendNotification);
+}
+
 juce::ComboBox& Choice::getComboBox() noexcept
 {
     return comboBox;

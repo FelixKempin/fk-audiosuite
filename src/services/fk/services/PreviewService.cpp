@@ -23,7 +23,7 @@ PreviewService::~PreviewService()
     readThread.stopThread (2000);
 }
 
-core::Result<void> PreviewService::play (const juce::File& audioFile)
+core::Result<void> PreviewService::play (const juce::File& audioFile, double startSeconds)
 {
     std::unique_ptr<juce::AudioFormatReader> reader (formats.createReaderFor (audioFile));
 
@@ -38,7 +38,7 @@ core::Result<void> PreviewService::play (const juce::File& audioFile)
     const double sampleRate = reader->sampleRate;
     readerSource = std::make_unique<juce::AudioFormatReaderSource> (reader.release(), true);
     transport.setSource (readerSource.get(), 32768, &readThread, sampleRate);
-    transport.setPosition (0.0);
+    transport.setPosition (juce::jmax (0.0, startSeconds));
     transport.start();
     currentFile = audioFile;
     return {};

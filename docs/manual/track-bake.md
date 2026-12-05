@@ -1,6 +1,6 @@
 ---
 title: Track bake (freeze)
-reviewed: 2026-11-12
+reviewed: 2026-12-04
 sources:
   - src/services/fk/services/BakeService.*
   - src/services/fk/services/BakeLock.*
@@ -256,7 +256,7 @@ On a feeding track the Inspector shows **Bake: baked into group "Group 5"** (wit
 
 If the bake fails, a window titled **Error** explains why, and the track stays live (messages in [§17](#17-messages)).
 
-**Where the file is stored.** The file lies in the **Audio/** folder of the project ([Projects §2](projects.md#2-the-project-folder)). Its name begins with `trackFreeze_` and ends with `.freeze`; the part in between identifies the track, so each track has exactly one bake file. It is uncompressed audio. Leave these files alone: FK Audio Suite deletes the file itself when you unbake ([§11](#11-unbaking)).
+**Where the file is stored.** The file lies in the **Audio/Cache/** folder of the project ([Projects §2](projects.md#2-the-project-folder)). Projects from older versions have it directly in **Audio/**; it is moved to **Audio/Cache/** when the project is opened. Its name begins with `trackFreeze_` and ends with `.freeze`; the part in between identifies the track, so each track has exactly one bake file. It is uncompressed audio. Leave these files alone: FK Audio Suite deletes the file itself when you unbake ([§11](#11-unbaking)).
 
 > **Note:** If the bake file of a track is missing when you open the project (for example because it was deleted by hand), the track opens unbaked and live.
 
@@ -480,5 +480,5 @@ All messages appear in a window titled **Error**. Cancelling the progress window
 | Bake again with other settings | Click **Track** / **Inserts** on the baked track |
 | Edit a track that feeds a baked group | Unbake the group |
 | Recognise a baked track | Lit bake button, lock in the header, darkened clips, **Bake: baked** |
-| Where the file is | Project folder › **Audio/**, `trackFreeze_….freeze` |
+| Where the file is | Project folder › **Audio/Cache/**, `trackFreeze_….freeze` |
 | Keyboard shortcut | none |

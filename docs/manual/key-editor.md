@@ -1,9 +1,10 @@
 ---
 title: Key Editor
-reviewed: 2026-10-28
+reviewed: 2026-12-04
 sources:
   - src/ui/fk/ui/KeyEditor.*
   - src/ui/fk/ui/NoteGrid.*
+  - src/ui/fk/ui/EditorRuler.*
   - src/ui/fk/ui/NoteGridBackground.*
   - src/ui/fk/ui/NoteEditing.*
   - src/ui/fk/ui/NoteDrag.*
@@ -109,6 +110,7 @@ The heading at the top left shows the clip name and the number of notes, for exa
 | 18 | **Note grid** | The notes of the clip | [§5](#5-entering-notes)–[§9](#9-keyboard-commands-in-the-note-grid) |
 | 19 | **Velocity lane** | One bar per note, height = velocity | [§11](#11-velocity) |
 | 20 | **Lane** (+) | Add a controller lane | [§16](#16-controller-lanes) |
+| 21 | Ruler | Bars and project time above the note grid, with the play position | below |
 
 **Reading the note grid**
 
@@ -117,7 +119,14 @@ The heading at the top left shows the clip name and the number of notes, for exa
 - Rows that are not part of the current key are dimmed, and black-key rows are slightly darker, so you can see at a glance which notes fit the scale.
 - Vertical lines show bars (strong), beats (medium) and grid steps (fine). At coarse zoom with a fine grid, only every n-th grid line is drawn. A strong line marks the end of the clip.
 - A note's colour gets stronger the higher its velocity. Selected notes are brighter and have a light outline.
-- When playback runs inside the clip, a vertical line shows the playhead.
+- A vertical line shows the play position of the project while it is inside the clip, during playback and when stopped.
+
+**The ruler (21)** lies above the note grid. Its upper row shows the bars of the project with their numbers and a short line for every beat; its lower row shows the project time in minutes and seconds. Both follow zoom and scrolling of the grid, and tempo changes of the project. A marker with a small triangle shows the play position.
+
+- **Click** in the ruler to put the play position there.
+- **Drag** in the ruler to move the play position; the line in the grid follows.
+
+The position is not snapped to the grid. Tooltip of the ruler: *Bars and project time. Click or drag to move the play position*.
 
 When you open a clip, the view scrolls so that **C5** is at the top edge.
 
@@ -220,6 +229,10 @@ While you drag to another row, you hear the new pitch (if Audition is on). Notes
 ### Copy
 
 Hold **Alt** when you start dragging. The originals stay where they are and the copies follow the mouse. The copies are drawn slightly transparent until you release.
+
+**Duplicating.** Select notes and press **Ctrl+D**. The copies start where the selection ends (rounded up to the next grid step) and become the new selection, so pressing **Ctrl+D** several times repeats a pattern without gaps.
+
+**Copy, cut and paste.** **Ctrl+C** remembers the selected notes, **Ctrl+X** also removes them. **Ctrl+V** pastes them so that the first note starts at the play position, rounded to the grid (at the clip start when the play position is outside the clip). Set the play position by clicking in the ruler ([§2](#2-the-editor-at-a-glance)). Notes can be pasted into another clip. These keys only work while the note grid has the keyboard focus (click into it first); otherwise they act on the clips in the arrangement.
 
 ### Trim
 
@@ -459,6 +472,8 @@ If a change is not possible, for example because the clip is locked by a track b
 | Select all | **Ctrl+A** |
 | Move | Drag the middle of a note |
 | Copy | **Alt**+drag |
+| Duplicate the selection | **Ctrl+D** (the copies follow directly after the selection) |
+| Copy / cut / paste notes | **Ctrl+C** / **Ctrl+X** / **Ctrl+V** (pastes at the play position) |
 | Trim | Drag the left or right edge |
 | Change velocity | Drag in the velocity lane, or **Ctrl+Shift**+drag the note |
 | Transpose | **Up**/**Down**, with **Shift** by an octave |

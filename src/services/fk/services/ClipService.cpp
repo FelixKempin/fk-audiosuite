@@ -585,6 +585,11 @@ core::Result<void> ClipService::processAudio (const std::vector<juce::String>& c
             return core::fail (core::ErrorCode::invalidArgument,
                                TRANS ("Not possible while the clip follows the project tempo. Turn off \"Follow tempo\" first.").toStdString());
 
+        // Verbogen stimmt Clip-Zeit nicht mehr mit der Zeit in der Datei überein.
+        if (clip->getWarpTime())
+            return core::fail (core::ErrorCode::invalidArgument,
+                               TRANS ("Not possible while the clip is warped. Remove the warp first.").toStdString());
+
         auto audio = readClipAudio (*clip);
 
         if (! audio)
@@ -636,6 +641,13 @@ core::Result<void> ClipService::processAudio (const std::vector<juce::String>& c
         projectService.registerProjectFile (file);
         clip->getSourceFileReference().setToFile (file, te::SourceFileReference::PathStyle::alwaysRelative, false);
         clip->setOffset (te::TimeDuration()); // die neue Datei beginnt genau am Clip-Anfang
+
+        // Eine Tonhöhenbearbeitung (AudioEditService) ist jetzt Teil der neuen Datei: Ihre Angaben
+        // müssen weg, sonst würde die nächste Tonhöhenänderung wieder vom alten Original ausgehen
+        // und diese Bearbeitung verwerfen.
+        auto* undo = &clip->edit.getUndoManager();
+        clip->state.removeProperty ("fkPitchSource", undo);
+        clip->state.removeProperty ("fkPitchEdits", undo);
     }
 
     return {};

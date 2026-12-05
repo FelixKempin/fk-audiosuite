@@ -11,7 +11,17 @@ set(FK_TEST_SOURCES
   dsp/NoiseGateTest.cpp
   dsp/TempoEstimatorTest.cpp
   dsp/ReverbDelayTest.cpp
-  dsp/FractionalDelayLineTest.cpp)
+  dsp/FractionalDelayLineTest.cpp
+  dsp/FoundationBlocksTest.cpp
+  dsp/DynamicsCharacterTest.cpp
+  dsp/ParametricEqTest.cpp
+  dsp/RoomReverbTest.cpp
+  dsp/SpaceToolsTest.cpp
+  dsp/ModulationTest.cpp
+  dsp/SecondWaveTest.cpp
+  dsp/ThirdWaveTest.cpp
+  dsp/PitchEditingTest.cpp
+  dsp/WarpTest.cpp)
 
 set(FK_TEST_LIBS fk::core fk::dsp)
 
@@ -20,6 +30,11 @@ if(FK_BUILD_APP OR FK_BUILD_PLUGINS)
   list(APPEND FK_TEST_SOURCES
     plugins/SynthTest.cpp
     plugins/SpaceAndGateTest.cpp
+    plugins/DynamicsPluginsTest.cpp
+    plugins/ModulationPluginsTest.cpp
+    plugins/ToolPluginsTest.cpp
+    plugins/ExtraPluginsTest.cpp
+    plugins/FactoryPresetsTest.cpp
     plugins/SamplerTest.cpp
     plugins/MidiEffectsTest.cpp
     plugins/FeatureGateTest.cpp
@@ -44,6 +59,7 @@ if(FK_BUILD_APP)
     services/TransportA3Test.cpp
     services/ClipProcessingTest.cpp
     services/StretchTest.cpp
+    services/AudioEditServiceTest.cpp
     services/SidechainTest.cpp
     services/TransportServiceTest.cpp
     services/AudioCpuCountTest.cpp
@@ -69,6 +85,7 @@ if(FK_BUILD_APP)
     ui/ArrangeViewDropTest.cpp
     ui/ProjectComponentLayoutTest.cpp
     ui/SampleEditorSnapshotTest.cpp
+    ui/SampleEditorClipEditTest.cpp
     ui/ArrangeViewClipEditTest.cpp
     ui/NoteDragTest.cpp
     ui/MediaBrowserSnapshotTest.cpp

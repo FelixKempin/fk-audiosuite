@@ -422,9 +422,14 @@ TEST_CASE ("A8c: Presets speichern, laden und löschen", "[services][a8][plugins
     REQUIRE (plugins.deleteUserPreset (insertId, "Hart").has_value());
     REQUIRE (plugins.getUserPresets (insertId).empty());
 
-    // Unsere Plugins haben keine Werks-Programme; ein ungültiges Programm wird abgelehnt.
-    REQUIRE (plugins.getFactoryPrograms (insertId).empty());
-    REQUIRE_FALSE (plugins.loadFactoryProgram (insertId, 5).has_value());
+    // Werks-Programme: "Default" und die Presets des Plugins; Laden stellt die Regler, ein
+    // ungültiges Programm wird abgelehnt.
+    const auto programs = plugins.getFactoryPrograms (insertId);
+    REQUIRE (programs.size() >= 4);
+    REQUIRE (programs[1] == "Vocal Leveler");
+    REQUIRE (plugins.loadFactoryProgram (insertId, 1).has_value());
+    REQUIRE (parameter->getValue() != Catch::Approx (0.2f).margin (0.01));
+    REQUIRE_FALSE (plugins.loadFactoryProgram (insertId, 500).has_value());
 }
 
 TEST_CASE ("B1: Inspector zeigt Rack-Kanal und Ausgänge", "[ui][b1][rack]")

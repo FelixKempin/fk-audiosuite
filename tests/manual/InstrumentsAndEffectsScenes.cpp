@@ -1,3 +1,4 @@
+#include "fk/plugins/InternalPlugin.h"
 #include "fk/plugins/PluginCatalog.h"
 #include "fk/plugins/ui/ModulePanel.h"
 #include "fk/plugins/ui/PanelEditor.h"
@@ -307,28 +308,28 @@ TEST_CASE ("Handbuch: Oberfläche FK Sampler", "[manual]")
 TEST_CASE ("Handbuch: Oberfläche FK EQ", "[manual]")
 {
     skipWithoutImageFolder();
-    PanelShot shot ("FK EQ", 6);
+    PanelShot shot ("FK EQ", 5);
     saveShot (shot.editor(), "instruments-and-effects/fk-eq", shot.callouts);
 }
 
 TEST_CASE ("Handbuch: Oberfläche FK Compressor", "[manual]")
 {
     skipWithoutImageFolder();
-    PanelShot shot ("FK Compressor", 4);
+    PanelShot shot ("FK Compressor", 5);
     saveShot (shot.editor(), "instruments-and-effects/fk-compressor", shot.callouts);
 }
 
 TEST_CASE ("Handbuch: Oberfläche FK Limiter", "[manual]")
 {
     skipWithoutImageFolder();
-    PanelShot shot ("FK Limiter", 1);
+    PanelShot shot ("FK Limiter", 3);
     saveShot (shot.editor(), "instruments-and-effects/fk-limiter", shot.callouts);
 }
 
 TEST_CASE ("Handbuch: Oberfläche FK Gate", "[manual]")
 {
     skipWithoutImageFolder();
-    PanelShot shot ("FK Gate", 2);
+    PanelShot shot ("FK Gate", 3);
     saveShot (shot.editor(), "instruments-and-effects/fk-gate", shot.callouts);
 }
 
@@ -342,14 +343,14 @@ TEST_CASE ("Handbuch: Oberfläche FK Distortion", "[manual]")
 TEST_CASE ("Handbuch: Oberfläche FK Delay", "[manual]")
 {
     skipWithoutImageFolder();
-    PanelShot shot ("FK Delay", 3);
+    PanelShot shot ("FK Delay", 5);
     saveShot (shot.editor(), "instruments-and-effects/fk-delay", shot.callouts);
 }
 
 TEST_CASE ("Handbuch: Oberfläche FK Reverb", "[manual]")
 {
     skipWithoutImageFolder();
-    PanelShot shot ("FK Reverb", 3);
+    PanelShot shot ("FK Reverb", 5);
     saveShot (shot.editor(), "instruments-and-effects/fk-reverb", shot.callouts);
 }
 
@@ -380,4 +381,306 @@ TEST_CASE ("Handbuch: Oberfläche FK Arpeggiator", "[manual]")
     // FIX F-1510 (Reihenfolge der Notenwerte im Menü; das Bild zeigt nur den gewählten Wert)
     PanelShot shot ("FK Arpeggiator", 1);
     saveShot (shot.editor(), "instruments-and-effects/fk-arpeggiator", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Graphic EQ 10", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Graphic EQ 10", 2);
+    saveShot (shot.editor(), "instruments-and-effects/fk-graphic-eq-10", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Graphic EQ 30", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Graphic EQ 30", 2);
+    saveShot (shot.editor(), "instruments-and-effects/fk-graphic-eq-30", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Dynamic EQ", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Dynamic EQ", 5);
+    saveShot (shot.editor(), "instruments-and-effects/fk-dynamic-eq", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Tube Compressor", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Tube Compressor", 5);
+    saveShot (shot.editor(), "instruments-and-effects/fk-tube-compressor", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Multiband Compressor", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Multiband Compressor", 6);
+    saveShot (shot.editor(), "instruments-and-effects/fk-multiband-compressor", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Expander", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Expander", 3);
+    saveShot (shot.editor(), "instruments-and-effects/fk-expander", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK De-Esser", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK De-Esser", 2);
+    saveShot (shot.editor(), "instruments-and-effects/fk-de-esser", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Transient Shaper", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Transient Shaper", 2);
+    saveShot (shot.editor(), "instruments-and-effects/fk-transient-shaper", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Clipper", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Clipper", 3);
+    saveShot (shot.editor(), "instruments-and-effects/fk-clipper", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Mass", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Mass", 2);
+    saveShot (shot.editor(), "instruments-and-effects/fk-mass", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Channel Strip", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Channel Strip", 7);
+    saveShot (shot.editor(), "instruments-and-effects/fk-channel-strip", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Tape", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Tape", 3);
+    saveShot (shot.editor(), "instruments-and-effects/fk-tape", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Bitcrusher", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Bitcrusher", 2);
+    saveShot (shot.editor(), "instruments-and-effects/fk-bitcrusher", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Tube Delay", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Tube Delay", 4);
+    saveShot (shot.editor(), "instruments-and-effects/fk-tube-delay", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Convolution Reverb", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Convolution Reverb", 2);
+    saveShot (shot.editor(), "instruments-and-effects/fk-convolution-reverb", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Chorus", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Chorus", 3);
+    saveShot (shot.editor(), "instruments-and-effects/fk-chorus", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Flanger", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Flanger", 3);
+    saveShot (shot.editor(), "instruments-and-effects/fk-flanger", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Phaser", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Phaser", 3);
+    saveShot (shot.editor(), "instruments-and-effects/fk-phaser", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Tremolo", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Tremolo", 3);
+    saveShot (shot.editor(), "instruments-and-effects/fk-tremolo", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Rotary", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Rotary", 3);
+    saveShot (shot.editor(), "instruments-and-effects/fk-rotary", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Pitch Shifter", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Pitch Shifter", 3);
+    saveShot (shot.editor(), "instruments-and-effects/fk-pitch-shifter", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Auto Filter", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Auto Filter", 5);
+    saveShot (shot.editor(), "instruments-and-effects/fk-auto-filter", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Stereo Enhancer", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Stereo Enhancer", 3);
+    saveShot (shot.editor(), "instruments-and-effects/fk-stereo-enhancer", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Tuner", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Tuner", 2);
+    saveShot (shot.editor(), "instruments-and-effects/fk-tuner", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Meter", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Meter", 4);
+    saveShot (shot.editor(), "instruments-and-effects/fk-meter", shot.callouts);
+}
+
+TEST_CASE ("Handbuch: Oberfläche FK Test Generator", "[manual]")
+{
+    skipWithoutImageFolder();
+    PanelShot shot ("FK Test Generator", 2);
+    saveShot (shot.editor(), "instruments-and-effects/fk-test-generator", shot.callouts);
+}
+
+// Hilfe beim Schreiben von §14: gibt für jedes eingebaute Plugin die Tabelle seiner Bedienelemente
+// als Markdown aus (Abschnitte, Namen, Bereiche, Standardwerte, Tooltips), direkt aus describePanel()
+// und den Parametern. Läuft nur mit FK_MANUAL_DUMP=<Datei>; das Ergebnis ist Rohstoff, kein fertiger Text.
+TEST_CASE ("Handbuch: Tabellen der eingebauten Plugins ausgeben", "[manual]")
+{
+    const auto target = juce::SystemStats::getEnvironmentVariable ("FK_MANUAL_DUMP", {});
+
+    if (target.isEmpty())
+        SKIP ("FK_MANUAL_DUMP nicht gesetzt");
+
+    const juce::ScopedJuceInitialiser_GUI juceInitialiser;
+    juce::String out;
+
+    for (const auto& description : fk::plugins::PluginCatalog::getDescriptions())
+    {
+        const auto processor = fk::plugins::PluginCatalog::createInstance (description);
+        auto* plugin = dynamic_cast<fk::plugins::InternalPlugin*> (processor.get());
+
+        if (plugin == nullptr)
+            continue;
+
+        const auto findParameter = [&] (const juce::String& id) -> juce::AudioProcessorParameter*
+        {
+            for (auto* parameter : processor->getParameters())
+                if (auto* withId = dynamic_cast<juce::AudioProcessorParameterWithID*> (parameter); withId != nullptr && withId->paramID == id)
+                    return parameter;
+
+            return nullptr;
+        };
+        const auto valueText = [] (juce::AudioProcessorParameter& parameter, float normalised)
+        {
+            auto text = parameter.getText (normalised, 64).trim();
+            const auto unit = parameter.getLabel();
+            return unit.isNotEmpty() && ! text.endsWith (unit) ? text + " " + unit : text;
+        };
+
+        out << "\n### " << description.name << "  (" << description.category << ", latency "
+            << processor->getLatencySamples() << ")\n\n";
+        out << "| # | Section | Control | Range | Default | What it does |\n|---|---|---|---|---|---|\n";
+        int number = 0;
+
+        for (const auto& section : plugin->describePanel().sections)
+        {
+            ++number;
+            bool first = true;
+            const auto row = [&] (const juce::String& control, const juce::String& range, const juce::String& standard, const juce::String& what)
+            {
+                out << "| " << (first ? juce::String (number) : juce::String()) << " | " << (first ? "**" + section.title + "**" : juce::String())
+                    << " | " << control << " | " << range << " | " << standard << " | " << what << " |\n";
+                first = false;
+            };
+
+            const auto parameterRow = [&] (const juce::String& id, const juce::String& label, const juce::String& tooltip)
+            {
+                auto* parameter = findParameter (id);
+
+                if (parameter == nullptr)
+                    return;
+
+                const bool isSwitch = dynamic_cast<juce::AudioParameterBool*> (parameter) != nullptr;
+                juce::String range;
+
+                if (auto* choice = dynamic_cast<juce::AudioParameterChoice*> (parameter))
+                    range = "**" + choice->choices.joinIntoString ("**, **") + "**";
+                else if (isSwitch)
+                    range = "on/off";
+                else
+                    range = valueText (*parameter, 0.0f) + " to " + valueText (*parameter, 1.0f);
+
+                const auto standard = isSwitch ? juce::String (parameter->getDefaultValue() > 0.5f ? "on" : "off")
+                                               : valueText (*parameter, parameter->getDefaultValue());
+                row ("**" + (label.isNotEmpty() ? label : parameter->getName (64)) + "**", range, standard, tooltip.isNotEmpty() ? "*" + tooltip + "*" : juce::String());
+            };
+
+            if (section.scene != nullptr)
+            {
+                row ("Graph", "-", "-", "(scene)");
+
+                for (const auto& id : section.sceneParameterIds)
+                    parameterRow (id, {}, {});
+            }
+
+            for (const auto& control : section.controls)
+            {
+                if (control.kind != fk::plugins::ui::Control::Kind::parameter)
+                {
+                    row ("**" + control.label + "** (display)", "-", "-", "");
+                    continue;
+                }
+
+                parameterRow (control.parameterId, control.label, control.tooltip);
+            }
+        }
+    }
+
+    // Dazu alle Parameter mit Kennung und Wertebereich (Rohstoff für Werks-Presets).
+    juce::String ids;
+
+    for (const auto& description : fk::plugins::PluginCatalog::getDescriptions())
+    {
+        const auto processor = fk::plugins::PluginCatalog::createInstance (description);
+
+        for (auto* parameter : processor->getParameters())
+            if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (parameter))
+            {
+                const auto range = ranged->getNormalisableRange();
+                ids << description.name << "|" << ranged->paramID << "|" << range.start << "|" << range.end << "|"
+                    << ranged->convertFrom0to1 (ranged->getDefaultValue());
+
+                if (auto* choice = dynamic_cast<juce::AudioParameterChoice*> (parameter))
+                    ids << "|" << choice->choices.joinIntoString (",");
+
+                ids << "\n";
+            }
+    }
+
+    REQUIRE (juce::File (target + ".ids").replaceWithText (ids));
+    REQUIRE (juce::File (target).replaceWithText (out));
 }

@@ -118,6 +118,9 @@ private:
     double pixelsPerBeat = 64.0;
     NoteDrag drag;
     std::optional<double> playheadBeats;
+    std::vector<services::EditableNote> clipboard; ///< mit Strg+C/X gemerkte Noten
+    void duplicateSelection();
+    void pasteClipboard();
     std::optional<double> stepCursorBeats;
     std::map<juce::String, juce::String> articulationSymbols;
     int previewedNote = -1; ///< zuletzt angeschlagene Tonhöhe beim Ziehen

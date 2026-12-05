@@ -1,6 +1,6 @@
 ---
 title: Projects
-reviewed: 2026-11-12
+reviewed: 2026-12-04
 sources:
   - src/app/Application.*
   - src/ui/fk/ui/ProjectWindow.*
@@ -112,6 +112,7 @@ My Song/
 |---|---|---|
 | **<name>.tracktionedit** | The project itself: tracks, clips, MIDI notes, plugins and their settings, mixer, routing, automation, tempo and signature track, markers, project settings. A text file in XML format (Tracktion Engine format). | When the project is created |
 | **Audio/** | Every audio file of the project: recordings, takes, imported files (copied in, see [§15](#15-importing-audio-and-midi-files)), samples of sampler tracks and audio that FK Audio Suite renders, for example when gluing clips or normalizing. | When the project is created |
+| **Audio/Cache/** | Files that FK Audio Suite computes and can compute again: bake files of baked tracks and stretched versions of clips. Do not put your own files here; FK Audio Suite removes files in this folder that it no longer needs. | When first needed |
 | **Backups/** | Earlier versions of the project file ([§10](#10-backups)) and the automatic backup ([§11](#11-automatic-backup-autosave)). | At the first save with changes or the first automatic backup |
 | **Sampler/** | One sample map (`.sfz` file) per sampler track. | When a sampler track gets samples |
 | **Export/** | The export dialog suggests this folder for mixdowns, stems and MIDI files. | When you export there |

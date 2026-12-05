@@ -1,7 +1,14 @@
+#include "fk/services/MidiClipService.h"
+#include "fk/services/PluginService.h"
 #include "fk/ui/NoteDrag.h"
+#include "fk/ui/NoteGrid.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+
+#include <algorithm>
+
+#include "../services/TestEnvironment.h"
 
 using fk::services::EditableNote;
 using fk::ui::NoteDrag;
@@ -63,4 +70,59 @@ TEST_CASE ("NoteDrag: Stift zieht die Länge auf, Klick behält die eingestellte
     REQUIRE (drag.getDrawn().lengthBeats == Catch::Approx (2.0));
     drag.update ({ 0, 0 }, { 64, 0 }, scale); // zurück: Länge fällt nie unter die eingestellte
     REQUIRE (drag.getDrawn().lengthBeats == Catch::Approx (0.5));
+}
+
+TEST_CASE ("NoteGrid: Strg+D dupliziert die Auswahl dahinter, Strg+C und Strg+V fügen an der Abspielposition ein",
+           "[ui][keyeditor]")
+{
+    fk::tests::TestEnvironment env;
+    env.engineContext.registerInternalPlugins();
+    fk::services::PluginService plugins { env.engineContext, env.projectService };
+    fk::services::MidiClipService midiClips { env.projectService };
+    REQUIRE (env.projectService.createProject (env.tempFolder, "Duplizieren").has_value());
+    auto* track = *env.trackService.createInstrumentTrack ("Synth", fk::tests::TestEnvironment::synthId (plugins));
+    const auto clipId = *midiClips.createEmptyClip (*track, 0.0, 8.0);
+    REQUIRE (midiClips.addNote (clipId, 60, 0.0, 0.5, 100).has_value());
+    REQUIRE (midiClips.addNote (clipId, 64, 0.5, 0.25, 90).has_value());
+
+    fk::ui::NoteGrid grid (midiClips, env.timelineService);
+    grid.setGridBeats (0.25);
+    grid.setClip (*midiClips.getClip (clipId));
+    const auto ctrl = [] (char key) { return juce::KeyPress (key, juce::ModifierKeys::ctrlModifier, 0); };
+
+    // Alles wählen und duplizieren: Die Kopien beginnen am Ende der Auswahl (0,75).
+    REQUIRE (grid.keyPressed (ctrl ('a')));
+    REQUIRE (grid.keyPressed (ctrl ('d')));
+    auto notes = midiClips.getClip (clipId)->notes;
+    REQUIRE (notes.size() == 4);
+    const auto startOf = [&notes] (int noteNumber, int occurrence)
+    {
+        std::vector<double> starts;
+
+        for (const auto& note : notes)
+            if (note.noteNumber == noteNumber)
+                starts.push_back (note.startBeats);
+
+        std::ranges::sort (starts);
+        return starts[static_cast<std::size_t> (occurrence)];
+    };
+    CHECK (startOf (60, 1) == Catch::Approx (0.75));
+    CHECK (startOf (64, 1) == Catch::Approx (1.25));
+
+    // Die Kopien sind gewählt: Noch einmal Strg+D reiht das Muster weiter (ab 1,5).
+    grid.setClip (*midiClips.getClip (clipId));
+    REQUIRE (grid.keyPressed (ctrl ('d')));
+    notes = midiClips.getClip (clipId)->notes;
+    REQUIRE (notes.size() == 6);
+    CHECK (startOf (60, 2) == Catch::Approx (1.5));
+
+    // Kopieren und an der Abspielposition (Schlag 4) einfügen.
+    grid.setClip (*midiClips.getClip (clipId));
+    REQUIRE (grid.keyPressed (ctrl ('c')));
+    grid.setPlayheadBeats (4.0);
+    REQUIRE (grid.keyPressed (ctrl ('v')));
+    notes = midiClips.getClip (clipId)->notes;
+    REQUIRE (notes.size() == 8);
+    CHECK (startOf (60, 3) == Catch::Approx (4.0));
+    CHECK (startOf (64, 3) == Catch::Approx (4.5));
 }

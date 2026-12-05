@@ -2,6 +2,7 @@
 
 #include "fk/dsp/dynamics/NoiseGate.h"
 #include "fk/plugins/InternalPlugin.h"
+#include "fk/plugins/ui/Scenes.h"
 
 #include <vector>
 
@@ -41,6 +42,7 @@ private:
     std::vector<float> gains;    ///< je Sample die Verstärkung des Gates (0..1)
     std::vector<float> detector; ///< Mono-Summe zum Messen (eigenes Signal oder Sidechain)
     std::atomic<float> gainReductionDb = 0.0f;
+    ui::LevelProbe inputProbe; ///< Eingangspegel für die Grafik
 };
 
 } // namespace fk::plugins

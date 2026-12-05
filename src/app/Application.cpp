@@ -9,6 +9,7 @@
 #include "fk/services/AutosaveService.h"
 #include "fk/services/BakeService.h"
 #include "fk/services/BundledPlugins.h"
+#include "fk/services/AudioEditService.h"
 #include "fk/services/ClipService.h"
 #include "fk/services/ContentService.h"
 #include "fk/services/DiagnosticsService.h"
@@ -173,6 +174,7 @@ void Application::initialise (const juce::String& commandLine)
     trackService = std::make_unique<services::TrackService> (*projectService);
     clipService = std::make_unique<services::ClipService> (*projectService);
     waveformService = std::make_unique<services::WaveformService> (*projectService);
+    audioEditService = std::make_unique<services::AudioEditService> (*projectService);
     pluginService = std::make_unique<services::PluginService> (*engineContext, *projectService);
     installBundledPlugins();
     mixerService = std::make_unique<services::MixerService> (*projectService);
@@ -223,7 +225,7 @@ void Application::initialise (const juce::String& commandLine)
             *sendService,     *automationService,      *signatureService,   *previewService,     *midiLearnService,
             *autosaveService, *projectSettingsService, *templateService,    *diagnosticsService, *markerService,
             *rackService,     *externalMidiService,    *drumMapService,     *samplerService,     *expressionMapService,
-            *contentService,  *libraryService,         *updateService });
+            *contentService,  *libraryService,         *updateService,      *audioEditService });
 }
 
 void Application::applyLanguage()
@@ -340,6 +342,7 @@ void Application::shutdown()
     midiService.reset();
     mixerService.reset();
     pluginService.reset();
+    audioEditService.reset();
     waveformService.reset();
     clipService.reset();
     trackService.reset();

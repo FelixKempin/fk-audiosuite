@@ -129,6 +129,9 @@ void BandHandles::mouseDown (const juce::MouseEvent& event)
     if (draggedHandle < 0)
         return;
 
+    if (onHandleSelected)
+        onHandleSelected (draggedHandle);
+
     // Geste beginnen: Der Host (Automation, Undo) fasst alle Änderungen bis mouseUp zusammen.
     auto& handle = *handles[static_cast<std::size_t> (draggedHandle)];
     handle.frequencyAttachment->beginGesture();

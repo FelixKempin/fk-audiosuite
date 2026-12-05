@@ -18,6 +18,6 @@ Jede Bibliothek mit Version, Lizenz und Grund. Pflicht laut ADR 0003. Die Spalte
 
 Werkzeuge für die Auslieferung (nicht im Programm, nicht im Git; `dist/README.md`): linuxdeploy (MIT, packt das AppImage, lädt `dist/package-linux.sh` nach `dist/tools/`), AppImage-Laufzeit (MIT, steckt in jedem AppImage), Inno Setup 6 (eigene freie Lizenz, baut den Windows-Installer), rclone (MIT, Upload).
 
-Geplant: RTNeural (BSD-3, Strang L, Produkte ja), Inter-Schrift (OFL, ja), Lucide-Icons (ISC, ja), VST3-SDK über JUCE (MIT seit VST 3.8, ja). Gebündelte GPL-Plugins (Surge XT, Vitalium, Dexed, LSP, Airwindows ist MIT) nur als separate Programme, nie eingelinkt.
+Geplant: RTNeural (BSD-3, Strang L, Produkte ja), Inter-Schrift (OFL, ja), Lucide-Icons (ISC, ja), VST3-SDK über JUCE (MIT seit VST 3.8, ja). Fremd-Plugins werden nicht mitgeliefert: Die Standard-Effekte der DAW sind eigene FK-Plugins (FEATURES.md §9).
 
 Trainings- und Messdaten (keine Bibliotheken, aber lizenzpflichtig): VSCO 2 Community Edition (CC0), NSynth (CC BY 4.0), Salamander Grand Piano (CC BY 3.0), OpenAIR-Impulsantworten (CC BY). Ausgeschlossen: Good-Sounds (CC BY-NC), URMP, University-of-Iowa-Samples (keine Lizenz).

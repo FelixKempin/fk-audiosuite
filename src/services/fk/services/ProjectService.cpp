@@ -13,6 +13,7 @@ namespace
 {
 constexpr auto editFileExtension = ".tracktionedit";
 constexpr auto audioFolderName = "Audio";
+constexpr auto cacheFolderName = "Cache"; ///< unter Audio/: Temp-Verzeichnis der Engine (FkEngineBehaviour kennt die Lage)
 constexpr auto backupFolderName = "Backups";
 constexpr auto autosaveSuffix = ".autosave";
 constexpr auto recentProjectsItem = "fkEdits"; // eigener Schlüssel; "recentProjects" allein nutzt Tracktion selbst
@@ -566,9 +567,24 @@ void ProjectService::setEdit (std::unique_ptr<te::Edit> newEdit, const juce::Fil
     engineContext.setFocusedEdit (edit.get());
     attachProject (*edit, editFile);
 
-    // Aufnahmen landen im Projektordner unter Audio/, nicht im System-Temp
-    // (FkEngineBehaviour fragt dieses Verzeichnis ab).
-    edit->setTempDirectory (editFile.getSiblingFile (audioFolderName));
+    // Das Temp-Verzeichnis der Engine liegt im Projekt unter Audio/Cache, nicht im System-Temp:
+    // Dort liegen gebackene Spuren (Freeze-Dateien) und gerechnete Zwischendateien, die mit dem
+    // Projekt wandern müssen. Aufnahmen kommen eine Ebene höher nach Audio/ (FkEngineBehaviour).
+    //
+    // Es darf NICHT Audio/ selbst sein: Die Engine räumt in ihrem Temp-Verzeichnis auf und löscht
+    // die zuletzt gespielte Datei eines Clips, sobald der Clip auf eine andere Datei zeigt und kein
+    // Clip sie mehr nutzt (AudioClipBase::timerCallback, "lastProxy"). Mit Audio/ als
+    // Temp-Verzeichnis traf das die Aufnahmen: Nach einer Bearbeitung im Sample-Editor war die
+    // Datei davor gelöscht, Undo zeigte ins Leere.
+    const auto audioFolder = editFile.getSiblingFile (audioFolderName);
+    const auto cacheFolder = audioFolder.getChildFile (cacheFolderName);
+
+    // Ältere Projekte: gebackene Spuren liegen noch direkt in Audio/. Mitnehmen, sonst schweigen sie.
+    for (const auto& freezeFile : audioFolder.findChildFiles (juce::File::findFiles, false, "*.freeze"))
+        if (cacheFolder.createDirectory())
+            freezeFile.moveFileTo (cacheFolder.getChildFile (freezeFile.getFileName()));
+
+    edit->setTempDirectory (cacheFolder);
 
     // Tracktion legt den Knoten für Clip-Launcher-Szenen (SCENES) erst beim ersten Einfügen
     // einer Spur an, und zwar innerhalb der laufenden Undo-Transaktion. Das Undo dieser ersten

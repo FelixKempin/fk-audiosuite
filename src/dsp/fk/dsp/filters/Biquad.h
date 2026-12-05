@@ -17,7 +17,8 @@ enum class FilterType
     notch,
     peak,
     lowShelf,
-    highShelf
+    highShelf,
+    allPass ///< Betrag überall 1, dreht nur die Phase (Ausgleich in Frequenzweichen)
 };
 
 /// Biquad-Filter zweiter Ordnung (Direct Form II transposed), ein Kanal.
@@ -104,6 +105,15 @@ public:
                 a0 = 1.0 + alpha / amplitude;
                 a1 = -2.0 * cosOmega;
                 a2 = 1.0 - alpha / amplitude;
+                break;
+
+            case FilterType::allPass:
+                b0 = 1.0 - alpha;
+                b1 = -2.0 * cosOmega;
+                b2 = 1.0 + alpha;
+                a0 = 1.0 + alpha;
+                a1 = -2.0 * cosOmega;
+                a2 = 1.0 - alpha;
                 break;
 
             case FilterType::lowShelf:

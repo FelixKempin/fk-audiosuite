@@ -24,8 +24,12 @@ set(FK_UI_SOURCES
   fk/ui/TrackLane.cpp
   fk/ui/ClipStretchPanel.h
   fk/ui/ClipStretchPanel.cpp
+  fk/ui/EditorRuler.h
+  fk/ui/EditorRuler.cpp
   fk/ui/SampleEditor.h
   fk/ui/SampleEditor.cpp
+  fk/ui/SampleEditorPitch.cpp
+  fk/ui/SampleEditorWarp.cpp
   fk/ui/AutomationLane.h
   fk/ui/AutomationLane.cpp
   fk/ui/AutomationHeader.h
