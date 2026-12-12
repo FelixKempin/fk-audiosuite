@@ -20,6 +20,7 @@ enum class Command
     record,
     retrospectiveRecord,
     toggleLoop,
+    clearLoopRange,
     rewindBar,
     forwardBar,
     returnToStart,
@@ -66,6 +67,8 @@ enum class Command
     zoomOut,
     zoomProject,
     zoomSelection,
+    tracksLarger,
+    tracksSmaller,
 
     inspector,
     mixer,

@@ -221,6 +221,7 @@ Track types in depth: see the chapter [Tracks](tracks.md). Automation: see the c
 | **Zoom to selection** | **Alt+S** | Zooms to the range, or to the selected clips. Without a selection: *Nothing selected: select clips or a range first.* |
 | **Zoom in** | **H** | Zooms in one step around the playhead. |
 | **Zoom out** | **G** | Zooms out one step around the playhead. |
+| **Track height (all tracks)** › | **Shift+H** / **Shift+G** | **Tracks larger**, **Tracks smaller** (16 pixels per step) and the fixed sizes **Small** (56), **Medium** (72), **Large** (120); the current size is ticked ([Arranging §4.2](arranging.md#42-vertical-zoom-track-height)). |
 
 The tab entries are ticked when their tab is the one showing. They open the lower zone if it is hidden ([§8](#8-lower-zone)).
 
@@ -238,6 +239,7 @@ The tab entries are ticked when their tab is the one showing. They open the lowe
 | **Go to right locator** | **Num 2** | Moves the playhead to the right locator. |
 | **Set left locator to playhead** | **Ctrl+Num 1** | Moves the left locator to the playhead. |
 | **Set right locator to playhead** | **Ctrl+Num 2** | Moves the right locator to the playhead. |
+| **Remove loop range** | — | Removes the loop range; loop and punch go off. Greyed out without a loop range ([Transport §6.4](transport.md#64-removing-the-loop-range)). |
 | **Punch In/Out** | **I** | Records only between the locators (ticked when on). |
 | **Previous marker** | **Shift+B** | Moves the playhead to the previous marker. |
 | **Next marker** | **Shift+N** | Moves the playhead to the next marker. |
@@ -328,8 +330,8 @@ The toolbar sits below the menu bar. Every button has an icon and a tooltip; hov
 | 33 | Snap | Lock to the grid; on by default | — |
 | 34 | Zoom | Menu: **Whole project**, **To selection**, **Zoom in**, **Zoom out**, **Bars** (1, 4, 16, 64 bars), **Custom presets**, **Save current zoom...**, **Delete preset** | — |
 | 35 | Overview bar | Overview bar on/off: whole project with the visible section | — |
-| 36 | Tracks smaller | Track height −16 pixels | — |
-| 37 | Tracks larger | Track height +16 pixels | — |
+| 36 | Tracks smaller | Height of all tracks −16 pixels | **Shift+G** |
+| 37 | Tracks larger | Height of all tracks +16 pixels | **Shift+H** |
 | 38 | Show/hide tracks | Menu **Visible tracks (tick = visible)** with every track and **Show all**; hidden tracks keep playing | — |
 | 39 | Inspector | Inspector on/off; on by default | **F2** |
 | 40 | Lower zone | Lower zone on/off; on by default. The tooltip lists the keys of the tabs | — |
@@ -342,7 +344,7 @@ Notes on the toolbar:
 
 - **Tools (22–29)** work like radio buttons: exactly one is active. **Select** is active when the window opens. The tools are described in the chapter [Arranging](arranging.md).
 - **Clip buttons (16–21) and Nudge (30, 31)** are greyed out when they cannot be used, for example without selected clips. All project buttons except New, Open and Recent are greyed out while no project is open.
-- **Track height (36, 37):** from 56 to 160 pixels, default 72.
+- **Track height (36, 37):** height of all tracks, from 56 to 160 pixels, default 72. Single tracks can get their own height by dragging the bottom edge of their header ([Tracks §10](tracks.md#10-track-height)).
 - **Zoom presets (34):** **Save current zoom...** asks for a name (suggested: *Zoom n s*) and stores how many seconds are visible. A preset changes only the scale; the position stays. Presets are available in all projects.
 - **Keys in tooltips:** the tooltips of buttons 4–6, 13–31 and 39 show the key that is currently assigned, also after you change it.
 
@@ -373,7 +375,7 @@ The transport bar at the bottom of the window controls playback and recording an
 | 8 | Stop | Stop playback | **Space** |
 | 9 | Record | Record on armed tracks; red while recording | **Num \*** |
 | 10 | Retrospective record | Bring MIDI played without recording in the last 30 seconds onto the armed tracks | **Shift+Num \*** |
-| 11 | Loop | Loop on/off; drag a range in the ruler to set it | **Num /** |
+| 11 | Loop | Loop on/off; drag a range in the ruler to set it, right-click the range to remove it | **Num /** |
 | 12 | Punch | Record only between locators L and R; turns loop off | **I** |
 | 13 | **Pre** | Pre-roll: **off**, 0.5, 1, 2 or 4 s before the left locator (with punch) | — |
 | 14 | **Post** | Post-roll: **off**, 0.5, 1, 2 or 4 s after the right locator, then stop (with punch) | — |
@@ -432,6 +434,7 @@ The ruler, signature and marker tracks always stay at the top while you scroll t
 | Mouse wheel | Scroll the tracks up and down |
 | **Shift**+mouse wheel, or horizontal wheel | Scroll left and right |
 | **Ctrl**+mouse wheel | Zoom horizontally around the mouse position |
+| **Alt**+mouse wheel | Height of all tracks, one step of 16 pixels per wheel step |
 | **H** / **G** | Zoom in / out around the playhead |
 | **Shift+F** | Show the whole project |
 | Scroll bar below the clips | Scroll left and right |
@@ -492,7 +495,7 @@ The lower zone below the arrangement holds the MixConsole, the on-screen keyboar
 The lower zone is never smaller than 160 pixels, and at least 120 pixels always stay for the arrangement. If the window gets smaller, the lower zone shrinks to keep these limits.
 
 <!-- FIX F-208: layout may be remembered between sessions -->
-The layout is not saved: after a restart, the window has its default size, the Inspector and lower zone are visible, the lower zone is 360 pixels high and shows the MixConsole, the overview bar is off and tracks are 72 pixels high.
+The layout is not saved: after a restart, the window has its default size, the Inspector and lower zone are visible, the lower zone is 360 pixels high and shows the MixConsole, and the overview bar is off. The track heights are the exception: they are saved with the project ([Tracks §10](tracks.md#10-track-height)).
 
 ---
 
@@ -551,5 +554,5 @@ The complete list of commands: see the chapter [Keyboard shortcuts](keyboard-sho
 | Tools | **1** Select, **2** Range, **3** Split, **4** Glue, **5** Eraser, **6** Zoom, **7** Mute, **8** Pencil |
 | Whole project / zoom to selection | **Shift+F** / **Alt+S** |
 | Zoom in / out | **H** / **G**, or **Ctrl**+mouse wheel |
-| Track height | Buttons 36 and 37 |
+| Track height | All tracks: buttons 36 and 37, **Shift+H** / **Shift+G**, **Alt**+mouse wheel; one track: drag the bottom edge of its header |
 | Change keys | **Edit › Keyboard shortcuts...** |

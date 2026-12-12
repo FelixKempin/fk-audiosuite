@@ -298,7 +298,7 @@ bool TimelineService::isLooping() const
 void TimelineService::setLooping (bool shouldLoop)
 {
     if (auto* edit = projectService.getEdit())
-        edit->getTransport().looping = shouldLoop;
+        edit->getTransport().looping = shouldLoop && hasLoopRange();
 }
 
 LoopRange TimelineService::getLoopRange() const
@@ -320,7 +320,28 @@ void TimelineService::setLoopRange (LoopRange range)
         const auto end = juce::jmax (range.startSeconds, range.endSeconds);
         edit->getTransport().setLoopRange (
             { te::TimePosition::fromSeconds (start), te::TimePosition::fromSeconds (end) });
+
+        if (! hasLoopRange())
+            edit->getTransport().looping = false;
     }
+}
+
+bool TimelineService::hasLoopRange() const
+{
+    const auto range = getLoopRange();
+    return range.endSeconds - range.startSeconds >= minLoopLengthSeconds;
+}
+
+void TimelineService::clearLoopRange()
+{
+    auto* edit = projectService.getEdit();
+
+    if (edit == nullptr)
+        return;
+
+    edit->getTransport().looping = false;
+    edit->recordingPunchInOut = false;
+    edit->getTransport().setLoopRange ({});
 }
 
 std::vector<ZoomPreset> TimelineService::getZoomPresets() const
@@ -422,6 +443,10 @@ void TimelineService::projectChanged()
     {
         observedEditState = edit->state;
         observedEditState.addListener (this);
+
+        // Ältere Projekte konnten "Loop an" ohne Bereich speichern; Tracktion spielt so nicht ab.
+        if (edit->getTransport().looping && ! hasLoopRange())
+            edit->getTransport().looping = false;
     }
 
     cancelPendingUpdate();

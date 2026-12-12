@@ -2,6 +2,7 @@
 
 #include "fk/services/ErrorText.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace fk::ui
@@ -150,6 +151,35 @@ void NoteEditing::removeNotes (const std::vector<int>& noteIndices)
 void NoteEditing::removeSelection()
 {
     removeNotes ({ selected.begin(), selected.end() });
+}
+
+void NoteEditing::duplicateSelection (double gridBeats)
+{
+    auto notes = getSelectedNotes();
+
+    if (notes.empty())
+        return;
+
+    double firstStart = notes.front().startBeats;
+    double lastEnd = notes.front().startBeats + notes.front().lengthBeats;
+
+    for (const auto& note : notes)
+    {
+        firstStart = std::min (firstStart, note.startBeats);
+        lastEnd = std::max (lastEnd, note.startBeats + note.lengthBeats);
+    }
+
+    // Auf den nächsten Rasterschritt aufrunden; eine Winzigkeit Toleranz gegen Rundungsfehler.
+    constexpr double tolerance = 1.0e-6;
+    double shift = lastEnd - firstStart;
+
+    if (gridBeats > 0.0)
+        shift = std::ceil ((shift - tolerance) / gridBeats) * gridBeats;
+
+    for (auto& note : notes)
+        note.startBeats += shift;
+
+    addNotes (notes, TRANS ("Duplicate notes"));
 }
 
 void NoteEditing::changeSelection (const std::function<void (services::EditableNote&)>& change,

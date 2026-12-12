@@ -3,6 +3,7 @@
 #include "fk/plugins/i18n/Text.h"
 #include "fk/services/ErrorText.h"
 #include "fk/services/TrackColours.h"
+#include "fk/ui/ColourPicker.h"
 #include "fk/ui/Icons.h"
 #include "fk/ui/Theme.h"
 
@@ -142,6 +143,7 @@ void FolderHeader::showContextMenu()
         moveDown,
         dissolve,
         removeAll,
+        customColour,
         colourBase = 100
     };
 
@@ -155,8 +157,12 @@ void FolderHeader::showContextMenu()
         swatch->setRectangle (juce::Parallelogram<float> (juce::Rectangle<float> (0.0f, 0.0f, 16.0f, 16.0f)));
         swatch->setFill (services::trackPalette()[i]);
         item.image = std::move (swatch);
+        item.isTicked = services::trackPalette()[i] == info.colour;
         colours.addItem (std::move (item));
     }
+
+    colours.addSeparator();
+    colours.addItem (customColour, TRANS ("Custom color..."));
 
     juce::PopupMenu menu;
     menu.addItem (rename, TRANS ("Rename"));
@@ -194,6 +200,16 @@ void FolderHeader::showContextMenu()
                             {
                                 case rename:
                                     safeThis->nameLabel.showEditor();
+                                    break;
+                                case customColour:
+                                    ColourPicker::show (safeThis->getScreenBounds(),
+                                                        safeThis->info.colour,
+                                                        [safeThis] (juce::Colour chosenColour)
+                                                        {
+                                                            if (safeThis != nullptr)
+                                                                safeThis->tracks.setFolderColour (safeThis->folder,
+                                                                                                  chosenColour);
+                                                        });
                                     break;
                                 case toggle:
                                     trackService.setFolderCollapsed (handle, ! safeThis->info.collapsed);

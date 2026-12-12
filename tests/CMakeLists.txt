@@ -88,6 +88,12 @@ if(FK_BUILD_APP)
     ui/SampleEditorClipEditTest.cpp
     ui/ArrangeViewClipEditTest.cpp
     ui/NoteDragTest.cpp
+    ui/UiTestSupport.h
+    ui/NoteDuplicateTest.cpp
+    ui/LoopRangeTest.cpp
+    ui/TempoMarkerTest.cpp
+    ui/TrackHeightTest.cpp
+    ui/TrackColourTest.cpp
     ui/MediaBrowserSnapshotTest.cpp
     ui/KeyEditorSnapshotTest.cpp
     ui/OperationA8Test.cpp

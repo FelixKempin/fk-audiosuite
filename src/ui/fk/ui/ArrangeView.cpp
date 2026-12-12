@@ -53,6 +53,12 @@ ArrangeView::ArrangeView (Services services)
     overview.onRangeChanged = [this] (double from, double to) { showTimeRange (from, to); };
     addAndMakeVisible (ruler);
     addAndMakeVisible (signatureTrack);
+    signatureTrack.onError = [this] (const juce::String& message)
+    {
+        if (onError)
+            onError (message);
+    };
+    signatureTrack.onHeightChanged = [this] { resized(); };
     addAndMakeVisible (markerTrack);
     markerTrack.onError = [this] (const juce::String& message)
     {
@@ -623,7 +629,7 @@ void ArrangeView::resized()
     rulerRow.removeFromLeft (theme::trackHeaderWidth);
     ruler.setBounds (rulerRow);
 
-    signatureTrack.setBounds (area.removeFromTop (SignatureTrack::totalHeight));
+    signatureTrack.setBounds (area.removeFromTop (signatureTrack.getPreferredHeight()));
     markerTrack.setBounds (area.removeFromTop (MarkerTrack::height));
 
     auto scrollRow = area.removeFromBottom (scrollBarHeight);
@@ -766,7 +772,12 @@ void ArrangeView::mouseWheelMove (const juce::MouseEvent& event, const juce::Mou
 {
     const auto delta = wheel.deltaY != 0.0f ? wheel.deltaY : wheel.deltaX;
 
-    if (event.mods.isCtrlDown())
+    if (event.mods.isAltDown())
+    {
+        // Senkrechter Zoom (UI_CONCEPT.md §4): Höhe aller Spuren.
+        setTrackHeight (getTrackHeight() + (delta > 0.0f ? trackHeightStep : -trackHeightStep));
+    }
+    else if (event.mods.isCtrlDown())
     {
         // Zoom um die Mausposition: Die Sekunde unter dem Zeiger bleibt, wo sie ist.
         const auto laneX = event.x - theme::trackHeaderWidth;
@@ -1046,8 +1057,18 @@ void ArrangeView::rebuildRows()
         row.header->setSelected (track == selectedTrack);
         selectionStillExists = selectionStillExists || track == selectedTrack;
 
+        row.heightHandle = std::make_unique<TrackHeightHandle> (
+            TRANS ("Drag: make this track taller or lower, double-click: back to the height of all tracks"));
+        row.heightHandle->setComponentID ("heightHandle" + juce::String (index)); // für Tests
+        row.heightHandle->onDragStarted = [this, track, rowIndex = rows.size()]
+        { rows[rowIndex].heightAtDragStart = getRowHeight (*track); };
+        row.heightHandle->onDragged = [this, track, rowIndex = rows.size()] (int distanceY)
+        { setRowHeight (*track, juce::jmax (minTrackHeight, rows[rowIndex].heightAtDragStart + distanceY)); };
+        row.heightHandle->onReset = [this, track] { setRowHeight (*track, 0); };
+
         rowsContainer.addAndMakeVisible (*row.header);
         rowsContainer.addAndMakeVisible (*row.lane);
+        rowsContainer.addAndMakeVisible (*row.heightHandle);
         row.depth = entry.depth;
         rowOrder.push_back ({ false, rows.size() });
         rows.push_back (std::move (row));
@@ -1455,13 +1476,25 @@ void ArrangeView::automationChanged()
 
 void ArrangeView::setTrackHeight (int height)
 {
-    trackHeight = juce::jlimit (minTrackHeight, maxTrackHeight, height);
+    tracks.setGlobalTrackHeight (juce::jlimit (minTrackHeight, maxTrackHeight, height));
     layoutRows();
 }
 
-int ArrangeView::getTrackHeight() const noexcept
+int ArrangeView::getTrackHeight() const
 {
-    return trackHeight;
+    return tracks.getGlobalTrackHeight();
+}
+
+void ArrangeView::setRowHeight (services::TrackHandle& track, int height)
+{
+    tracks.setTrackHeight (track, height);
+    layoutRows();
+}
+
+int ArrangeView::getRowHeight (services::TrackHandle& track) const
+{
+    const int own = tracks.getTrackHeight (track);
+    return own > 0 ? own : getTrackHeight();
 }
 
 void ArrangeView::layoutRows()
@@ -1470,7 +1503,7 @@ void ArrangeView::layoutRows()
     const auto trackRowHeight = [this] (const TrackRow& row)
     {
         // Take-Lanes (Comping) machen die Spur nach unten höher; Kopf und Spur bleiben bündig.
-        return trackHeight + row.lane->getExtraHeight() +
+        return getRowHeight (*row.track) + row.lane->getExtraHeight() +
                (row.automationShown ? static_cast<int> (row.automationLanes.size()) * theme::automationLaneHeight : 0);
     };
 
@@ -1498,10 +1531,16 @@ void ArrangeView::layoutRows()
 
         auto& row = rows[slot.index];
         const int indent = row.depth * theme::folderIndent;
-        const int rowHeight = trackHeight + row.lane->getExtraHeight();
+        const int rowHeight = getRowHeight (*row.track) + row.lane->getExtraHeight();
         row.header->setBounds (indent, y, theme::trackHeaderWidth - indent, rowHeight);
         row.lane->setBounds (theme::trackHeaderWidth, y, width - theme::trackHeaderWidth, rowHeight);
         y += rowHeight;
+
+        // Der Griff liegt über der Unterkante des Kopfs und reicht nicht in die Zeitachse: Dort
+        // gehören die Kanten den Clips.
+        row.heightHandle->setBounds (
+            indent, y - TrackHeightHandle::thickness, theme::trackHeaderWidth - indent, TrackHeightHandle::thickness);
+        row.heightHandle->toFront (false);
 
         if (! row.automationShown)
             continue;

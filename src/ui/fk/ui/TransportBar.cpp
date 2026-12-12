@@ -55,7 +55,7 @@ TransportBar::TransportBar (Services services)
     , recordButton (Icon::record, TRANS ("Record on armed tracks (*)"))
     , retrospectiveButton (Icon::retrospective,
                            TRANS ("Retrospective record: bring MIDI played without recording in the last 30 seconds onto the armed tracks (Shift+Num *)"))
-    , loopButton (Icon::loop, TRANS ("Loop on/off; drag a range in the ruler (/)"))
+    , loopButton (Icon::loop, TRANS ("Loop on/off; drag a range in the ruler, right-click the range to remove it (/)"))
     , punchButton (Icon::punch,
                    TRANS ("Punch in/out: record only between locators L and R (I). Turns loop off."))
     , preRollButton (Icon::preRoll, {}, TRANS ("Pre"))
@@ -93,15 +93,7 @@ TransportBar::TransportBar (Services services)
     playButton.setOnColour (theme::meterLow);
     recordButton.setOnColour (theme::record);
 
-    loopButton.setClickingTogglesState (true);
-    loopButton.onClick = [this]
-    {
-        // Loop und Punch schließen sich aus (Tracktion nimmt nicht mit beidem auf).
-        if (loopButton.getToggleState() && transport.isPunchEnabled())
-            transport.setPunchEnabled (false);
-
-        timeline.setLooping (loopButton.getToggleState());
-    };
+    loopButton.onClick = [this] { toggleLoop(); };
 
     punchButton.setOnColour (theme::record);
     punchButton.onClick = [this] { togglePunch(); };
@@ -357,6 +349,34 @@ void TransportBar::captureRetrospective()
         onMessage (services::errorText (captured.error()));
     else if (*captured == 0)
         onMessage (TRANS ("Nothing to retrieve: no MIDI arrived on an armed track in the last 30 seconds (arm a track, then play)."));
+}
+
+void TransportBar::toggleLoop()
+{
+    const bool shouldLoop = ! timeline.isLooping();
+
+    // Ohne Loop-Bereich gibt es nichts zu wiederholen: aus lassen und sagen, wie man ihn setzt.
+    if (shouldLoop && ! timeline.hasLoopRange())
+    {
+        loopButton.setToggleState (false, juce::dontSendNotification);
+
+        if (onMessage)
+            onMessage (TRANS ("No loop range: drag in the ruler to set one."));
+
+        return;
+    }
+
+    // Loop und Punch schließen sich aus (Tracktion nimmt nicht mit beidem auf).
+    if (shouldLoop && transport.isPunchEnabled())
+        transport.setPunchEnabled (false);
+
+    timeline.setLooping (shouldLoop);
+    loopButton.setToggleState (timeline.isLooping(), juce::dontSendNotification);
+}
+
+void TransportBar::clearLoopRange()
+{
+    timeline.clearLoopRange();
 }
 
 void TransportBar::togglePunch()

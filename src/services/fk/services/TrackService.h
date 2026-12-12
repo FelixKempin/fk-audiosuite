@@ -196,6 +196,24 @@ public:
     void setTrackColour (te::AudioTrack& track, juce::Colour colour);
     void setHidden (te::AudioTrack& track, bool shouldBeHidden);
 
+    // --- Spurhöhe im Arrangement. Ansicht wie das Zuklappen von Ordnern: kein Undo-Schritt, wird
+    // aber mit dem Projekt gespeichert. Ältere Programmversionen ignorieren die Angaben.
+    static constexpr int minTrackHeight = 56; ///< darunter passen die Knöpfe des Spurkopfs nicht
+    static constexpr int maxTrackHeight = 400;
+    static constexpr int defaultTrackHeight = 72;
+
+    /// Eigene Höhe der Spur in Pixeln; 0 = keine eigene, es gilt die Höhe aller Spuren.
+    [[nodiscard]] int getTrackHeight (te::AudioTrack& track) const;
+
+    /// Setzt die eigene Höhe der Spur (begrenzt auf min..max); 0 nimmt sie zurück.
+    void setTrackHeight (te::AudioTrack& track, int height);
+
+    /// Höhe aller Spuren ohne eigene Höhe; ohne Projekt und in älteren Projekten der Standard.
+    [[nodiscard]] int getGlobalTrackHeight() const;
+
+    /// Setzt die Höhe aller Spuren auf einmal (begrenzt auf min..max); eigene Höhen entfallen.
+    void setGlobalTrackHeight (int height);
+
     /// Verschiebt die Spur an Position newIndex in der Liste aller Spuren (0 = ganz oben).
     [[nodiscard]] core::Result<void> moveTrack (te::AudioTrack& track, int newIndex);
 

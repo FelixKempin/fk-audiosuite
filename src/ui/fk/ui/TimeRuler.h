@@ -12,8 +12,9 @@ namespace fk::ui
 {
 
 /// Zeitlineal über den Spuren: Takte und Schläge, Loop-Bereich.
-/// Klick setzt die Wiedergabeposition, Ziehen setzt den Loop-Bereich (beides eingerastet).
-class TimeRuler final : public juce::Component
+/// Klick setzt die Wiedergabeposition, Ziehen setzt den Loop-Bereich (beides eingerastet),
+/// Rechtsklick auf den Loop-Bereich entfernt ihn.
+class TimeRuler final : public juce::Component, public juce::SettableTooltipClient
 {
 public:
     TimeRuler (services::TransportService& transportService, services::TimelineService& timelineService);
@@ -29,6 +30,7 @@ public:
 
 private:
     [[nodiscard]] double secondsAt (int x) const;
+    [[nodiscard]] bool isOnLoopRange (int x) const;
 
     services::TransportService& transport;
     services::TimelineService& timeline;

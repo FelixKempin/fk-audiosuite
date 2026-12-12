@@ -14,6 +14,7 @@ sources:
   - tests/manual/SignatureTrackScenes.cpp
 images:
   - signature-track/overview
+  - signature-track/tempo-selected
 ---
 
 # Signature track: tempo, time signature, key
@@ -37,14 +38,14 @@ The signature track holds the musical frame of the song: the tempo and its chang
 
 ## 1. Where to find the signature track
 
-The signature track sits at the top of the arrangement, directly below the ruler and above the marker track ([The project window §7](project-window.md#7-arrangement-area)). It has three rows, called **Tempo**, **Time signature** and **Key**; each row is 18 pixels high.
+The signature track sits at the top of the arrangement, directly below the ruler and above the marker track ([The project window §7](project-window.md#7-arrangement-area)). It has three rows, called **Tempo**, **Time signature** and **Key**; each row is 18 pixels high. The **Tempo** row can be made taller ([§3.9](#39-height-of-the-tempo-row)).
 
 - The signature track is always shown while a project is open. It cannot be hidden, moved or deleted, and it stays at the top while you scroll the tracks ([Tracks](tracks.md)).
 - It scrolls and zooms horizontally together with the arrangement ([The project window §7](project-window.md#7-arrangement-area)).
-- The left part, as wide as the track headers, shows the row names. Clicks there do nothing.
-- There is no menu entry and no key for the signature track; you work in it with the mouse. The tempo and time signature at the project start can also be typed in the transport bar ([§7](#7-tempo-and-time-signature-in-the-transport-bar)).
+- The left part, as wide as the track headers, shows the row names. Clicks there do nothing; its bottom edge is the handle for the height of the tempo row ([§3.9](#39-height-of-the-tempo-row)).
+- There is no entry in the main menu for the signature track; you work in it with the mouse, and a selected tempo point also takes keys ([§3.8](#38-selecting-a-tempo-point-keys-and-menu)). The tempo and time signature at the project start can also be typed in the transport bar ([§7](#7-tempo-and-time-signature-in-the-transport-bar)).
 
-Hover over the signature track to see its tooltip: *Signature track: click sets tempo, time signature or key on the grid. Tempo point: drag (time/BPM), double-click jump/ramp, right-click removes*.
+Hover over the signature track to see its tooltip: *Signature track: click sets tempo, time signature or key on the grid. Tempo point: click selects (Del removes, Enter or arrow keys change the tempo), drag (time/BPM), double-click jump/ramp, right-click: menu*.
 
 **Markers** are not part of the signature track. They live in the marker track directly below it and are explained in [Transport §11](transport.md#11-markers).
 
@@ -93,23 +94,33 @@ For a song whose tempo changes, add more **tempo points**. Each point has a posi
 
 1. Click an empty place in the **Tempo** row.
 2. A jump point appears at the nearest grid position (when **Snap** is on, see [Arranging §3](arranging.md#3-grid-and-snap)). It then moves to the nearest whole beat of the time signature (a quarter note in 4/4, an eighth note in 6/8), also when **Snap** is off or the grid is finer.
-3. The new point gets the tempo that applies at that place, so the song does not change yet. Drag it up or down to set its tempo ([§3.3](#33-changing-the-tempo-of-a-point)).
+3. The new point gets the tempo that applies at that place, so the song does not change yet. It is selected at once (light ring): drag it up or down, or press **Enter** and type its tempo ([§3.3](#33-changing-the-tempo-of-a-point)).
 
 <!-- FIX F-1210: a click on the beat of an existing point may select that point instead of adding a second one -->
-- A click within about 8 pixels of an existing point grabs that point instead of adding one. A click a little further away, but on the same beat, adds a second point on exactly the same place; it covers the first one. Remove it with a right-click ([§3.6](#36-removing-a-tempo-point)).
+- A click within about 8 pixels of an existing point grabs that point instead of adding one. A click a little further away, but on the same beat, adds a second point on exactly the same place; it covers the first one. Remove it with **Delete** ([§3.6](#36-removing-a-tempo-point)).
 - If you click inside a ramp, the ramp from the previous point now ends at the new point, and the new point holds its tempo up to the next point, so the song after it plays slightly differently. Double-click the new point to let the ramp continue through it ([§3.5](#35-jump-or-ramp)).
 
 History: **Set tempo point**.
 
 ### 3.3 Changing the tempo of a point
 
-<!-- FIX F-1204: tempo points may get a field to type the tempo, and finer dragging -->
+There are three ways.
+
+**By dragging:**
+
 1. Point at the tempo point and press the mouse button.
 2. Drag up for a faster tempo, down for a slower one. While you drag, the point and its value show the new tempo.
 3. Release the mouse button. The tempo is set.
 
-- The tempo of a point can only be set by dragging; there is no field to type it. Only the first point can be typed exactly, in the transport bar ([§7](#7-tempo-and-time-signature-in-the-transport-bar)).
-- The row is only 18 pixels high, so one pixel of mouse movement changes the tempo by several BPM (about 16 BPM at the standard range of 40 to 200 BPM). Check the value after releasing.
+**By typing:**
+
+1. Click the tempo point to select it.
+2. Press **Enter**, or right-click the point and choose **Set tempo...**. A small window with a **BPM** field opens at the point (tooltip: *Tempo of this point in BPM; Enter applies*).
+3. Type the tempo (a comma or a point as decimal separator) and press **Enter**. Click outside the window to close it.
+
+**With the arrow keys:** select the point, then press **Up** or **Down** for 1 BPM more or less, with **Shift** for 0.1 BPM. The result is rounded to one decimal.
+
+- At the standard height of 18 pixels, one pixel of mouse movement changes the tempo by several BPM (about 16 BPM at the standard range of 40 to 200 BPM). For finer dragging make the tempo row taller ([§3.9](#39-height-of-the-tempo-row)), or type the value.
 - You can drag only within the current range of the row. To go beyond it, release the mouse button: the range grows by 20 BPM beyond the new value, and you can drag further.
 - The first point can be dragged up and down, but not sideways.
 
@@ -146,14 +157,54 @@ History: **Change tempo**.
 
 ### 3.6 Removing a tempo point
 
-Right-click a tempo point. It is removed at once, without a question. History: **Remove tempo point**.
+Click the tempo point to select it and press **Delete** or **Backspace**. Or right-click the point and choose **Remove tempo point**. It is removed without a question. History: **Remove tempo point**.
 
-The first point cannot be removed; a right-click on it does nothing. A right-click on an empty place in the row does nothing either.
+The first point cannot be removed: **Delete** shows the message *The first tempo point cannot be removed.*, and the menu entry is greyed out. A right-click on an empty place in the row does nothing.
 
 ### 3.7 Value range
 
 <!-- FIX F-1202: the upper limit may become 400 BPM as stated in the code, or the text names 300 BPM consistently -->
 The tempo can be between **20** and **300 BPM**. Values outside are set to the nearest limit, without a message.
+
+### 3.8 Selecting a tempo point, keys and menu
+
+![Tall tempo row with a selected tempo point](images/signature-track/tempo-selected.png)
+
+In the picture the tempo row has been made taller ([§3.9](#39-height-of-the-tempo-row)); the point at bar 3 is selected (1), and the handle for the height is the bottom edge below the row names (2).
+
+**To select a tempo point,** click it. The selected point has a light ring. A new point is selected as soon as you insert it, and a point stays selected after you drag it. Click into the **Time signature** or **Key** row, or press **Esc**, to deselect.
+
+The keys work after a click into the tempo row (it then has the keyboard focus):
+
+| Key | Action on the selected point |
+|---|---|
+| **Delete** / **Backspace** | Remove the point (not the first one) |
+| **Enter** | Open the **BPM** field ([§3.3](#33-changing-the-tempo-of-a-point)) |
+| **Up** / **Down** | Tempo ±1 BPM |
+| **Shift+Up** / **Shift+Down** | Tempo ±0.1 BPM |
+| **Esc** | Deselect |
+
+**Right-click a tempo point** to select it and open its menu. The heading shows the tempo of the point.
+
+| Entry | What it does |
+|---|---|
+| **Set tempo...** | Opens the **BPM** field |
+| **Ramp to the next point** | Switches between jump and ramp; ticked for a ramp ([§3.5](#35-jump-or-ramp)) |
+| **Remove tempo point** | Removes the point; greyed out for the first point |
+
+> **Note:** While another part of the window has the keyboard focus, for example after a click on a clip, **Delete** acts there and not on the tempo point, even if the point still shows its ring.
+
+### 3.9 Height of the tempo row
+
+The tempo row is 18 pixels high at first. To draw tempo changes more precisely, make it taller:
+
+1. Point at the bottom edge of the signature track, below the row names on the left. The pointer becomes an up-down arrow and a blue line appears (tooltip: *Drag: make the tempo lane taller or lower, double-click: default height*).
+2. Drag down to make the tempo row taller, up to make it lower.
+
+- The tempo row can be between **18** and **240** pixels high. The **Time signature** and **Key** rows keep their 18 pixels.
+- In a taller row the value of each point is written next to the point.
+- Double-click the edge to return to 18 pixels.
+- The height is saved with the project. It is a view setting: it is not an undo step and does not mark the project as changed, so save the project to keep it.
 
 ---
 
@@ -286,9 +337,9 @@ Every change in the signature track is an undo step. Use **Edit › Undo** (**Ct
 | History entry | Action |
 |---|---|
 | **Set tempo point** | Inserting a tempo point |
-| **Change tempo** | Dragging a tempo point up or down, switching jump/ramp, typing the tempo in the transport bar |
+| **Change tempo** | Dragging a tempo point up or down, typing its tempo, **Up**/**Down**, switching jump/ramp, typing the tempo in the transport bar |
 | **Move tempo point** | Dragging a tempo point sideways |
-| **Remove tempo point** | Right-click on a tempo point |
+| **Remove tempo point** | **Delete** on the selected tempo point, or **Remove tempo point** in its menu |
 | **Set time signature** | New time signature change from the menu |
 | **Change time signature** | Existing change from the menu, or typing in the transport bar |
 | **Remove time signature change** | Right-click on a time signature change |
@@ -301,7 +352,7 @@ Every change in the signature track is an undo step. Use **Edit › Undo** (**Ct
 - Dragging a tempo point both sideways and up or down gives **two** steps, **Change tempo** and **Move tempo point**. Undo twice to undo the whole drag.
 - A new key change with a new key gives at least two steps: **Set key** and **Change key**.
 
-Errors in the signature track are not shown as a message; the action simply does not happen.
+If an action in the signature track is not possible, the project window shows a message and nothing changes.
 
 ---
 
@@ -310,10 +361,12 @@ Errors in the signature track are not shown as a message; the action simply does
 | What | How |
 |---|---|
 | Insert a tempo point | Click an empty place in the **Tempo** row |
-| Change the tempo of a point | Drag the point up or down |
+| Select a tempo point | Click it (light ring) |
+| Change the tempo of a point | Drag the point up or down; or select it and press **Enter** to type the value; or **Up**/**Down** (±1 BPM, with **Shift** ±0.1) |
 | Move a tempo point | Drag it sideways (not the first point) |
-| Jump ↔ ramp | Double-click the tempo point |
-| Remove a tempo point | Right-click it (not the first point) |
+| Jump ↔ ramp | Double-click the tempo point, or right-click › **Ramp to the next point** |
+| Remove a tempo point | Select it and press **Delete**, or right-click › **Remove tempo point** (not the first point) |
+| Taller tempo row | Drag the bottom edge of the signature track below the row names (18–240 pixels); double-click resets |
 | Project tempo, exact value | Double-click the tempo in the transport bar and type it |
 | Tempo range | 20–300 BPM |
 | Insert or change a time signature | Click in the **Time signature** row, choose from the menu |

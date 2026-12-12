@@ -103,6 +103,8 @@ KeyEditor::KeyEditor (Services services)
     , functionsButton (Icon::functions,
                        TRANS ("MIDI functions on the selection (all notes without a selection): length, legato, transpose, humanize, velocity, delete doubles"),
                        TRANS ("Functions"))
+    , duplicateButton (Icon::duplicate,
+                       TRANS ("Duplicate: copy the selected notes right after the selection (Ctrl+D). Alt+drag drags a copy"))
     , quantiseOptionsButton (Icon::settings,
                              TRANS ("Quantize options: strength, swing, groove from another clip"))
     , stepInputButton (Icon::keyboard,
@@ -295,6 +297,8 @@ KeyEditor::KeyEditor (Services services)
     addAndMakeVisible (functionsButton);
     quantiseOptionsButton.onClick = [this] { showQuantiseOptions(); };
     addAndMakeVisible (quantiseOptionsButton);
+    duplicateButton.onClick = [this] { grid.duplicateSelection(); };
+    addAndMakeVisible (duplicateButton);
 
     stepInput = services.stepInput;
     stepInputButton.setClickingTogglesState (false);
@@ -390,6 +394,8 @@ void KeyEditor::resized()
     quantiseOptionsButton.setBounds (toolbar.removeFromLeft (28));
     toolbar.removeFromLeft (theme::spacingSmall);
     functionsButton.setBounds (toolbar.removeFromLeft (110));
+    toolbar.removeFromLeft (theme::spacingSmall);
+    duplicateButton.setBounds (toolbar.removeFromLeft (28));
     toolbar.removeFromLeft (theme::spacingSmall);
     stepInputButton.setBounds (toolbar.removeFromLeft (70));
     stepBackButton.setBounds (toolbar.removeFromLeft (28));

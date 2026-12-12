@@ -123,7 +123,8 @@ public:
     [[nodiscard]] core::Result<void>
     updateNotes (const juce::String& clipId, const std::vector<EditableNote>& notes, const juce::String& actionName);
 
-    /// Fügt Noten hinzu (Index wird ignoriert), zum Beispiel Kopien beim Ziehen mit Alt.
+    /// Fügt Noten hinzu (Index wird ignoriert), zum Beispiel Kopien beim Ziehen mit Alt oder beim
+    /// Duplizieren; eine gesetzte Spielweise geht mit.
     [[nodiscard]] core::Result<void>
     addNotes (const juce::String& clipId, const std::vector<EditableNote>& notes, const juce::String& actionName);
 

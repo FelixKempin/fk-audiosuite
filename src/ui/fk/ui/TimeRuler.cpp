@@ -14,6 +14,7 @@ TimeRuler::TimeRuler (services::TransportService& transportService, services::Ti
     : transport (transportService)
     , timeline (timelineService)
 {
+    setTooltip (TRANS ("Ruler: click sets the playhead, dragging sets the loop range, right-click on the loop range removes it"));
 }
 
 void TimeRuler::setTimeMapping (TimeMapping newMapping)
@@ -40,7 +41,7 @@ void TimeRuler::paint (juce::Graphics& g)
     // Loop-Bereich als Band im oberen Drittel, wie in Cubase.
     const auto loop = timeline.getLoopRange();
 
-    if (loop.endSeconds > loop.startSeconds)
+    if (timeline.hasLoopRange())
     {
         const auto x1 = mapping.secondsToX (loop.startSeconds);
         const auto x2 = mapping.secondsToX (loop.endSeconds);
@@ -85,6 +86,15 @@ void TimeRuler::paint (juce::Graphics& g)
 
 void TimeRuler::mouseDown (const juce::MouseEvent& event)
 {
+    dragStartSeconds.reset();
+
+    // Rechtsklick auf den Loop-Bereich entfernt ihn; daneben tut er nichts anderes als bisher.
+    if (event.mods.isPopupMenu() && isOnLoopRange (event.x))
+    {
+        timeline.clearLoopRange();
+        return;
+    }
+
     dragStartSeconds = secondsAt (event.x);
 }
 
@@ -103,6 +113,15 @@ void TimeRuler::mouseUp (const juce::MouseEvent& event)
         transport.setPositionSeconds (*dragStartSeconds);
 
     dragStartSeconds.reset();
+}
+
+bool TimeRuler::isOnLoopRange (int x) const
+{
+    if (! timeline.hasLoopRange())
+        return false;
+
+    const auto loop = timeline.getLoopRange();
+    return x >= mapping.secondsToX (loop.startSeconds) && x <= mapping.secondsToX (loop.endSeconds);
 }
 
 double TimeRuler::secondsAt (int x) const

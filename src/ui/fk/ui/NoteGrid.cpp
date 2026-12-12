@@ -428,8 +428,9 @@ bool NoteGrid::keyPressed (const juce::KeyPress& keyPress)
         return true;
     }
 
-    // Duplizieren und Zwischenablage. Die Tasten gelten hier den Noten, nicht den Clips im Arrangement.
-    if (keyPress == juce::KeyPress ('d', juce::ModifierKeys::ctrlModifier, 0))
+    // Duplizieren und Zwischenablage. Mit Auswahl gelten die Tasten den Noten; ohne Auswahl geht Strg+D
+    // weiter an die Clips im Arrangement.
+    if (keyPress == juce::KeyPress ('d', juce::ModifierKeys::ctrlModifier, 0) && ! editing.getSelection().empty())
     {
         duplicateSelection();
         return true;
@@ -483,29 +484,7 @@ bool NoteGrid::keyPressed (const juce::KeyPress& keyPress)
 
 void NoteGrid::duplicateSelection()
 {
-    auto notes = editing.getSelectedNotes();
-
-    if (notes.empty())
-        return;
-
-    // Die Kopien beginnen dort, wo die Auswahl endet, auf den nächsten Rasterschritt aufgerundet:
-    // Mehrmals Strg+D reiht ein Muster lückenlos aneinander.
-    double first = notes.front().startBeats;
-    double end = 0.0;
-
-    for (const auto& note : notes)
-    {
-        first = juce::jmin (first, note.startBeats);
-        end = juce::jmax (end, note.startBeats + note.lengthBeats);
-    }
-
-    const double step = juce::jmax (0.001, gridBeats);
-    const double shift = juce::jmax (step, std::ceil ((end - first) / step - 1.0e-6) * step);
-
-    for (auto& note : notes)
-        note.startBeats += shift;
-
-    editing.addNotes (notes, TRANS ("Duplicate notes"));
+    editing.duplicateSelection (gridBeats);
 }
 
 void NoteGrid::pasteClipboard()

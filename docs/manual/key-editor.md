@@ -99,18 +99,19 @@ The heading at the top left shows the clip name and the number of notes, for exa
 | 7 | **Quantize** | Move note starts onto the grid | [§12](#12-quantizing) |
 | 8 | **Quantize options** (gear) | Strength, swing, groove | [§12](#12-quantizing) |
 | 9 | **Functions** | Transpose, length, legato, humanize, velocity, delete duplicates | [§13](#13-midi-functions) |
-| 10 | **Step** | Step input on/off | [§14](#14-step-input) |
-| 11 | **Expression map** | Articulation set of the track | [§17](#17-articulations) |
-| 12 | **Key** | Key at the clip start (from the signature track) | [§15](#15-key-and-chords) |
-| 13 | **Degree** | Scale degree I–VII with the resulting chord | [§15](#15-key-and-chords) |
-| 14 | **Chord type** | Triad or seventh chord | [§15](#15-key-and-chords) |
-| 15 | **Inversion** | Root position, 1st or 2nd inversion | [§15](#15-key-and-chords) |
-| 16 | **Chord** | Insert the chosen chord at the end of the clip | [§15](#15-key-and-chords) |
-| 17 | **Piano keys** | Pitch of every row; click to audition | [§10](#10-auditioning-notes) |
-| 18 | **Note grid** | The notes of the clip | [§5](#5-entering-notes)–[§9](#9-keyboard-commands-in-the-note-grid) |
-| 19 | **Velocity lane** | One bar per note, height = velocity | [§11](#11-velocity) |
-| 20 | **Lane** (+) | Add a controller lane | [§16](#16-controller-lanes) |
-| 21 | Ruler | Bars and project time above the note grid, with the play position | below |
+| 10 | **Duplicate** | Copy the selected notes right after the selection (**Ctrl+D**) | [§7](#7-moving-copying-and-trimming-notes) |
+| 11 | **Step** | Step input on/off | [§14](#14-step-input) |
+| 12 | **Expression map** | Articulation set of the track | [§17](#17-articulations) |
+| 13 | **Key** | Key at the clip start (from the signature track) | [§15](#15-key-and-chords) |
+| 14 | **Degree** | Scale degree I–VII with the resulting chord | [§15](#15-key-and-chords) |
+| 15 | **Chord type** | Triad or seventh chord | [§15](#15-key-and-chords) |
+| 16 | **Inversion** | Root position, 1st or 2nd inversion | [§15](#15-key-and-chords) |
+| 17 | **Chord** | Insert the chosen chord at the end of the clip | [§15](#15-key-and-chords) |
+| 18 | **Piano keys** | Pitch of every row; click to audition | [§10](#10-auditioning-notes) |
+| 19 | **Note grid** | The notes of the clip | [§5](#5-entering-notes)–[§9](#9-keyboard-commands-in-the-note-grid) |
+| 20 | **Velocity lane** | One bar per note, height = velocity | [§11](#11-velocity) |
+| 21 | **Lane** (+) | Add a controller lane | [§16](#16-controller-lanes) |
+| 22 | Ruler | Bars and project time above the note grid, with the play position | below |
 
 **Reading the note grid**
 
@@ -121,7 +122,7 @@ The heading at the top left shows the clip name and the number of notes, for exa
 - A note's colour gets stronger the higher its velocity. Selected notes are brighter and have a light outline.
 - A vertical line shows the play position of the project while it is inside the clip, during playback and when stopped.
 
-**The ruler (21)** lies above the note grid. Its upper row shows the bars of the project with their numbers and a short line for every beat; its lower row shows the project time in minutes and seconds. Both follow zoom and scrolling of the grid, and tempo changes of the project. A marker with a small triangle shows the play position.
+**The ruler (22)** lies above the note grid. Its upper row shows the bars of the project with their numbers and a short line for every beat; its lower row shows the project time in minutes and seconds. Both follow zoom and scrolling of the grid, and tempo changes of the project. A marker with a small triangle shows the play position.
 
 - **Click** in the ruler to put the play position there.
 - **Drag** in the ruler to move the play position; the line in the grid follows.
@@ -131,7 +132,7 @@ The position is not snapped to the grid. Tooltip of the ruler: *Bars and project
 When you open a clip, the view scrolls so that **C5** is at the top edge.
 
 <!-- FIX F-005: toolbar may wrap or get an overflow menu; Lane button label -->
-> **Tip:** If the window is narrow, the right end of the toolbar is cut off. The **Lane** button (20) sits below the piano keys so you can always reach it.
+> **Tip:** If the window is narrow, the right end of the toolbar is cut off. The **Lane** button (21) sits below the piano keys so you can always reach it.
 
 ---
 
@@ -230,7 +231,7 @@ While you drag to another row, you hear the new pitch (if Audition is on). Notes
 
 Hold **Alt** when you start dragging. The originals stay where they are and the copies follow the mouse. The copies are drawn slightly transparent until you release.
 
-**Duplicating.** Select notes and press **Ctrl+D**. The copies start where the selection ends (rounded up to the next grid step) and become the new selection, so pressing **Ctrl+D** several times repeats a pattern without gaps.
+**Duplicating.** Select notes and press **Ctrl+D** or click **Duplicate** (10). The copies start where the selection ends (rounded up to the next grid step) and become the new selection, so pressing **Ctrl+D** several times repeats a pattern without gaps.
 
 **Copy, cut and paste.** **Ctrl+C** remembers the selected notes, **Ctrl+X** also removes them. **Ctrl+V** pastes them so that the first note starts at the play position, rounded to the grid (at the clip start when the play position is outside the clip). Set the play position by clicking in the ruler ([§2](#2-the-editor-at-a-glance)). Notes can be pasted into another clip. These keys only work while the note grid has the keyboard focus (click into it first); otherwise they act on the clips in the arrangement.
 
@@ -272,7 +273,7 @@ These work after you have clicked into the note grid (it then has the keyboard f
 
 With **Audition** (4) switched on (default), notes sound through the track's instrument:
 
-- when you click a key on the **piano keys** (17); drag over the keys to play one after the other,
+- when you click a key on the **piano keys** (18); drag over the keys to play one after the other,
 - when you place a note with the Pencil,
 - when you click or grab a note, and whenever a moved note reaches a new row.
 
@@ -282,7 +283,7 @@ The sound stops when you release the mouse button. Switch Audition off to work s
 
 ## 11. Velocity
 
-The **velocity lane** (19) shows one bar per note, at the note's start. The higher the bar, the louder the note (1–127). Guide lines mark 32, 64, 96 and 127.
+The **velocity lane** (20) shows one bar per note, at the note's start. The higher the bar, the louder the note (1–127). Guide lines mark 32, 64, 96 and 127.
 
 **To change the velocity of one note:** drag its bar up or down. The value is shown next to the bar while you drag.
 
@@ -362,17 +363,17 @@ Step input listens to every MIDI input that plays the clip's track. Changing **L
 
 ### Key
 
-The **Key** label (12) shows the key that applies at the start of the clip. It comes from the **signature track** in the arrangement; change the key there. Rows outside the key are dimmed in the note grid.
+The **Key** label (13) shows the key that applies at the start of the clip. It comes from the **signature track** in the arrangement; change the key there. Rows outside the key are dimmed in the note grid.
 
 ### Inserting chords
 
 The chord section builds chords that fit the key:
 
-1. In **Degree** (13), choose the scale degree. Each entry shows the degree and the resulting chord, for example *IV  C* in G major.
-2. In **Chord type** (14), choose **Triad** or **Seventh chord**. The degree list updates its chord names.
-3. In **Inversion** (15), choose **Root position**, **1st inversion** or **2nd inversion**.
+1. In **Degree** (14), choose the scale degree. Each entry shows the degree and the resulting chord, for example *IV  C* in G major.
+2. In **Chord type** (15), choose **Triad** or **Seventh chord**. The degree list updates its chord names.
+3. In **Inversion** (16), choose **Root position**, **1st inversion** or **2nd inversion**.
 4. Insert the chord in one of two ways:
-   - Click **Chord** (16): the chord is placed **after the last note**, at the start of the next bar (in an empty clip, at the clip start), in octave 4 and one bar long.
+   - Click **Chord** (17): the chord is placed **after the last note**, at the start of the next bar (in an empty clip, at the clip start), in octave 4 and one bar long.
    - With the **Pencil**, **Alt**+click in the note grid: the chord is placed at the mouse position ([§5](#5-entering-notes)).
 
 All chord notes get velocity 100.
@@ -472,7 +473,7 @@ If a change is not possible, for example because the clip is locked by a track b
 | Select all | **Ctrl+A** |
 | Move | Drag the middle of a note |
 | Copy | **Alt**+drag |
-| Duplicate the selection | **Ctrl+D** (the copies follow directly after the selection) |
+| Duplicate the selection | **Ctrl+D** or the **Duplicate** button (the copies follow directly after the selection) |
 | Copy / cut / paste notes | **Ctrl+C** / **Ctrl+X** / **Ctrl+V** (pastes at the play position) |
 | Trim | Drag the left or right edge |
 | Change velocity | Drag in the velocity lane, or **Ctrl+Shift**+drag the note |

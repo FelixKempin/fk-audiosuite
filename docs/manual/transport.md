@@ -197,6 +197,8 @@ The **left locator (L)** and the **right locator (R)** mark a section of the son
 
 The band between the locators is **blue** while loop is on and **grey** while loop is off. You always see where the locators are.
 
+A new project has **no loop range**: both locators sit at the project start (**L  1.1**, **R  1.1**), and the ruler shows no band. Loop cannot be switched on in this state ([§6.3](#63-loop-on-and-off)). You can return to it at any time ([§6.4](#64-removing-the-loop-range)).
+
 ### 6.1 The locator displays
 
 The displays **L** (21) and **R** (22) in the transport bar show the locators as *bar.beat*, for example **L  1.1** and **R  5.1**.
@@ -222,8 +224,23 @@ If setting a locator would put the left locator after the right one, the two are
 
 While loop is on, playback runs to the right locator and then continues at the left locator, until you stop.
 
+**Loop needs a loop range.** Without one (both locators at the same place), the **Loop** button and the key leave loop off and show the message *No loop range: drag in the ruler to set one.* If you move a locator so that both end up at the same place, loop is switched off as well.
+
 <!-- FIX F-401: every way of switching loop on may also switch punch off -->
-**Loop and punch exclude each other.** Clicking the **Loop** button to switch loop on switches punch off; switching punch on switches loop off. The other ways of switching loop on (**Num /**, dragging in the ruler, **Loop the range**, **Loop this section**) do not switch punch off. If both are on, recording is refused ([§7](#7-recording-from-the-transport)); switch punch off with **I** or the **Punch** button first.
+**Loop and punch exclude each other.** Switching loop on with the **Loop** button or **Num /** switches punch off; switching punch on switches loop off. The other ways of switching loop on (dragging in the ruler, **Loop the range**, **Loop this section**) do not switch punch off. If both are on, recording is refused ([§7](#7-recording-from-the-transport)); switch punch off with **I** or the **Punch** button first.
+
+### 6.4 Removing the loop range
+
+**To remove the loop range,** right-click the band in the ruler (anywhere between the two locators), or choose **Transport › Remove loop range**.
+
+- The band disappears, both locators go to the project start, and **loop and punch are switched off**. The playhead does not move.
+- A right-click in the ruler outside the band does not remove anything.
+- The menu entry is greyed out while there is no loop range. The command **Remove Loop Range** has no default key; you can give it one in **Edit › Keyboard shortcuts...**.
+- To set a new range, drag in the ruler again ([§6.2](#62-setting-the-locators)).
+
+The ruler's tooltip sums it up: *Ruler: click sets the playhead, dragging sets the loop range, right-click on the loop range removes it*.
+
+> **Note:** A project saved by an earlier version with loop on but without a loop range opens with loop off.
 
 ---
 
@@ -463,6 +480,7 @@ All transport keys are defaults. You can change them in **Edit › Keyboard shor
 | Record | **Num \*** | **\*** |
 | Retrospective Record | **Shift+Num \*** | |
 | Loop On/Off | **Num /** | **/** |
+| Remove Loop Range | — | |
 | Rewind (One Bar) | **Num -** | |
 | Forward (One Bar) | **Num +** | |
 | Go to Start | **Home** | |
@@ -514,6 +532,7 @@ The names in the *Undo* column are the entries in **Edit › History...**.
 | Move the playhead | Click in the ruler |
 | Loop on/off | **Num /** or button 11 |
 | Set loop range | Drag in the ruler |
+| Remove the loop range | Right-click the band in the ruler, or **Transport › Remove loop range** |
 | Jump to L / R | **Num 1** / **Num 2**, or click **L** / **R** |
 | Set L / R to the playhead | **Ctrl+Num 1** / **Ctrl+Num 2**, or right-click **L** / **R** › **Set to cursor** |
 | Punch on/off | **I** |

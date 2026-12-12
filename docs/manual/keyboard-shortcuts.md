@@ -87,7 +87,7 @@ In the picture, **Redo** is selected: the list shows its first key **Ctrl+Y**, t
 
 ## 3. Finding a command
 
-![The search "Zoom" shows five commands](images/keyboard-shortcuts/search.png)
+![The search "Zoom" shows seven commands](images/keyboard-shortcuts/search.png)
 
 Type into the search field (1). The list immediately shows only the commands where the text appears in
 
@@ -97,7 +97,7 @@ Type into the search field (1). The list immediately shows only the commands whe
 
 Upper and lower case do not matter. Spaces at the start and end of the search are ignored. Delete the text to see all commands again.
 
-The picture shows the search *Zoom*: the four commands of the category **Zoom** and the **Zoom Tool** of the category **Tools**.
+The picture shows the search *Zoom*: the six commands of the category **Zoom** (among them **Tracks Larger** and **Tracks Smaller**) and the **Zoom Tool** of the category **Tools**.
 
 - If the selected command is still in the filtered list, it stays selected. If the search hides it, nothing is selected: the name (3) reads *No command selected*, and **Add Key...** and **Default** are greyed out.
 - The list always keeps the order of [§11](#11-all-commands-and-their-default-keys); it cannot be sorted.
@@ -269,6 +269,7 @@ Several command names differ from the menu entries for the same function, for ex
 | **Record** | **Num \***, **\*** | **Transport › Record** | Starts recording on the armed tracks | [Transport §7](transport.md#7-recording-from-the-transport) |
 | **Retrospective Record** | **Shift+Num \*** | — | Turns the MIDI of the last 30 seconds on armed tracks into clips | [Transport §10](transport.md#10-retrospective-record) |
 | **Loop On/Off** | **Num /**, **/** | — | Switches loop on or off | [Transport §6.3](transport.md#63-loop-on-and-off) |
+| **Remove Loop Range** | — | **Transport › Remove loop range** | Removes the loop range; loop and punch go off | [Transport §6.4](transport.md#64-removing-the-loop-range) |
 | **Rewind (One Bar)** | **Num -** | **Transport › Rewind (one bar)** | Moves the playhead to the previous bar line | [Transport §4](transport.md#4-moving-the-playhead) |
 | **Forward (One Bar)** | **Num +** | **Transport › Forward (one bar)** | Moves the playhead to the next bar line | [Transport §4](transport.md#4-moving-the-playhead) |
 | **Go to Start** | **Home** | **Transport › Go to start** | Moves the playhead to the project start | [Transport §4](transport.md#4-moving-the-playhead) |
@@ -344,8 +345,10 @@ The keys are the digits of the main keyboard, not of the number pad.
 | **Zoom Out** | **G** | **View › Zoom out** | Zooms out by a factor of 1.6 | [Arranging §4.1](arranging.md#41-horizontal-zoom) |
 | **Show Entire Project** | **Shift+F** | **View › Show whole project** | Fits all clips into the width | [Arranging §4.1](arranging.md#41-horizontal-zoom) |
 | **Zoom to Selection** | **Alt+S** | **View › Zoom to selection** | Shows the range or the selected clips. Without a selection the message *Nothing selected: select clips or a range first.* appears | [Arranging §4.1](arranging.md#41-horizontal-zoom) |
+| **Tracks Larger** | **Shift+H** | **View › Track height (all tracks) › Tracks larger** | All tracks 16 pixels taller (up to 160); own heights of single tracks are reset | [Arranging §4.2](arranging.md#42-vertical-zoom-track-height) |
+| **Tracks Smaller** | **Shift+G** | **View › Track height (all tracks) › Tracks smaller** | All tracks 16 pixels lower (down to 56); own heights of single tracks are reset | [Arranging §4.2](arranging.md#42-vertical-zoom-track-height) |
 
-The same four functions are in the zoom menu of the toolbar (**Whole project**, **To selection**, **Zoom in**, **Zoom out**).
+The first four functions are also in the zoom menu of the toolbar (**Whole project**, **To selection**, **Zoom in**, **Zoom out**); the track height has the toolbar buttons **Tracks smaller** and **Tracks larger**.
 
 ### 11.6 View
 

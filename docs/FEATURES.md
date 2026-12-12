@@ -27,7 +27,7 @@ Spalte **TE** = liefert Tracktion Engine das fertig? *ja* / *teilweise* / *nein*
 | Projekt anlegen, öffnen, speichern, Speichern unter | P0 | ja | Format: Tracktion-Edit (XML) im Projektordner; Speichern unter und zuletzt geöffnet seit 2026-10-12 |
 | Projektordner mit Audio/, Presets/, Backups/ | P0 | teilweise | Ordnerstruktur legen wir fest |
 | Autosave und Backup-Rotation | P0 | nein | **fertig 2026-10-12** (A1) |
-| Transport: Play, Stop, Record, Loop, Return-to-Start | P0 | ja | |
+| Transport: Play, Stop, Record, Loop, Return-to-Start | P0 | ja | Loop-Bereich im Lineal ziehen, Rechtsklick auf den Bereich entfernt ihn (2026-12-03); ohne Bereich bleibt Loop aus |
 | Positionsanzeige Takte/Zeit/Samples/Timecode | P0 | ja | **fertig 2026-10-12** (A3): Takte plus umschaltbare Zeitanzeige |
 | Tempo und Taktart, Tempospur (Änderungen über Zeit) | P0/P1 | ja | Fixes Tempo P0, Tempospur P1 |
 | Metronom (Click), Vorzähler | P0 | ja | **Vorzähler fertig 2026-10-09** (Transport: kein/1 Takt/2 Takte) |
@@ -47,10 +47,10 @@ Spalte **TE** = liefert Tracktion Engine das fertig? *ja* / *teilweise* / *nein*
 | MIDI-Spur → externes Gerät (Hardware-Synth, MIDI-Out + Kanal) | P1 | ja | B1b fertig: Spur > MIDI-Spur, Kanal, Programm und Bank im Inspector |
 | Gruppenspur / Bus | P1 | ja | seit M6a: Audiospur mit Gruppen-Flag, Routing über TrackOutput, verschachtelbar |
 | FX-Spur (Effekt-Return) | P1 | ja | Aux Send/Return |
-| Ordnerspur | P1 | ja | **fertig 2026-10-12** (A2c): verschachtelt, zuklappbar, Mute/Solo für den Inhalt, Clip-Übersicht |
+| Ordnerspur | P1 | ja | **fertig 2026-10-12** (A2c): verschachtelt, zuklappbar, Mute/Solo für den Inhalt, Clip-Übersicht; hinein und heraus per Ziehen oder Spurmenü; am 2026-12-03 geprüft und Tests für Solo und Unterordner ergänzt |
 | Marker-, Tempo-, Taktartspur | P1 | ja | |
 | Mehrkanal-Spuren (Surround) | P3 | teilweise | |
-| Spurfarben, Icons, Umbenennen, Duplizieren | P0 | ja | **fertig 2026-10-12** (A2a): Farbe, Duplizieren, Umsortieren per Ziehen, Ausblenden, Löschen; Icons offen |
+| Spurfarben, Icons, Umbenennen, Duplizieren | P0 | ja | **fertig 2026-10-12** (A2a): Farbe, Duplizieren, Umsortieren per Ziehen, Ausblenden, Löschen; freie Farbwahl („Eigene Farbe...“) seit 2026-12-03; Icons offen |
 | Spur einfrieren (Freeze) als Track Bake: Instrument, Inserts bis Slot N, Gruppen mit Zuführungen, Sperre bis "Bake lösen" (ADR 0009) | P2 | ja | 2026-10-11 |
 | Spurvorlagen (Track Presets) | P2 | nein | D1 |
 | VCA-Fader | P2 | nein | D3 |
@@ -95,10 +95,10 @@ Spalte **TE** = liefert Tracktion Engine das fertig? *ja* / *teilweise* / *nein*
 | Quantisierung (Raster, Stärke, Swing) | P0 | ja | B3c: Stärke, Swing und Groove aus einem anderen Clip (Quantisier-Optionen im Key Editor) |
 | Step-Eingabe | P2 | nein | B3c fertig: Key Editor „Step“, Akkorde durch gleichzeitiges Halten, Pause/Zurück |
 | Drum-Editor | P1 | nein | B2 fertig: Drum-Maps (GM, FK Drums, eigene als JSON), Rauten, Anschlag ziehen, Quantisieren, F8 |
-| Noten-Transposition, Längen, Legato | P1 | ja | B3a fertig: Key Editor > Funktionen (Transponieren, feste Länge, Legato, Humanize, Anschlag, Doppelte löschen); Listen-Editor (F9) |
+| Noten-Transposition, Längen, Legato | P1 | ja | B3a fertig: Key Editor > Funktionen (Transponieren, feste Länge, Legato, Humanize, Anschlag, Doppelte löschen); Listen-Editor (F9); Noten duplizieren (Strg+D, Button, Alt+Ziehen) seit 2026-12-03 |
 | MIDI-Effekte (Arpeggiator, Chord, Transpose) | P2 | teilweise | B3b fertig: FK Arpeggiator, FK Chord, FK Transpose; MIDI-Inserts sitzen automatisch vor dem Instrument |
 | Akkordspur mit Akkordassistent | P3 | nein | E, Cubase-Alleinstellungsmerkmal |
-| **Signaturspur**: Tempo (Sprung/Rampe), Taktart, Tonart am Raster; Projekttonart | P0 | ja (TempoSequence mit Kurve, PitchSequence) | **fertig 2026-10-09**, `ui/SignatureTrack` |
+| **Signaturspur**: Tempo (Sprung/Rampe), Taktart, Tonart am Raster; Projekttonart | P0 | ja (TempoSequence mit Kurve, PitchSequence) | **fertig 2026-10-09**, `ui/SignatureTrack`; Tempopunkte auswählbar, mit Entf, Zahlenfeld, Pfeiltasten und Menü bearbeitbar seit 2026-12-03 |
 | **Akkorde nach Stufen** im Key Editor (I–VII relativ zur Tonart, Dreiklang/Septakkord/Umkehrung) | P0 | teilweise (Scale, Chord) | **fertig 2026-10-09**: Stufenliste zeigt Akkordsymbol, Button hängt an, Alt+Klick setzt an der Mausposition; skalenfremde Zeilen gedimmt |
 | Mehrere Automationsspuren je Spur gleichzeitig | P0 | ja | **fertig 2026-10-09**, Plus/Minus im Lagenkopf, Liste im Projekt |
 | MIDI-Import/Export (SMF) | P1 | ja | **Import fertig 2026-10-09**: .mid/.midi per Drag-and-drop aus Dateimanager und Medien-Browser, Menü Datei → Audio- oder MIDI-Datei importieren; jede Spur der Datei wird ein Clip, auf Instrumentenspuren, fehlende werden mit FK Synth angelegt; Tempo übernehmen und Export seit A7 |
@@ -299,7 +299,7 @@ Die FK-Plugins (z. B. FK Rig) entstehen in einem eigenen, nicht öffentlichen Re
 | Ein Projektfenster mit Zonen (siehe UI_CONCEPT.md) | P0 | |
 | Dark Theme, modern, hochauflösungsfähig | P0 | |
 | Light Theme | P2 | |
-| Zoom (horizontal/vertikal), Zoom-Presets, Zoom auf Auswahl | P0 | A8a fertig: ganzes Projekt, Auswahl, H/G, Takt-Zooms, eigene Presets; vertikal über Spurhöhe |
+| Zoom (horizontal/vertikal), Zoom-Presets, Zoom auf Auswahl | P0 | A8a fertig: ganzes Projekt, Auswahl, H/G, Takt-Zooms, eigene Presets; vertikal über Spurhöhe: alle Spuren (Buttons, Shift+G/H, Alt+Mausrad, Ansicht › Spurhöhe) und je Spur durch Ziehen der Unterkante des Spurkopfs, auch Tempolage; im Projekt gespeichert (2026-12-03) |
 | Mehrere Fenster (Mixer, Editor abdockbar), Multi-Monitor | P1 | D5 |
 | Werkzeugleiste anpassbar | P2 | |
 | Lokalisierung (DE, EN) | P1 | C3; Englisch Standard, Deutsch vollständig über Übersetzungstabellen (ADR 0010), weitere Sprachen ohne Codeänderung |

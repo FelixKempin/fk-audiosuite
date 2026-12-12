@@ -538,13 +538,22 @@ core::Result<void> MidiClipService::addNotes (const juce::String& clipId,
 
     projectService.beginUndoStep (actionName);
 
+    auto* undoManager = &clip->edit.getUndoManager();
+
     for (const auto& note : notes)
-        clip->getSequence().addNote (juce::jlimit (0, 127, note.noteNumber),
-                                     te::BeatPosition::fromBeats (juce::jmax (0.0, note.startBeats)),
-                                     te::BeatDuration::fromBeats (juce::jmax (minNoteLengthBeats, note.lengthBeats)),
-                                     juce::jlimit (1, 127, note.velocity),
-                                     defaultColourIndex,
-                                     &clip->edit.getUndoManager());
+    {
+        auto* added = clip->getSequence().addNote (
+            juce::jlimit (0, 127, note.noteNumber),
+            te::BeatPosition::fromBeats (juce::jmax (0.0, note.startBeats)),
+            te::BeatDuration::fromBeats (juce::jmax (minNoteLengthBeats, note.lengthBeats)),
+            juce::jlimit (1, 127, note.velocity),
+            defaultColourIndex,
+            undoManager);
+
+        // Kopien (Alt+Ziehen, Duplizieren) behalten die Spielweise ihrer Vorlage.
+        if (added != nullptr && note.articulation.isNotEmpty())
+            added->state.setProperty (engine::noteArticulationProperty, note.articulation, undoManager);
+    }
 
     return {};
 }
