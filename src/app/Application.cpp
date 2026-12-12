@@ -5,6 +5,7 @@
 #include "fk/plugins/i18n/FoundationTranslations.h"
 #include "fk/plugins/i18n/LanguageSetting.h"
 #include "fk/plugins/i18n/Translator.h"
+#include "fk/services/ErrorText.h"
 #include "fk/services/AutomationService.h"
 #include "fk/services/AutosaveService.h"
 #include "fk/services/BakeService.h"
@@ -138,6 +139,49 @@ void Application::initialise (const juce::String& commandLine)
 
     // "--bench-bake <Projekt> [Spurname]": backt die Spuren einer Projektkopie ohne Oberfläche und gibt
     // die Dauer je Spur aus (BakeBenchmark.h), dann Ende.
+    // "--export-mixdown <Projekt> <Ziel.wav>": rechnet den Mixdown des Projekts ohne Oberfläche (ganzes Projekt, WAV
+    // 24 Bit, 48 kHz, mit Ausklang) und endet. Mute und Solo gelten, wie sie im Projekt gespeichert sind: Für Stems
+    // eine Kopie des Projekts mit dem gewünschten Solo aufrufen. Das Projekt wird nicht gespeichert.
+    if (commandLine.contains ("--export-mixdown"))
+    {
+        const auto arguments = getCommandLineParameterArray();
+        const int flag = arguments.indexOf ("--export-mixdown");
+
+        if (flag < 0 || flag + 2 >= arguments.size())
+        {
+            std::cout << "Aufruf: --export-mixdown <Projekt.tracktionedit> <Ziel.wav>\n";
+            quit();
+            return;
+        }
+
+        engineContext = std::make_unique<engine::EngineContext> (getApplicationName());
+        engineContext->registerInternalPlugins();
+        projectService = std::make_unique<services::ProjectService> (*engineContext);
+        exportService = std::make_unique<services::ExportService> (*projectService);
+
+        const auto project = juce::File::getCurrentWorkingDirectory().getChildFile (arguments[flag + 1].unquoted());
+
+        if (const auto opened = projectService->openProject (project); ! opened)
+        {
+            std::cout << "Projekt nicht geöffnet: " << services::errorText (opened.error()) << '\n';
+        }
+        else
+        {
+            services::ExportOptions options;
+            options.file = juce::File::getCurrentWorkingDirectory().getChildFile (arguments[flag + 2].unquoted());
+            options.sampleRate = 48000.0;
+
+            if (const auto written = exportService->exportMixdown (options); written)
+                std::cout << "Geschrieben: " << written.value().getFullPathName() << '\n';
+            else
+                std::cout << "Export fehlgeschlagen: " << services::errorText (written.error()) << '\n';
+        }
+
+        exportService.reset();
+        quit();
+        return;
+    }
+
     if (commandLine.contains ("--bench-bake"))
     {
         engineContext = std::make_unique<engine::EngineContext> (getApplicationName());
@@ -226,6 +270,21 @@ void Application::initialise (const juce::String& commandLine)
             *autosaveService, *projectSettingsService, *templateService,    *diagnosticsService, *markerService,
             *rackService,     *externalMidiService,    *drumMapService,     *samplerService,     *expressionMapService,
             *contentService,  *libraryService,         *updateService,      *audioEditService });
+
+    // Eine Projektdatei als Argument (Doppelklick im Dateimanager, Aufruf aus einem Skript) wird gleich geöffnet.
+    for (const auto& argument : getCommandLineParameterArray())
+    {
+        if (argument.startsWith ("--") || ! argument.endsWithIgnoreCase (".tracktionedit"))
+            continue;
+
+        const juce::File editFile = juce::File::getCurrentWorkingDirectory().getChildFile (argument);
+
+        if (editFile.existsAsFile())
+            if (const auto opened = projectService->openProject (editFile); ! opened)
+                juce::Logger::writeToLog ("Projekt aus der Kommandozeile: " + services::errorText (opened.error()));
+
+        break;
+    }
 }
 
 void Application::applyLanguage()
