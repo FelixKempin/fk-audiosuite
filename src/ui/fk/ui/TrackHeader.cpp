@@ -27,8 +27,7 @@ TrackHeader::TrackHeader (services::TrackService& trackService,
     , muteButton ("M")
     , soloButton ("S")
     , automationButton (Icon::automation, TRANS ("Automation track on/off"))
-    , instrumentButton (Icon::openPlugin,
-                        TRANS ("Open instrument: plugin window of the track instrument"))
+    , instrumentButton (Icon::openPlugin, TRANS ("Open instrument: plugin window of the track instrument"))
     , bakeButton (Icon::bake, TRANS ("Bake: render the track to audio and save CPU"))
 {
     nameLabel.setEditable (false, true, false);
@@ -110,18 +109,21 @@ void TrackHeader::refresh()
     const auto info = tracks.getTrackInfo (track);
 
     nameLabel.setText (info.name, juce::dontSendNotification);
-    nameLabel.setTooltip (TRANS ("Double-click: rename. Drag: move track. Right-click: color, duplicate, hide, delete"));
+    nameLabel.setTooltip (
+        TRANS ("Double-click: rename. Drag: move track. Right-click: color, duplicate, hide, delete"));
     colour = info.colour;
     armButton.setToggleState (info.armed, juce::dontSendNotification);
     armButton.setVisible (info.kind == services::TrackKind::audio || services::playsMidi (info.kind));
     muteButton.setToggleState (info.muted, juce::dontSendNotification);
     soloButton.setToggleState (info.solo, juce::dontSendNotification);
     instrumentButton.setVisible (info.isInstrument);
-    instrumentButton.setTooltip (plugins::i18n::format (TRANS ("Open instrument: {name}"), { { "name", info.instrumentName } }));
+    instrumentButton.setTooltip (
+        plugins::i18n::format (TRANS ("Open instrument: {name}"), { { "name", info.instrumentName } }));
 
     // Bake: an, solange gebacken; in einer gebackenen Gruppe gesperrt und erklärt.
     lastInfo = info;
-    bakeButton.setVisible (info.kind != services::TrackKind::fx && info.kind != services::TrackKind::midi && ! info.inRack);
+    bakeButton.setVisible (info.kind != services::TrackKind::fx && info.kind != services::TrackKind::midi &&
+                           ! info.inRack);
     bakeButton.setToggleState (info.baked, juce::dontSendNotification);
     bakeButton.setEnabled (info.bakedIntoGroup.isEmpty());
     bakeButton.setTooltip (
@@ -169,15 +171,12 @@ void TrackHeader::showBakeMenu()
 
     if (lastInfo.kind == services::TrackKind::instrument)
     {
-        addItem (BakeAction::bakeTrack,
-                 TRANS ("Bake Track: instrument to audio (inserts stay live)"),
-                 true);
+        addItem (BakeAction::bakeTrack, TRANS ("Bake Track: instrument to audio (inserts stay live)"), true);
         addItem (BakeAction::bakeInserts, TRANS ("Bake Inserts: instrument and all inserts"), true);
     }
     else if (lastInfo.kind == services::TrackKind::group)
     {
-        addItem (
-            BakeAction::bakeInserts, TRANS ("Bake group (with all feeding tracks)"), true);
+        addItem (BakeAction::bakeInserts, TRANS ("Bake group (with all feeding tracks)"), true);
     }
     else
     {
@@ -187,8 +186,7 @@ void TrackHeader::showBakeMenu()
     menu.addSeparator();
     addItem (BakeAction::unbake, TRANS ("Unbake: live and editable again"), lastInfo.baked);
     menu.addSeparator();
-    menu.addItem (
-        -1, TRANS ("Choose individual insert slots: in the Inspector (mark at the slot)"), false);
+    menu.addItem (-1, TRANS ("Choose individual insert slots: in the Inspector (mark at the slot)"), false);
 
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&bakeButton),
                         [safeThis = juce::Component::SafePointer<TrackHeader> (this)] (int result)
@@ -296,6 +294,8 @@ void TrackHeader::showContextMenu()
         newFolder,
         outOfFolder,
         customColour,
+        bypassEffects,
+        enableEffects,
         colourBase = 100,
         folderBase = 200
     };
@@ -307,7 +307,8 @@ void TrackHeader::showContextMenu()
 
     for (std::size_t i = 0; i < services::trackPalette().size(); ++i)
     {
-        juce::PopupMenu::Item item (plugins::i18n::format (TRANS ("Color {number}"), { { "number", juce::String (i + 1) } }));
+        juce::PopupMenu::Item item (
+            plugins::i18n::format (TRANS ("Color {number}"), { { "number", juce::String (i + 1) } }));
         item.itemID = colourBase + static_cast<int> (i);
         auto swatch = std::make_unique<juce::DrawableRectangle>();
         swatch->setRectangle (juce::Parallelogram<float> (juce::Rectangle<float> (0.0f, 0.0f, 16.0f, 16.0f)));
@@ -328,6 +329,9 @@ void TrackHeader::showContextMenu()
     menu.addItem (rename, TRANS ("Rename"));
     menu.addSubMenu (TRANS ("Color"), colours);
     menu.addItem (duplicate, TRANS ("Duplicate"));
+    menu.addSeparator();
+    menu.addItem (bypassEffects, TRANS ("Bypass all effects"));
+    menu.addItem (enableEffects, TRANS ("Enable all effects"));
     menu.addSeparator();
     menu.addItem (moveUp, TRANS ("Move up"));
     menu.addItem (moveDown, TRANS ("Move down"));
@@ -390,6 +394,11 @@ void TrackHeader::showContextMenu()
                 case rename:
                     safeThis->nameLabel.showEditor();
                     break;
+                case bypassEffects:
+                case enableEffects:
+                    if (safeThis->onEffectsEnabledRequested)
+                        safeThis->onEffectsEnabledRequested (chosen == enableEffects);
+                    break;
                 case customColour:
                     // Ein Neuaufbau der Zeilen zerstört diesen Kopf; dann verfällt die Wahl.
                     ColourPicker::show (safeThis->getScreenBounds(),
@@ -447,8 +456,7 @@ void TrackHeader::rebuildInputChoices (const services::TrackInfo& info)
     inputBox.setVisible (info.kind == services::TrackKind::audio || services::playsMidi (info.kind));
 
     // Instrumentenspuren bieten MIDI-Eingänge an, Audiospuren die zur Kanalzahl passenden Interface-Eingänge.
-    inputs = services::playsMidi (info.kind) ? tracks.getAvailableMidiInputs()
-                                                          : tracks.getAvailableAudioInputs (track);
+    inputs = services::playsMidi (info.kind) ? tracks.getAvailableMidiInputs() : tracks.getAvailableAudioInputs (track);
 
     inputBox.clear (juce::dontSendNotification);
     inputBox.addItem (TRANS ("No input"), noInputItemId);

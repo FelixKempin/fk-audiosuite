@@ -5,17 +5,14 @@
 #include "fk/services/AutosaveService.h"
 #include "fk/services/BakeService.h"
 #include "fk/services/ClipService.h"
-#include "fk/services/DiagnosticsService.h"
-#include "fk/services/ExportService.h"
-#include "fk/services/MarkerService.h"
 #include "fk/services/ContentService.h"
+#include "fk/services/DiagnosticsService.h"
 #include "fk/services/DrumMapService.h"
+#include "fk/services/ExportService.h"
 #include "fk/services/ExpressionMapService.h"
 #include "fk/services/ExternalMidiService.h"
 #include "fk/services/LibraryService.h"
-#include "fk/services/RackService.h"
-#include "fk/services/SamplerService.h"
-#include "fk/services/UpdateService.h"
+#include "fk/services/MarkerService.h"
 #include "fk/services/MidiClipService.h"
 #include "fk/services/MidiControllerService.h"
 #include "fk/services/MidiLearnService.h"
@@ -26,12 +23,15 @@
 #include "fk/services/PreviewService.h"
 #include "fk/services/ProjectService.h"
 #include "fk/services/ProjectSettingsService.h"
+#include "fk/services/RackService.h"
+#include "fk/services/SamplerService.h"
 #include "fk/services/SendService.h"
 #include "fk/services/SignatureService.h"
 #include "fk/services/TemplateService.h"
 #include "fk/services/TimelineService.h"
 #include "fk/services/TrackService.h"
 #include "fk/services/TransportService.h"
+#include "fk/services/UpdateService.h"
 #include "fk/services/WaveformService.h"
 #include "fk/ui/ArrangeView.h"
 #include "fk/ui/Commands.h"
@@ -127,7 +127,11 @@ private:
     void midiLearnChanged() override;
     void showMidiMappings();
 
-    void newProject (const juce::File& templateFile = {});
+    /// templateFile: eigene Vorlage (Datei); factoryTemplateId: mitgelieferter Startpunkt (FactoryTemplates),
+    /// der nach dem Anlegen des leeren Projekts aufgebaut wird. Beides leer: leeres Projekt.
+    void newProject (const juce::File& templateFile = {}, const juce::String& factoryTemplateId = {});
+    void buildFactoryTemplate (const juce::String& factoryTemplateId);
+    void openFolderMidi (services::FolderHandle& folder);
     void showNewMenu();
     void saveAsTemplate();
     void showProjectSettings();
@@ -245,6 +249,7 @@ private:
     juce::ComboBox gridBox;
     IconButton snapButton;
     IconButton tracksSmallerButton;
+    juce::Slider trackHeightSlider; ///< Höhe aller Spuren stufenlos, zwischen den beiden Knöpfen
     IconButton tracksLargerButton;
     IconButton trackVisibilityButton;
     IconButton inspectorButton;

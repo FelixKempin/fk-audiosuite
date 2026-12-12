@@ -5,11 +5,11 @@
 #include "fk/plugins/i18n/FoundationTranslations.h"
 #include "fk/plugins/i18n/LanguageSetting.h"
 #include "fk/plugins/i18n/Translator.h"
+#include "fk/services/AudioEditService.h"
 #include "fk/services/AutomationService.h"
 #include "fk/services/AutosaveService.h"
 #include "fk/services/BakeService.h"
 #include "fk/services/BundledPlugins.h"
-#include "fk/services/AudioEditService.h"
 #include "fk/services/ClipService.h"
 #include "fk/services/ContentService.h"
 #include "fk/services/DiagnosticsService.h"
@@ -17,6 +17,7 @@
 #include "fk/services/ExportService.h"
 #include "fk/services/ExpressionMapService.h"
 #include "fk/services/ExternalMidiService.h"
+#include "fk/services/FactoryTemplates.h"
 #include "fk/services/LibraryService.h"
 #include "fk/services/MarkerService.h"
 #include "fk/services/MidiClipService.h"
@@ -44,8 +45,8 @@
 #include <algorithm>
 #include <iostream>
 
-#include "FkDawTranslations.h"
 #include "BakeBenchmark.h"
+#include "FkDawTranslations.h"
 #include "HangWatchdog.h"
 #include "PlaybackBenchmark.h"
 
@@ -150,6 +151,16 @@ void Application::initialise (const juce::String& commandLine)
         return;
     }
 
+    // "--write-factory-templates <Ordner>": baut die mitgelieferten Startpunkte (FactoryTemplates) ohne Oberfläche
+    // und schreibt jeden als Vorlagendatei <Name>.tracktionedit in den Ordner, dann Ende. Vorhandene Dateien
+    // bleiben unangetastet (sie können bearbeitete Vorlagen des Nutzers sein).
+    if (commandLine.contains ("--write-factory-templates"))
+    {
+        writeFactoryTemplates();
+        quit();
+        return;
+    }
+
     startLogging();
     applyLanguage(); // vor dem ersten Fenster: Menüs und Dialoge entstehen gleich in der richtigen Sprache
 
@@ -239,8 +250,8 @@ void Application::applyLanguage()
                         { FkDawTranslations::de_txt, static_cast<std::size_t> (FkDawTranslations::de_txtSize) } });
     plugins::i18n::Translator::apply (language, tables);
 
-    juce::Logger::writeToLog ("Sprache: " + plugins::i18n::toCode (language) + " (System "
-                              + juce::SystemStats::getUserLanguage() + ")");
+    juce::Logger::writeToLog ("Sprache: " + plugins::i18n::toCode (language) + " (System " +
+                              juce::SystemStats::getUserLanguage() + ")");
 }
 
 void Application::startLogging()
@@ -268,12 +279,73 @@ void Application::installBundledPlugins()
 
     if (! plugins)
     {
-        juce::Logger::writeToLog (juce::String::fromUTF8 (("Mitgelieferte Plugins: " + plugins.error().message).c_str()));
+        juce::Logger::writeToLog (
+            juce::String::fromUTF8 (("Mitgelieferte Plugins: " + plugins.error().message).c_str()));
         return;
     }
 
     if (const auto added = pluginService->addPluginFiles (*plugins); added > 0)
         juce::Logger::writeToLog ("Mitgelieferte Plugins neu bekannt: " + juce::String (added));
+}
+
+void Application::writeFactoryTemplates()
+{
+    const auto arguments = getCommandLineParameterArray();
+    const int flag = arguments.indexOf ("--write-factory-templates");
+
+    if (flag < 0 || flag + 1 >= arguments.size())
+    {
+        std::cout << "Aufruf: --write-factory-templates <Ordner>\n";
+        return;
+    }
+
+    const juce::File target = juce::File::getCurrentWorkingDirectory().getChildFile (arguments[flag + 1]);
+    const auto scratch =
+        juce::File::getSpecialLocation (juce::File::tempDirectory)
+            .getChildFile ("fk-vorlagen-" + juce::String::toHexString (juce::Random::getSystemRandom().nextInt()));
+
+    engineContext = std::make_unique<engine::EngineContext> (getApplicationName());
+    engineContext->registerInternalPlugins();
+    projectService = std::make_unique<services::ProjectService> (*engineContext);
+    trackService = std::make_unique<services::TrackService> (*projectService);
+    pluginService = std::make_unique<services::PluginService> (*engineContext, *projectService);
+    mixerService = std::make_unique<services::MixerService> (*projectService);
+    sendService = std::make_unique<services::SendService> (*projectService, *trackService);
+    expressionMapService = std::make_unique<services::ExpressionMapService> (
+        *projectService, *trackService, appDataFolder().getChildFile ("ExpressionMaps"));
+    services::FactoryTemplates factory (
+        { *projectService, *trackService, *mixerService, *pluginService, *sendService, *expressionMapService });
+
+    for (const auto& info : services::FactoryTemplates::getTemplates())
+    {
+        const auto file = target.getChildFile (info.name + ".tracktionedit");
+
+        if (file.existsAsFile())
+        {
+            std::cout << "bleibt: " << file.getFullPathName() << '\n';
+            continue;
+        }
+
+        if (const auto created = projectService->createProject (scratch, info.id); ! created)
+        {
+            std::cout << "Fehler: " << created.error().message << '\n';
+            continue;
+        }
+
+        const auto missing = factory.build (info.id);
+        const auto written =
+            missing ? projectService->writeTemplate (file) : core::Result<void> (std::unexpected (missing.error()));
+        std::cout << (written ? "geschrieben: " : "Fehler: ")
+                  << (written ? file.getFullPathName().toStdString() : written.error().message);
+
+        if (missing && ! missing->isEmpty())
+            std::cout << " (fehlende Plugins: " << missing->joinIntoString (", ") << ")";
+
+        std::cout << '\n';
+        projectService->closeProject();
+    }
+
+    scratch.deleteRecursively();
 }
 
 void Application::runHeadlessPluginScan()
@@ -302,7 +374,8 @@ void Application::runHeadlessPlaybackBenchmark (const juce::String& commandLine)
     engineContext->enableAllAudioInputs();
     projectService = std::make_unique<services::ProjectService> (*engineContext);
     transportService = std::make_unique<services::TransportService> (*projectService);
-    playbackBenchmark = std::make_unique<PlaybackBenchmark> (*engineContext, *projectService, *transportService, [] { quit(); });
+    playbackBenchmark =
+        std::make_unique<PlaybackBenchmark> (*engineContext, *projectService, *transportService, [] { quit(); });
 
     if (! playbackBenchmark->start (commandLine))
         quit();

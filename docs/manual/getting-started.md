@@ -143,7 +143,7 @@ When FK Audio Suite starts, it opens the project window without a project:
 
 | # | Element | What it does |
 |---|---|---|
-| 1 | **New** | Create a project: **Empty project...** or one of your templates |
+| 1 | **New** | Create a project: **Empty project...**, a starting point (orchestra, band …) or one of your templates |
 | 2 | **Open** | Open a saved project (`.tracktionedit` file) |
 | 3 | Recent | The projects you opened last |
 | 4 | Audio settings | Choose and test your audio interface ([§5](#5-audio-and-midi-setup)) |

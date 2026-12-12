@@ -27,6 +27,9 @@ public:
     /// Wird gerufen, wenn der Nutzer die Oberfläche eines Inserts öffnen will.
     std::function<void (const juce::String& insertId)> onOpenInsertEditor;
 
+    /// Klick irgendwo in den Kanalzug (auch auf einen Regler): Die Spur wird im Projektfenster ausgewählt.
+    std::function<void()> onSelected;
+
     /// Eine Aktion wurde abgelehnt (zum Beispiel gebackener Insert); Text für den Benutzer.
     std::function<void (const juce::String& message)> onError;
 
@@ -41,8 +44,14 @@ public:
     /// Liest Name, Mute/Solo, Lautstärke, Pan und Inserts neu aus den Services.
     void refresh();
 
+    /// Hebt den Kanalzug als ausgewählte Spur hervor.
+    void setSelected (bool shouldBeSelected);
+    [[nodiscard]] services::TrackHandle& getTrack() const noexcept { return track; }
+
     void paint (juce::Graphics& g) override;
+    void paintOverChildren (juce::Graphics& g) override;
     void resized() override;
+    void mouseDown (const juce::MouseEvent& event) override;
 
 private:
     void timerCallback() override;
@@ -60,8 +69,9 @@ private:
     juce::Label nameLabel;
     std::array<InsertSlot, numInsertSlots> insertSlots;
     juce::Slider panSlider;
-    juce::Slider trimKnob;        ///< Eingangs-Trim vor den Inserts
-    juce::TextButton phaseButton; ///< Phasenumkehr
+    juce::Slider trimKnob;          ///< Eingangs-Trim vor den Inserts
+    juce::TextButton phaseButton;   ///< Phasenumkehr
+    juce::TextButton effectsButton; ///< alle Inserts der Spur an (leuchtet) oder umgangen
     juce::Slider volumeSlider;
     LevelMeter meter;
     juce::TextButton muteButton;
@@ -70,6 +80,7 @@ private:
     std::vector<std::unique_ptr<SendRow>> sendRows;
     std::vector<services::OutputInfo> outputs;
     bool isGroup = false;
+    bool selected = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ChannelStrip)
 };

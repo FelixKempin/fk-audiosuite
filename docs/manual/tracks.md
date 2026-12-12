@@ -286,6 +286,7 @@ Right-click the name or the background of a track header:
 | **Rename** | Opens the name for editing, as a double-click does |
 | **Color** › **Color 1** … **Color 16**, **Custom color...** | Sets the track colour; the current colour is ticked. **Custom color...** opens a colour field for any colour ([§7](#7-renaming-and-colouring-tracks)) |
 | **Duplicate** | Copies the track directly below itself ([§8.1](#81-duplicating-a-track)) |
+| **Bypass all effects** / **Enable all effects** | Switches all inserts of the track off or on at once; the instrument stays on. Same as the **FX** button in the MixConsole ([MixConsole §3](mixconsole.md#3-the-channel-strip)) |
 | **Move up** / **Move down** | Moves the track one place up or down within its folder (or the top level) |
 | **Move to folder** › | Every folder of the project; the folder the track is in is ticked and greyed out. **New folder with this track** creates a folder around the track ([§3.7](#37-folder-tracks)). |
 | **Take out of folder** | Moves the track out of its folder, directly below the folder. Greyed out if the track is not in a folder. |
@@ -522,10 +523,11 @@ There is one height for all tracks, and every track can have its own height on t
 |---|---|
 | Toolbar button **Tracks smaller** (tooltip *Tracks smaller: height of all tracks, own heights are reset*), or **Shift+G** | −16 pixels |
 | Toolbar button **Tracks larger** (tooltip *Tracks larger: height of all tracks, own heights are reset*), or **Shift+H** | +16 pixels |
+| Slider between the two toolbar buttons (tooltip *Height of all tracks (Alt+mouse wheel in the arrangement). Own heights are reset. Double-click: medium*) | Any height, pixel by pixel; double-click sets 72 |
 | **Alt**+mouse wheel over the arrangement | ±16 pixels per wheel step |
 | **View › Track height (all tracks)** | **Tracks larger**, **Tracks smaller**, or a fixed size: **Small** (56 pixels), **Medium** (72), **Large** (120). The current size is ticked. |
 
-- The height of all tracks ranges from **56** to **160** pixels; the default is **72**.
+- The height of all tracks ranges from **56** to **240** pixels; the default is **72**.
 - Setting the height of all tracks **resets the own heights** of single tracks ([§10.2](#102-height-of-a-single-track)): afterwards all tracks are equally high.
 - Folder rows always stay 34 pixels high, automation lanes 60 pixels.
 - A track with open take lanes is taller by the take lanes (see the chapter [Recording audio and MIDI](recording.md)).
@@ -565,9 +567,10 @@ A folder track keeps related tracks together, for example all drums. It is pure 
 |---|---|---|
 | 1 | Collapse / expand | Tooltip *Collapse folder*, or *Expand folder (*n* tracks)* when collapsed |
 | 2 | Folder icon and **name** | Double-click the name to rename. Drag to move the folder with its contents. Right-click for the folder menu. |
+| — | Keyboard button | Tooltip *Edit all MIDI tracks of the folder in the Key Editor (as layers)*: opens every MIDI clip of the folder in the Key Editor ([Key Editor §1](key-editor.md#1-opening-the-key-editor)) |
 | 3 | **M** | Tooltip *Mute all tracks in the folder* |
 | 4 | **S** | Tooltip *Solo all tracks in the folder* |
-| 5 | Clip overview | The clips of all tracks in the folder as flat blocks in their track colours |
+| 5 | Clip overview | What is inside the folder: the notes of all MIDI tracks on top of each other, audio tracks as thin rows below |
 | 6 | Track in the folder | Indented below the folder header |
 
 The folder header is lower than a track header (34 pixels) and has a colour bar like tracks. Tooltip of the name: *Folder. Double-click: rename. Drag: move. Right-click: color, dissolve, delete. Tracks go in via right-click on the track header.*
@@ -576,7 +579,11 @@ The folder header is lower than a track header (34 pixels) and has a colour bar 
 
 ![Collapsed folder with its clip overview](images/tracks/folder-collapsed.png)
 
-The clip overview cannot be edited; to edit clips, expand the folder.
+- **MIDI tracks** share one band: every note is drawn in the colour of its track, higher notes further up. All tracks use the same pitch range, so you see which track plays above and which below. A pale area marks the length of each MIDI clip.
+- **Audio tracks** are thin rows below each other, one row per track, with one block per clip.
+- If the folder holds both kinds, the MIDI band is on top and keeps at least half of the height. With only one kind, it gets the whole row.
+
+The clip overview cannot be edited; to edit clips, expand the folder. To edit the notes of all MIDI tracks together, use the keyboard button in the folder header.
 
 ### 11.2 Putting tracks into a folder
 
@@ -619,6 +626,7 @@ Right-click the name or the background of a folder header:
 | **Rename** | Opens the name for editing |
 | **Color** › **Color 1** … **Color 16**, **Custom color...** | Sets the folder colour (colour bar and icon); the current colour is ticked. **Custom color...** opens a colour field for any colour, as for tracks |
 | **Collapse** / **Expand** | As the triangle |
+| **Bypass all effects in the folder** / **Enable all effects in the folder** | Switches all inserts of every track in the folder off or on at once, also in subfolders. Instruments stay on. One Undo step. |
 | **Move up** / **Move down** | One place up or down within the parent folder or the top level |
 | **Dissolve folder (tracks stay)** | Removes the folder; its tracks and subfolders move to its place, in the same order |
 | **Delete folder with all tracks** | Deletes the folder and everything in it, without a question. **Ctrl+Z** brings it back. |

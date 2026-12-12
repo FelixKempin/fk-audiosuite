@@ -65,6 +65,7 @@ if(FK_BUILD_APP)
     services/AudioCpuCountTest.cpp
     services/TimelineServiceTest.cpp
     services/ClipServiceTest.cpp
+    services/FactoryTemplatesTest.cpp
     services/PluginServiceTest.cpp
     services/InstrumentTrackTest.cpp
     services/RoutingTest.cpp

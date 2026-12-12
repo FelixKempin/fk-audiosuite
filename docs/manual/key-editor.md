@@ -76,7 +76,17 @@ As long as no clip is loaded, the editor shows a short hint instead of the note 
 
 ![Key Editor without a clip](images/key-editor/empty.png)
 
-The editor always shows one clip at a time. If you delete the clip or open another project, the editor empties itself.
+The editor edits one clip at a time. If you delete the clip or open another project, the editor empties itself.
+
+### Editing a folder: layers
+
+**To see and edit the MIDI tracks of a folder together,** click the keyboard button in the folder header (tooltip *Edit all MIDI tracks of the folder in the Key Editor (as layers)*).
+
+- Every MIDI clip of every track in the folder, also in subfolders, becomes a **layer**. Tracks with a drum map are left out.
+- The **Layer** field appears to the right of the clip name. It lists the tracks of the folder (*track: clip* if a track has several MIDI clips). Choose the track you want to edit: this is the **active layer**. All tools, the velocity lane and the controller lanes work on it.
+- The notes of the **other layers** are drawn behind it, half transparent, in the colour of their track and at their real position in the project. They cannot be clicked or changed.
+- Double-clicking a single MIDI clip in the arrangement shows only that clip again; the **Layer** field disappears.
+- If the folder has no MIDI clips, the message *This folder has no MIDI clips to edit.* appears.
 
 ---
 

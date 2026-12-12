@@ -3,6 +3,7 @@
 #include "fk/core/BuildInfo.h"
 #include "fk/plugins/i18n/LanguageSetting.h"
 #include "fk/plugins/i18n/Text.h"
+#include "fk/services/FactoryTemplates.h"
 #include "fk/services/ErrorText.h"
 #include "fk/ui/AudioSettingsComponent.h"
 #include "fk/ui/ContentManagerDialog.h"
@@ -181,6 +182,7 @@ enum MenuItem
     instrumentMenuBase = 1000,
     rackMenuBase = 1500,       ///< Rack-Instrument anlegen, Index = ID - rackMenuBase in getAvailableInstruments
     recentMenuBase = 2000,     ///< Einträge "Zuletzt geöffnet", Index = ID - recentMenuBase
+    factoryTemplateMenuBase = 2900, ///< mitgelieferte Vorlagen für "Neu", Index = ID - factoryTemplateMenuBase
     templateMenuBase = 3000,   ///< Vorlagen für "Neu", Index = ID - templateMenuBase
     visibilityMenuBase = 4000, ///< Spuren ein/aus, Index = Position unter allen Spuren
     languageMenuBase = 9000,   ///< Oberflächensprache, Index = Position in i18n::allLanguages
@@ -382,6 +384,15 @@ ProjectComponent::ProjectComponent (UiServices uiServices)
     snapButton.onClick = [this] { arrangeView.setSnapEnabled (snapButton.getToggleState()); };
     tracksSmallerButton.onClick = [this] { performCommand (Command::tracksSmaller); };
     tracksLargerButton.onClick = [this] { performCommand (Command::tracksLarger); };
+    trackHeightSlider.setSliderStyle (juce::Slider::LinearHorizontal);
+    trackHeightSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
+    trackHeightSlider.setRange (ArrangeView::minTrackHeight, ArrangeView::maxTrackHeight, 1.0);
+    trackHeightSlider.setDoubleClickReturnValue (true, ArrangeView::mediumTrackHeight);
+    trackHeightSlider.setTooltip (TRANS ("Height of all tracks (Alt+mouse wheel in the arrangement). Own heights are reset. Double-click: medium"));
+    trackHeightSlider.setValue (arrangeView.getTrackHeight(), juce::dontSendNotification);
+    trackHeightSlider.onValueChange = [this] { arrangeView.setTrackHeight (juce::roundToInt (trackHeightSlider.getValue())); };
+    arrangeView.onTrackHeightChanged = [this] (int height)
+    { trackHeightSlider.setValue (height, juce::dontSendNotification); };
     trackVisibilityButton.onClick = [this] { showTrackVisibilityMenu(); };
 
     inspectorButton.setClickingTogglesState (true);
@@ -404,8 +415,25 @@ ProjectComponent::ProjectComponent (UiServices uiServices)
     projectNameLabel.setColour (juce::Label::textColourId, theme::textSecondary);
 
     // Spurauswahl im Arrangement füllt den Inspector; Plugin-Fenster verwaltet die MixConsole.
-    arrangeView.onTrackSelected = [this] (services::TrackHandle* track) { inspector.setTrack (track); };
+    arrangeView.onTrackSelected = [this] (services::TrackHandle* track)
+    {
+        inspector.setTrack (track);
+        mixConsole.setSelectedTrack (track);
+    };
+    mixConsole.onTrackSelected = [this] (services::TrackHandle* track)
+    {
+        arrangeView.selectTrack (track);
+        arrangeView.revealTrack (track);
+    };
+    mixConsole.setSelectedTrack (arrangeView.getSelectedTrack());
+    arrangeView.onEffectsEnabledRequested = [this] (const std::vector<services::TrackHandle*>& tracks, bool enabled)
+    { services.plugins.setAllInsertsEnabled (tracks, enabled); };
     arrangeView.onOpenMidiClip = [this] (const juce::String& clipId) { openMidiClip (clipId); };
+    arrangeView.onOpenFolderMidi = [this] (services::FolderHandle* folder)
+    {
+        if (folder != nullptr)
+            openFolderMidi (*folder);
+    };
     arrangeView.onOpenAudioClip = [this] (services::TrackHandle* track, const juce::String& clipId)
     {
         if (track == nullptr)
@@ -507,7 +535,7 @@ ProjectComponent::ProjectComponent (UiServices uiServices)
                                                                      &zoomToolButton,      &muteToolButton,
                                                                      &rangeToolButton,     &nudgeLeftButton,
                                                                      &nudgeRightButton,    &gridBox,
-                                                                     &snapButton,          &tracksSmallerButton,
+                                                                     &snapButton,          &tracksSmallerButton, &trackHeightSlider,
                                                                      &tracksLargerButton,  &trackVisibilityButton,
                                                                      &inspectorButton,     &lowerZoneButton,
                                                                      &projectNameLabel,    &inspectorViewport,
@@ -671,6 +699,7 @@ std::vector<ProjectComponent::ToolbarItem> ProjectComponent::getToolbarItems()
              plain (zoomMenuButton),
              plain (overviewButton),
              plain (tracksSmallerButton),
+             ToolbarItem { &trackHeightSlider, 84, 84, false },
              plain (tracksLargerButton),
              plain (trackVisibilityButton),
              plain (inspectorButton, true),
@@ -1141,6 +1170,13 @@ void ProjectComponent::showNewMenu()
     juce::PopupMenu menu;
     menu.addItem (itemEmptyProject, TRANS ("Empty project..."));
 
+    // Mitgelieferte Startpunkte: werden beim Anlegen mit den installierten Plugins aufgebaut.
+    const auto factoryTemplates = services::FactoryTemplates::getTemplates();
+    menu.addSectionHeader (TRANS ("Starting points"));
+
+    for (std::size_t i = 0; i < factoryTemplates.size(); ++i)
+        menu.addItem (factoryTemplateMenuBase + static_cast<int> (i), juce::translate (factoryTemplates[i].name) + "...");
+
     const auto templates = services.templates.getTemplates();
 
     if (! templates.empty())
@@ -1156,12 +1192,19 @@ void ProjectComponent::showNewMenu()
     menu.addItem (itemOpenTemplateFolder, TRANS ("Open templates folder (rename, delete)"));
 
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (newButton),
-                        [safeThis = juce::Component::SafePointer (this), templates] (int chosen)
+                        [safeThis = juce::Component::SafePointer (this), templates, factoryTemplates] (int chosen)
                         {
                             if (safeThis == nullptr || chosen == 0)
                                 return;
 
-                            if (chosen >= templateMenuBase)
+                            if (chosen >= factoryTemplateMenuBase && chosen < templateMenuBase)
+                            {
+                                const auto index = static_cast<std::size_t> (chosen - factoryTemplateMenuBase);
+
+                                if (index < factoryTemplates.size())
+                                    safeThis->newProject ({}, factoryTemplates[index].id);
+                            }
+                            else if (chosen >= templateMenuBase)
                             {
                                 const auto index = static_cast<std::size_t> (chosen - templateMenuBase);
 
@@ -1271,7 +1314,27 @@ void ProjectComponent::closeProjectThen (std::function<void()> action)
                                   });
 }
 
-void ProjectComponent::newProject (const juce::File& templateFile)
+void ProjectComponent::buildFactoryTemplate (const juce::String& factoryTemplateId)
+{
+    services::FactoryTemplates factory ({ services.project, services.tracks, services.mixer, services.plugins, services.sends, services.expressionMaps });
+    const auto missing = factory.build (factoryTemplateId);
+
+    if (! missing)
+    {
+        showError (services::errorText (missing.error()));
+        return;
+    }
+
+    if (! missing->isEmpty())
+        showError (plugins::i18n::format (TRANS ("These plugins are not installed, their tracks were created without them: {names}"),
+                                          { { "names", missing->joinIntoString (", ") } }));
+
+    // Der Stand nach dem Aufbau ist der Ausgangspunkt: gleich speichern, damit das Projekt nicht als geändert gilt.
+    if (const auto saved = services.project.saveProject(); ! saved)
+        showError (services::errorText (saved.error()));
+}
+
+void ProjectComponent::newProject (const juce::File& templateFile, const juce::String& factoryTemplateId)
 {
     // Modale Dialoge sind bis M3 bewusst erlaubt (JUCE_MODAL_LOOPS_PERMITTED); asynchron später.
     // Erst den Ort wählen, dann schließen: Wer den Dialog abbricht, behält sein Projekt.
@@ -1285,7 +1348,7 @@ void ProjectComponent::newProject (const juce::File& templateFile)
     const auto chosen = chooser.getResult();
 
     closeProjectThen (
-        [this, chosen, templateFile]
+        [this, chosen, templateFile, factoryTemplateId]
         {
             const auto parent = chosen.getParentDirectory();
             const auto name = chosen.getFileNameWithoutExtension();
@@ -1295,6 +1358,8 @@ void ProjectComponent::newProject (const juce::File& templateFile)
 
             if (! result)
                 showError (services::errorText (result.error()));
+            else if (factoryTemplateId.isNotEmpty())
+                buildFactoryTemplate (factoryTemplateId);
         });
 }
 
@@ -1796,6 +1861,46 @@ void ProjectComponent::openMidiClip (const juce::String& clipId)
     }
 
     keyEditor.setClip (clipId);
+    showLowerZoneTab (2);
+}
+
+void ProjectComponent::openFolderMidi (services::FolderHandle& folder)
+{
+    // Jeder MIDI-Clip jeder Spur im Ordner (auch in Unterordnern) ist ein Layer. Spuren mit Drum-Map
+    // bleiben draußen: Ihre Noten sind Schlaginstrumente, keine Tonhöhen.
+    std::vector<KeyEditor::Layer> layers;
+
+    for (auto* track : services.tracks.getTracksInFolder (folder))
+    {
+        if (services.drumMaps.getMapForTrack (services.tracks.getTrackId (*track)))
+            continue;
+
+        const auto info = services.tracks.getTrackInfo (*track);
+        std::vector<services::ClipInfo> midiClips;
+
+        for (auto& clip : services.tracks.getClips (*track))
+            if (clip.isMidi)
+                midiClips.push_back (std::move (clip));
+
+        for (const auto& clip : midiClips)
+            layers.push_back ({ clip.id, midiClips.size() > 1 ? info.name + ": " + clip.name : info.name, info.colour });
+    }
+
+    if (layers.empty())
+    {
+        showError (TRANS ("This folder has no MIDI clips to edit."));
+        return;
+    }
+
+    // Aktiv bleibt der Layer, der schon offen ist; sonst der erste.
+    auto active = layers.front().clipId;
+
+    for (const auto& layer : layers)
+        if (layer.clipId == keyEditor.getClipId())
+            active = layer.clipId;
+
+    listEditor.setClip (active);
+    keyEditor.setLayers (std::move (layers), active);
     showLowerZoneTab (2);
 }
 

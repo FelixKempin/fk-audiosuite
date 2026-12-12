@@ -111,7 +111,7 @@ The picture shows the strip of the audio track *Bass*: two inserts (a compressor
 | 1 | Name | Name of the track. Long names are squeezed; the name cannot be edited here. | [Tracks §7](tracks.md#7-renaming-and-colouring-tracks) |
 | 2 | Insert slots | Four effect slots, processed from top to bottom | [§4](#4-insert-slots) |
 | 3 | Send rows | One row per FX track: name, send level, **Pre** | [§6](#6-sends) |
-| 4 | Trim and phase | Small knob: trim before the inserts; **Ø**: invert phase | [§7](#7-trim-and-phase) |
+| 4 | Trim, phase and **FX** | Small knob: trim before the inserts; **Ø**: invert phase; **FX**: all effects of the track on or bypassed | [§7](#7-trim-and-phase), below |
 | 5 | Pan | Knob from left to right | [§8](#8-pan) |
 | 6 | Volume fader | Track volume in dB; the value is shown below the fader | [§9](#9-volume-fader) |
 | 7 | Level meter | Left and right level after the fader | [§10](#10-level-meters) |
@@ -127,8 +127,9 @@ The picture shows the strip of the audio track *Bass*: two inserts (a compressor
 
 **What the strip does not have.** The strip has no input field, no record button (**R**) and no instrument slot. Choose the input and arm the track in the track header or in the Inspector ([Tracks §12.1](tracks.md#121-choosing-an-input), [§13](tracks.md#13-mute-solo-and-record-enable)); open or replace the instrument in the Inspector ([Tracks §5.1](tracks.md#51-instrument-tracks)).
 
-<!-- FIX F-1408: clicking a strip may select its track (arrangement and Inspector) -->
-> **Note:** Clicking a channel strip does not select the track. The arrangement selection and the Inspector stay as they are. To show a track in the Inspector, click its header in the arrangement.
+**Selecting the track.** A click anywhere in a channel strip, also on the fader, a knob or a button, selects its track: the track header in the arrangement is highlighted and scrolled into view, and the Inspector shows the track. The strip of the selected track has a frame in the accent colour. Selecting a track in the arrangement also frames its strip and scrolls it into view.
+
+**Bypassing all effects (FX).** The **FX** button next to **Ø** (tooltip *All effects of this track on or bypassed (the instrument stays on)*) is lit as long as at least one insert of the track is working. Click it to bypass all inserts at once; click again to switch all of them on. The instrument of an instrument track stays on, baked inserts stay as they are. The button is greyed out on a track without inserts. The same is available for a track and for a whole folder in the arrangement ([Tracks §4.2](tracks.md#42-the-track-menu-right-click), [§11.5](tracks.md#115-the-folder-menu-right-click)). It is one Undo step (*Bypass all effects* / *Enable all effects*).
 
 ---
 

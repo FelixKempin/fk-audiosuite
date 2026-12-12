@@ -49,6 +49,19 @@ public:
 
     void setClip (std::optional<services::MidiClipInfo> clip);
 
+    /// Eine Note eines anderen Layers (Ordner im Key Editor): nur Anzeige, halb durchsichtig in der
+    /// Farbe ihrer Spur. startBeats zählt ab dem Anfang des gezeigten Clips und darf negativ sein.
+    struct GhostNote
+    {
+        int noteNumber = 60;
+        double startBeats = 0.0;
+        double lengthBeats = 1.0;
+        juce::Colour colour;
+    };
+
+    /// Noten der inaktiven Layer; sie liegen unter den Noten des Clips und sind nicht anklickbar.
+    void setGhostNotes (std::vector<GhostNote> notes);
+
     /// Tonart am Clip-Anfang: Zeilen außerhalb der Skala werden gedimmt.
     void setKey (services::KeyPointInfo key);
 
@@ -99,6 +112,7 @@ private:
     void updateSize();
     void updateBackground();
     void paintNotes (juce::Graphics& g) const;
+    void paintGhostNotes (juce::Graphics& g) const;
     [[nodiscard]] juce::Rectangle<int> rectForNote (const services::EditableNote& note) const;
     [[nodiscard]] const services::EditableNote* findNoteAt (juce::Point<int> position) const;
     [[nodiscard]] NoteDrag::Mode modeAt (const services::EditableNote& note, juce::Point<int> position) const;
@@ -113,6 +127,7 @@ private:
 
     services::TimelineService& timeline;
     NoteEditing editing;
+    std::vector<GhostNote> ghostNotes;
     NoteGridBackground background;
     services::KeyPointInfo key;
     ChordChoice chordChoice;

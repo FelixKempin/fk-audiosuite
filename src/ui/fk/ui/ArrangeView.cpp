@@ -927,6 +927,16 @@ void ArrangeView::addFolderRow (services::FolderHandle& folder, int depth)
         repaint();
         reorderTrack (*handle, target); // kann diese Zeile neu aufbauen: zuletzt
     };
+    row.header->onEditMidiRequested = [this, handle = &folder]
+    {
+        if (onOpenFolderMidi)
+            onOpenFolderMidi (handle);
+    };
+    row.header->onEffectsEnabledRequested = [this, handle = &folder] (bool enabled)
+    {
+        if (onEffectsEnabledRequested)
+            onEffectsEnabledRequested (tracks.getTracksInFolder (*handle), enabled);
+    };
     row.header->onError = [this] (const juce::String& message)
     {
         if (onError)
@@ -1012,6 +1022,11 @@ void ArrangeView::rebuildRows()
         {
             if (onError)
                 onError (message);
+        };
+        row.header->onEffectsEnabledRequested = [this, track] (bool enabled)
+        {
+            if (onEffectsEnabledRequested)
+                onEffectsEnabledRequested ({ track }, enabled);
         };
         row.header->setAutomationShown (row.automationShown);
         row.lane->onSelected = [this, track] { selectTrack (track); };
@@ -1419,6 +1434,27 @@ void ArrangeView::selectTrack (services::TrackHandle* track)
         onTrackSelected (selectedTrack);
 }
 
+void ArrangeView::revealTrack (services::TrackHandle* track)
+{
+    // Nur rollen, wenn die Zeile nicht ganz zu sehen ist.
+    for (const auto& row : rows)
+    {
+        if (row.track != track || row.header == nullptr)
+            continue;
+
+        const auto bounds = row.header->getBounds();
+        const int top = viewport.getViewPositionY();
+        const int visibleHeight = viewport.getMaximumVisibleHeight();
+
+        if (bounds.getY() < top)
+            viewport.setViewPosition (viewport.getViewPositionX(), bounds.getY());
+        else if (bounds.getBottom() > top + visibleHeight)
+            viewport.setViewPosition (viewport.getViewPositionX(), juce::jmax (0, bounds.getBottom() - visibleHeight));
+
+        return;
+    }
+}
+
 void ArrangeView::setAutomationShown (services::TrackHandle* track, bool shown)
 {
     if (shown)
@@ -1499,6 +1535,14 @@ int ArrangeView::getRowHeight (services::TrackHandle& track) const
 
 void ArrangeView::layoutRows()
 {
+    if (const int globalHeight = getTrackHeight(); globalHeight != reportedTrackHeight)
+    {
+        reportedTrackHeight = globalHeight;
+
+        if (onTrackHeightChanged)
+            onTrackHeightChanged (globalHeight);
+    }
+
     const auto width = juce::jmax (viewport.getMaximumVisibleWidth(), 1);
     const auto trackRowHeight = [this] (const TrackRow& row)
     {

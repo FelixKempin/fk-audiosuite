@@ -1,4 +1,5 @@
 #include "fk/services/ExpressionMapService.h"
+
 #include "fk/plugins/i18n/Text.h"
 
 namespace fk::services
@@ -63,6 +64,71 @@ engine::ExpressionMap ExpressionMapService::orchestraStrings()
                     });
 }
 
+engine::ExpressionMap ExpressionMapService::orchestraWoodwinds()
+{
+    // Kanäle wie in FK Orchestra (content/orchestra/articulations/articulations_woodwinds.json).
+    return makeMap (orchestraWoodwindsId,
+                    NEEDS_TRANS ("FK Orchestra woodwinds (channels)"),
+                    {
+                        { "normal", NEEDS_TRANS ("Normal"), "", 1, -1 },
+                        { "legato", NEEDS_TRANS ("Legato"), "leg", 2, -1 },
+                        { "stacc", NEEDS_TRANS ("Staccato"), "\xc2\xb7", 3, -1 },
+                        { "staccatissimo", NEEDS_TRANS ("Staccatissimo"), "\xe2\x96\xbe", 4, -1 },
+                        { "doubleTongue", NEEDS_TRANS ("Double tongue"), "d.t.", 5, -1 },
+                        { "tripleTongue", NEEDS_TRANS ("Triple tongue"), "t.t.", 6, -1 },
+                        { "tenuto", NEEDS_TRANS ("Tenuto"), "\xe2\x80\x93", 7, -1 },
+                        { "accent", NEEDS_TRANS ("Accent"), ">", 8, -1 },
+                        { "marcato", NEEDS_TRANS ("Marcato"), "^", 9, -1 },
+                        { "sfz", NEEDS_TRANS ("Sforzando"), "sfz", 10, -1 },
+                        { "trillHalf", NEEDS_TRANS ("Trill 1/2"), "tr\xc2\xbd", 11, -1 },
+                        { "trillWhole", NEEDS_TRANS ("Trill 1"), "tr", 12, -1 },
+                        { "flutterTongue", NEEDS_TRANS ("Flutter-tongue"), "flz", 13, -1 },
+                        { "glissando", NEEDS_TRANS ("Glissando"), "gliss", 14, -1 },
+                    });
+}
+
+engine::ExpressionMap ExpressionMapService::orchestraBrass()
+{
+    // Kanäle wie in FK Orchestra (articulations_brass.json); Akzent und Sforzando liegen anders als beim Holz.
+    return makeMap (orchestraBrassId,
+                    NEEDS_TRANS ("FK Orchestra brass (channels)"),
+                    {
+                        { "normal", NEEDS_TRANS ("Normal"), "", 1, -1 },
+                        { "legato", NEEDS_TRANS ("Legato"), "leg", 2, -1 },
+                        { "stacc", NEEDS_TRANS ("Staccato"), "\xc2\xb7", 3, -1 },
+                        { "staccatissimo", NEEDS_TRANS ("Staccatissimo"), "\xe2\x96\xbe", 4, -1 },
+                        { "doubleTongue", NEEDS_TRANS ("Double tongue"), "d.t.", 5, -1 },
+                        { "tenuto", NEEDS_TRANS ("Tenuto"), "\xe2\x80\x93", 6, -1 },
+                        { "accent", NEEDS_TRANS ("Accent"), ">", 7, -1 },
+                        { "marcato", NEEDS_TRANS ("Marcato"), "^", 8, -1 },
+                        { "sfz", NEEDS_TRANS ("Sforzando"), "sfz", 9, -1 },
+                        { "sforzandoCrescendo", NEEDS_TRANS ("Sforzando-crescendo"), "sfz<", 10, -1 },
+                        { "trillHalf", NEEDS_TRANS ("Trill 1/2"), "tr\xc2\xbd", 11, -1 },
+                        { "lipTrill", NEEDS_TRANS ("Lip trill"), "lip", 12, -1 },
+                        { "flutterTongue", NEEDS_TRANS ("Flutter-tongue"), "flz", 13, -1 },
+                        { "fall", NEEDS_TRANS ("Fall"), "fall", 14, -1 },
+                        { "stopped", NEEDS_TRANS ("Stopped"), "+", 15, -1 },
+                        { "straightMute", NEEDS_TRANS ("Straight mute"), "mute", 16, -1 },
+                    });
+}
+
+engine::ExpressionMap ExpressionMapService::orchestraTimpani()
+{
+    return makeMap (orchestraTimpaniId,
+                    NEEDS_TRANS ("FK Orchestra timpani (channels)"),
+                    {
+                        { "normal", NEEDS_TRANS ("Single stroke"), "", 1, -1 },
+                        { "roll", NEEDS_TRANS ("Roll"), "roll", 2, -1 },
+                        { "accent", NEEDS_TRANS ("Accent"), ">", 3, -1 },
+                        { "muted", NEEDS_TRANS ("Muted"), "mute", 4, -1 },
+                        { "flam", NEEDS_TRANS ("Flam"), "flam", 5, -1 },
+                        { "center", NEEDS_TRANS ("Center"), "ctr", 6, -1 },
+                        { "damped", NEEDS_TRANS ("Damped"), "damp", 7, -1 },
+                        { "woodMallets", NEEDS_TRANS ("Wood mallets"), "wood", 8, -1 },
+                        { "pedalGlissando", NEEDS_TRANS ("Pedal glissando"), "gliss", 9, -1 },
+                    });
+}
+
 engine::ExpressionMap ExpressionMapService::genericKeyswitches()
 {
     // Übliche Belegung vieler Sample-Libraries: Keyswitches ab C0 (Note 24, Mitte C = C3).
@@ -83,7 +149,9 @@ engine::ExpressionMap ExpressionMapService::genericKeyswitches()
 
 std::vector<engine::ExpressionMap> ExpressionMapService::getMaps() const
 {
-    std::vector<engine::ExpressionMap> maps { orchestraStrings(), genericKeyswitches() };
+    std::vector<engine::ExpressionMap> maps {
+        orchestraStrings(), orchestraWoodwinds(), orchestraBrass(), orchestraTimpani(), genericKeyswitches()
+    };
 
     for (const auto& file : userFolder.findChildFiles (juce::File::findFiles, false, "*.json"))
         if (auto map = engine::ExpressionMap::fromJson (file.loadFileAsString()))
@@ -154,15 +222,19 @@ core::Result<engine::ExpressionMap> ExpressionMapService::importMap (const juce:
     auto map = engine::ExpressionMap::fromJson (file.loadFileAsString());
 
     if (! map || map->articulations.empty())
-        return core::fail (core::ErrorCode::invalidArgument,
-                           TRANS ("Not a valid articulation list (articulations with id, name and output expected).").toStdString());
+        return core::fail (
+            core::ErrorCode::invalidArgument,
+            TRANS ("Not a valid articulation list (articulations with id, name and output expected).").toStdString());
 
     userFolder.createDirectory();
     const auto target =
         userFolder.getNonexistentChildFile (juce::File::createLegalFileName (map->name), ".json", false);
 
     if (! target.replaceWithText (map->toJson()))
-        return core::fail (core::ErrorCode::ioError, plugins::i18n::format (TRANS ("Could not save the map: {path}"), { { "path", target.getFullPathName() } }).toStdString());
+        return core::fail (
+            core::ErrorCode::ioError,
+            plugins::i18n::format (TRANS ("Could not save the map: {path}"), { { "path", target.getFullPathName() } })
+                .toStdString());
 
     map->id = "user:" + target.getFileNameWithoutExtension();
     return *map;
@@ -176,7 +248,10 @@ core::Result<void> ExpressionMapService::exportMap (const juce::String& mapId, c
         return core::fail (core::ErrorCode::notFound, TRANS ("Expression map not found.").toStdString());
 
     if (! file.replaceWithText (map->toJson()))
-        return core::fail (core::ErrorCode::ioError, plugins::i18n::format (TRANS ("File is not writable: {path}"), { { "path", file.getFullPathName() } }).toStdString());
+        return core::fail (
+            core::ErrorCode::ioError,
+            plugins::i18n::format (TRANS ("File is not writable: {path}"), { { "path", file.getFullPathName() } })
+                .toStdString());
 
     return {};
 }

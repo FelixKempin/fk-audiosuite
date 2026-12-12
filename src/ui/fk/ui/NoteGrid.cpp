@@ -142,6 +142,7 @@ void NoteGrid::paintOverChildren (juce::Graphics& g)
     if (! editing.getClip().has_value())
         return;
 
+    paintGhostNotes (g);
     paintNotes (g);
 
     if (playheadBeats.has_value())
@@ -182,6 +183,32 @@ void NoteGrid::updateBackground()
                             clip.has_value() ? clip->lengthBeats : 0.0 });
 }
 
+void NoteGrid::setGhostNotes (std::vector<GhostNote> notes)
+{
+    ghostNotes = std::move (notes);
+    repaint();
+}
+
+void NoteGrid::paintGhostNotes (juce::Graphics& g) const
+{
+    const auto visible = g.getClipBounds();
+
+    for (const auto& ghost : ghostNotes)
+    {
+        services::EditableNote note;
+        note.noteNumber = ghost.noteNumber;
+        note.startBeats = ghost.startBeats;
+        note.lengthBeats = ghost.lengthBeats;
+        const auto rect = rectForNote (note);
+
+        if (! rect.intersects (visible))
+            continue;
+
+        g.setColour (ghost.colour.withAlpha (0.5f));
+        g.fillRoundedRectangle (rect.toFloat().reduced (0.5f), 2.0f);
+    }
+}
+
 void NoteGrid::paintNotes (juce::Graphics& g) const
 {
     const auto paintNote = [&g, this] (const services::EditableNote& note, bool isSelected, float opacity)
@@ -197,8 +224,9 @@ void NoteGrid::paintNotes (juce::Graphics& g) const
         if (note.articulation.isNotEmpty() && rect.getWidth() > 8.0f)
         {
             const auto found = articulationSymbols.find (note.articulation);
-            const auto symbol = found != articulationSymbols.end() && found->second.isNotEmpty() ? found->second
-                                                                                                 : note.articulation.substring (0, 3);
+            const auto symbol = found != articulationSymbols.end() && found->second.isNotEmpty()
+                                    ? found->second
+                                    : note.articulation.substring (0, 3);
             g.setColour (theme::textPrimary.withAlpha (opacity));
             g.setFont (juce::FontOptions (std::min (rect.getHeight() - 1.0f, 11.0f), juce::Font::bold));
             g.drawText (symbol, rect.reduced (2.0f, 0.0f), juce::Justification::centredLeft, true);

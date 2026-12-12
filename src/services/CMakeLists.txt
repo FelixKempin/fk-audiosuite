@@ -32,6 +32,7 @@ add_library(fk_services STATIC
   fk/services/ProjectSettingsService.h
   fk/services/ProjectSettingsService.cpp
   fk/services/TemplateService.h
+  fk/services/FactoryTemplates.cpp
   fk/services/TemplateService.cpp
   fk/services/DiagnosticsService.h
   fk/services/DiagnosticsService.cpp
@@ -106,6 +107,7 @@ fk_set_warnings_for_sources(fk_services
   fk/services/UpdateService.cpp
   fk/services/BundledPlugins.cpp
   fk/services/ProjectSettingsService.cpp
+  fk/services/FactoryTemplates.cpp
   fk/services/TemplateService.cpp
   fk/services/DiagnosticsService.cpp
   fk/services/MarkerService.cpp

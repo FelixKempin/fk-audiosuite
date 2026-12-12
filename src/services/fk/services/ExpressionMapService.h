@@ -11,7 +11,7 @@
 namespace fk::services
 {
 
-/// Expression Maps (Cubase: Expression Maps): mitgelieferte (FK Orchestra Streicher über Kanäle,
+/// Expression Maps (Cubase: Expression Maps): mitgelieferte (FK Orchestra Streicher, Holz, Blech und Pauke über Kanäle,
 /// Keyswitches ab C0 für fremde Libraries) und eigene als JSON im Ordner userFolder. Einer Spur
 /// zugeordnet wird eine Kopie der Map (sie reist mit dem Projekt); die Wiedergabe setzt die
 /// Spielweisen der Noten danach um (fk::engine::createSequenceWithArticulations).
@@ -19,6 +19,9 @@ class ExpressionMapService final
 {
 public:
     static constexpr auto orchestraStringsId = "fk-orchestra-strings";
+    static constexpr auto orchestraWoodwindsId = "fk-orchestra-woodwinds";
+    static constexpr auto orchestraBrassId = "fk-orchestra-brass";
+    static constexpr auto orchestraTimpaniId = "fk-orchestra-timpani";
     static constexpr auto keyswitchesId = "keyswitch-c0";
 
     ExpressionMapService (ProjectService& projectService, TrackService& trackService, juce::File userFolder);
@@ -40,6 +43,9 @@ public:
 
 private:
     [[nodiscard]] static engine::ExpressionMap orchestraStrings();
+    [[nodiscard]] static engine::ExpressionMap orchestraWoodwinds();
+    [[nodiscard]] static engine::ExpressionMap orchestraBrass();
+    [[nodiscard]] static engine::ExpressionMap orchestraTimpani();
     [[nodiscard]] static engine::ExpressionMap genericKeyswitches();
 
     ProjectService& projectService;

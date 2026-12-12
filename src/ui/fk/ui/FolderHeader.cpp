@@ -18,10 +18,16 @@ FolderHeader::FolderHeader (services::TrackService& trackService, services::Fold
     : tracks (trackService)
     , folder (folderTrack)
     , collapseButton (Icon::expanded, TRANS ("Collapse folder"))
+    , editMidiButton (Icon::keyEditor, TRANS ("Edit all MIDI tracks of the folder in the Key Editor (as layers)"))
     , muteButton ("M")
     , soloButton ("S")
 {
     collapseButton.onClick = [this] { tracks.setFolderCollapsed (folder, ! info.collapsed); };
+    editMidiButton.onClick = [this]
+    {
+        if (onEditMidiRequested)
+            onEditMidiRequested();
+    };
 
     nameLabel.setEditable (false, true, false);
     nameLabel.setFont (juce::FontOptions (13.0f, juce::Font::bold));
@@ -38,8 +44,8 @@ FolderHeader::FolderHeader (services::TrackService& trackService, services::Fold
     soloButton.setTooltip (TRANS ("Solo all tracks in the folder"));
     soloButton.onClick = [this] { tracks.setFolderSolo (folder, soloButton.getToggleState()); };
 
-    for (auto* component :
-         std::initializer_list<juce::Component*> { &collapseButton, &nameLabel, &muteButton, &soloButton })
+    for (auto* component : std::initializer_list<juce::Component*> {
+             &collapseButton, &nameLabel, &editMidiButton, &muteButton, &soloButton })
         addAndMakeVisible (component);
 
     addMouseListener (this, true);
@@ -58,11 +64,12 @@ void FolderHeader::refresh()
     muteButton.setToggleState (info.muted, juce::dontSendNotification);
     soloButton.setToggleState (info.solo, juce::dontSendNotification);
     collapseButton.setIcon (info.collapsed ? Icon::collapsed : Icon::expanded);
-    collapseButton.setTooltip (info.collapsed
-                                   ? plugins::i18n::format (
-                                         TRANS ("Expand folder ({tracks})"),
-                                         { { "tracks", plugins::i18n::plural (info.numTracks, "{count} track", "{count} tracks") } })
-                                   : TRANS ("Collapse folder"));
+    collapseButton.setTooltip (
+        info.collapsed
+            ? plugins::i18n::format (
+                  TRANS ("Expand folder ({tracks})"),
+                  { { "tracks", plugins::i18n::plural (info.numTracks, "{count} track", "{count} tracks") } })
+            : TRANS ("Collapse folder"));
     repaint();
 }
 
@@ -85,6 +92,8 @@ void FolderHeader::resized()
     soloButton.setBounds (area.removeFromRight (26).reduced (0, 2));
     area.removeFromRight (theme::spacingSmall);
     muteButton.setBounds (area.removeFromRight (26).reduced (0, 2));
+    area.removeFromRight (theme::spacingSmall);
+    editMidiButton.setBounds (area.removeFromRight (26).reduced (0, 2));
     nameLabel.setBounds (area);
 }
 
@@ -144,6 +153,8 @@ void FolderHeader::showContextMenu()
         dissolve,
         removeAll,
         customColour,
+        bypassEffects,
+        enableEffects,
         colourBase = 100
     };
 
@@ -151,7 +162,8 @@ void FolderHeader::showContextMenu()
 
     for (std::size_t i = 0; i < services::trackPalette().size(); ++i)
     {
-        juce::PopupMenu::Item item (plugins::i18n::format (TRANS ("Color {number}"), { { "number", juce::String (i + 1) } }));
+        juce::PopupMenu::Item item (
+            plugins::i18n::format (TRANS ("Color {number}"), { { "number", juce::String (i + 1) } }));
         item.itemID = colourBase + static_cast<int> (i);
         auto swatch = std::make_unique<juce::DrawableRectangle>();
         swatch->setRectangle (juce::Parallelogram<float> (juce::Rectangle<float> (0.0f, 0.0f, 16.0f, 16.0f)));
@@ -168,6 +180,9 @@ void FolderHeader::showContextMenu()
     menu.addItem (rename, TRANS ("Rename"));
     menu.addSubMenu (TRANS ("Color"), colours);
     menu.addItem (toggle, info.collapsed ? TRANS ("Expand") : TRANS ("Collapse"));
+    menu.addSeparator();
+    menu.addItem (bypassEffects, TRANS ("Bypass all effects in the folder"));
+    menu.addItem (enableEffects, TRANS ("Enable all effects in the folder"));
     menu.addSeparator();
     menu.addItem (moveUp, TRANS ("Move up"));
     menu.addItem (moveDown, TRANS ("Move down"));
@@ -200,6 +215,11 @@ void FolderHeader::showContextMenu()
                             {
                                 case rename:
                                     safeThis->nameLabel.showEditor();
+                                    break;
+                                case bypassEffects:
+                                case enableEffects:
+                                    if (safeThis->onEffectsEnabledRequested)
+                                        safeThis->onEffectsEnabledRequested (chosen == enableEffects);
                                     break;
                                 case customColour:
                                     ColourPicker::show (safeThis->getScreenBounds(),
@@ -248,37 +268,126 @@ void FolderLane::setMapping (TimeMapping newMapping)
 
 void FolderLane::refresh()
 {
-    blocks.clear();
+    midiClips.clear();
+    notes.clear();
+    audioRows.clear();
+    lowestPitch = 127;
+    highestPitch = 0;
     folderColour = tracks.getFolderInfo (folder).colour;
 
     for (auto* track : tracks.getTracksInFolder (folder))
     {
         const auto colour = tracks.getTrackInfo (*track).colour;
+        std::vector<Block> audioClips;
 
         for (const auto& clip : tracks.getClips (*track))
-            blocks.push_back ({ clip.startSeconds, clip.startSeconds + clip.lengthSeconds, colour });
+        {
+            const Block block { clip.startSeconds, clip.startSeconds + clip.lengthSeconds, colour };
+
+            if (! clip.isMidi)
+            {
+                audioClips.push_back (block);
+                continue;
+            }
+
+            midiClips.push_back (block);
+
+            for (const auto& note : clip.notes)
+            {
+                notes.push_back (
+                    { note.startSeconds, note.startSeconds + note.lengthSeconds, note.noteNumber, colour });
+                lowestPitch = juce::jmin (lowestPitch, note.noteNumber);
+                highestPitch = juce::jmax (highestPitch, note.noteNumber);
+            }
+        }
+
+        if (! audioClips.empty())
+            audioRows.push_back (std::move (audioClips));
     }
 
     repaint();
+}
+
+void FolderLane::paintMidiBand (juce::Graphics& g, juce::Rectangle<float> area) const
+{
+    const auto width = static_cast<float> (getWidth());
+
+    for (const auto& clip : midiClips)
+    {
+        const auto x1 = static_cast<float> (mapping.secondsToX (clip.start));
+        const auto x2 = static_cast<float> (mapping.secondsToX (clip.end));
+
+        if (x2 < 0.0f || x1 > width)
+            continue;
+
+        g.setColour (clip.colour.withAlpha (0.10f));
+        g.fillRect (juce::Rectangle<float> (x1, area.getY(), juce::jmax (1.0f, x2 - x1), area.getHeight()));
+    }
+
+    // Alle Spuren teilen sich einen Tonraum: Man sieht, wer oben und wer unten spielt.
+    const int range = juce::jmax (12, highestPitch - lowestPitch + 1);
+    const float noteHeight = juce::jlimit (1.0f, 3.0f, area.getHeight() / static_cast<float> (range));
+
+    for (const auto& note : notes)
+    {
+        const auto x1 = static_cast<float> (mapping.secondsToX (note.start));
+        const auto x2 = static_cast<float> (mapping.secondsToX (note.end));
+
+        if (x2 < 0.0f || x1 > width)
+            continue;
+
+        const float relative = static_cast<float> (note.pitch - lowestPitch) / static_cast<float> (range);
+        const float y = area.getBottom() - noteHeight - relative * (area.getHeight() - noteHeight);
+        g.setColour (note.colour.withAlpha (0.85f));
+        g.fillRect (juce::Rectangle<float> (x1, y, juce::jmax (1.0f, x2 - x1), noteHeight));
+    }
+}
+
+void FolderLane::paintAudioRows (juce::Graphics& g, juce::Rectangle<float> area) const
+{
+    const auto width = static_cast<float> (getWidth());
+    const float rowHeight = area.getHeight() / static_cast<float> (audioRows.size());
+    const float gap = rowHeight >= 4.0f ? 1.0f : 0.0f;
+    float y = area.getY();
+
+    for (const auto& row : audioRows)
+    {
+        for (const auto& block : row)
+        {
+            const auto x1 = static_cast<float> (mapping.secondsToX (block.start));
+            const auto x2 = static_cast<float> (mapping.secondsToX (block.end));
+
+            if (x2 < 0.0f || x1 > width)
+                continue;
+
+            g.setColour (block.colour.withAlpha (0.55f));
+            g.fillRect (juce::Rectangle<float> (x1, y, juce::jmax (1.0f, x2 - x1), juce::jmax (1.0f, rowHeight - gap)));
+        }
+
+        y += rowHeight;
+    }
 }
 
 void FolderLane::paint (juce::Graphics& g)
 {
     g.fillAll (theme::backgroundPanel);
 
-    const auto area = getLocalBounds().reduced (0, 6).toFloat();
+    auto area = getLocalBounds().reduced (0, 3).toFloat();
+    const bool hasMidi = ! midiClips.empty();
+    const bool hasAudio = ! audioRows.empty();
 
-    for (const auto& block : blocks)
+    if (hasMidi && hasAudio)
     {
-        const auto x1 = static_cast<float> (mapping.secondsToX (block.start));
-        const auto x2 = static_cast<float> (mapping.secondsToX (block.end));
-
-        if (x2 < 0.0f || x1 > static_cast<float> (getWidth()))
-            continue;
-
-        g.setColour (block.colour.withAlpha (0.45f));
-        g.fillRect (juce::Rectangle<float> (x1, area.getY(), juce::jmax (1.0f, x2 - x1), area.getHeight()));
+        // MIDI oben, Audio darunter; das MIDI-Band behält mindestens die Hälfte, damit Noten lesbar bleiben.
+        const float audioShare = juce::jmin (0.5f, 0.15f * static_cast<float> (audioRows.size()));
+        paintAudioRows (g, area.removeFromBottom (area.getHeight() * audioShare));
+        area.removeFromBottom (1.0f);
     }
+
+    if (hasMidi)
+        paintMidiBand (g, area);
+    else if (hasAudio)
+        paintAudioRows (g, area);
 
     g.setColour (theme::borderSubtle);
     g.drawHorizontalLine (getHeight() - 1, 0.0f, static_cast<float> (getWidth()));

@@ -142,6 +142,12 @@ void MixConsole::rebuildStrips()
         auto strip =
             std::make_unique<ChannelStrip> (tracks, mixer, plugins, sends, *track, tracks.getTrackInfo (*track).colour);
         strip->onOpenInsertEditor = [this] (const juce::String& insertId) { openInsertEditor (insertId); };
+        strip->onSelected = [this, track]
+        {
+            if (onTrackSelected)
+                onTrackSelected (track);
+        };
+        strip->setSelected (track == selectedTrack);
         strip->onError = [this] (const juce::String& message)
         {
             if (onError)
@@ -154,6 +160,30 @@ void MixConsole::rebuildStrips()
     masterSlider.setValue (juce::jlimit (minVolumeDb, maxVolumeDb, static_cast<double> (mixer.getMasterVolumeDb())),
                            juce::dontSendNotification);
     layoutStrips();
+}
+
+void MixConsole::setSelectedTrack (services::TrackHandle* track)
+{
+    selectedTrack = track;
+
+    for (auto& strip : strips)
+    {
+        const bool isSelected = &strip->getTrack() == track;
+        strip->setSelected (isSelected);
+
+        if (! isSelected)
+            continue;
+
+        // Kanalzug ins Bild rollen, wenn er nicht ganz zu sehen ist.
+        const auto bounds = strip->getBounds();
+        const int left = viewport.getViewPositionX();
+        const int visibleWidth = viewport.getMaximumVisibleWidth();
+
+        if (bounds.getX() < left)
+            viewport.setViewPosition (bounds.getX(), 0);
+        else if (bounds.getRight() > left + visibleWidth)
+            viewport.setViewPosition (juce::jmax (0, bounds.getRight() - visibleWidth), 0);
+    }
 }
 
 void MixConsole::refreshStrips()

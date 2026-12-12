@@ -43,6 +43,9 @@ public:
     std::function<void (int screenY)> onReorderDrag;
     std::function<void (int screenY)> onReorderDrop;
 
+    /// Kontextmenü: alle Effekte (Inserts) der Spur umgehen (false) oder wieder einschalten (true).
+    std::function<void (bool enabled)> onEffectsEnabledRequested;
+
     /// Abgelehnte Aktion (z. B. gebackene Spur duplizieren), als Hinweis anzeigen.
     std::function<void (const juce::String& message)> onError;
 

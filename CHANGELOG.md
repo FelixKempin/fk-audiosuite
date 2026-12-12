@@ -1,5 +1,52 @@
 # Changelog
 
+## Unveröffentlicht
+
+- **Mixer wählt die Spur aus:** Ein Klick in einen Kanalzug der MixConsole (auch auf Fader oder Knopf) wählt die
+  Spur im Arrangement aus und rollt sie ins Bild; der Inspector folgt. Umgekehrt ist der Kanalzug der ausgewählten
+  Spur umrandet und rollt in der MixConsole ins Bild.
+- **Alle Effekte auf einmal umgehen:** Knopf **FX** im Kanalzug (leuchtet, solange ein Insert arbeitet), dazu
+  **Alle Effekte umgehen / einschalten** im Kontextmenü des Spurkopfs und, für alle Spuren eines Ordners samt
+  Unterordnern, im Kontextmenü des Ordners. Instrumente bleiben an, gebackene Inserts unverändert; ein Undo-Schritt.
+- **Regler für die Spurhöhe:** zwischen den Knöpfen Spuren kleiner/größer in der Werkzeugleiste, stufenlos von 56
+  bis 240 Pixel (bisher höchstens 160).
+- **Ordner im Key Editor:** Der Klaviatur-Knopf im Ordnerkopf öffnet alle MIDI-Clips des Ordners als Layer. Das
+  Feld **Layer** wählt die Spur, die bearbeitet wird; die Noten der anderen stehen halb durchsichtig in ihrer
+  Spurfarbe dahinter.
+- **Ordnerzeile zeigt den Inhalt:** MIDI-Spuren liegen als Noten übereinander (Farbe = Spur, Höhe = Tonhöhe),
+  Audiospuren darunter als schmale Zeilen untereinander. So bleibt auch ein zugeklappter Ordner lesbar.
+- **Startpunkte für neue Projekte:** **Neu** bietet **Orchester (Tutti)**, **Streichorchester**, **Band** und
+  **Singer-Songwriter** an. Sie werden beim Anlegen mit den installierten Plugins aufgebaut (FK Orchestra, FK Drums,
+  FK Rig, FK Grand): Ordner und Bus je Sektion, Panorama nach Sitzordnung, Expression Maps, Dopplungen für Gitarren
+  und Gesang, Hall und Delay über Sends. `--write-factory-templates <Ordner>` schreibt sie als Vorlagendateien.
+- **Expression Maps für FK Orchestra:** zu den Streichern kommen Holzbläser, Blechbläser und Pauken.
+- **Spurhöhe je Spur:** Die Unterkante eines Spurkopfs lässt sich ziehen; die Spur bekommt eine
+  eigene Höhe (56 bis 400 Pixel), ein Doppelklick auf die Kante nimmt sie zurück. Genauso lässt
+  sich die Tempolage der Signaturspur an der Unterkante höher ziehen (bis 240 Pixel), damit
+  Tempoverläufe genauer zu zeichnen sind.
+- **Höhe aller Spuren:** Neben den Buttons „Spuren kleiner/größer“ jetzt auch Shift+G / Shift+H,
+  Alt+Mausrad und Ansicht › Spurhöhe (alle Spuren) mit Klein, Mittel, Groß. Das setzt eigene
+  Höhen einzelner Spuren zurück. Alle Höhen werden mit dem Projekt gespeichert (bisher nach jedem
+  Start wieder 72 Pixel); ältere Programmversionen ignorieren die Angaben.
+- **Spurfarben frei wählbar:** Im Farbmenü von Spur und Ordner öffnet „Eigene Farbe...“ eine
+  Farbwahl (Farbfeld, Regler, Hex-Wert); „Übernehmen“ setzt die Farbe als einen Undo-Schritt.
+  Das Farbmenü des Ordners hakt die aktuelle Farbe jetzt ab wie das der Spur.
+- **Tempopunkte auswählen und bearbeiten:** Ein Klick wählt einen Tempopunkt der Signaturspur aus
+  (heller Ring). Entf entfernt ihn, Enter öffnet ein Zahlenfeld für das Tempo, Pfeil hoch/runter
+  ändert es um 1 BPM (mit Shift um 0,1). Der Rechtsklick auf einen Tempopunkt öffnet jetzt ein
+  Menü (Tempo einstellen, Rampe, Entfernen), statt ihn sofort zu löschen. Der erste Punkt bleibt;
+  der Versuch, ihn zu entfernen, wird gemeldet. Ziehen und Doppelklick wie bisher.
+- **Loop-Bereich entfernen:** Rechtsklick auf den Loop-Bereich im Lineal entfernt ihn (auch
+  Transport › Loop-Bereich entfernen, als Tastaturbefehl belegbar). Ohne Loop-Bereich bleibt Loop
+  aus: Der Loop-Button und die Taste sagen dann, dass erst ein Bereich im Lineal zu ziehen ist,
+  statt dass die Wiedergabe mit einer Warnung stehen bleibt. Punch geht mit dem Bereich aus.
+  Projekte, die „Loop an“ ohne Bereich gespeichert haben, öffnen mit Loop aus. Die Taste für
+  Loop schaltet Punch jetzt ab wie der Button.
+- **Key Editor: Noten duplizieren.** Strg+D oder der neue Button in der Werkzeugleiste des Editors
+  kopiert die ausgewählten Noten direkt hinter die Auswahl (am nächsten Rasterschritt); die Kopien
+  sind danach ausgewählt, sodass sich ein Muster durch Wiederholen fortsetzen lässt. Kopien, auch
+  die mit Alt+Ziehen, behalten jetzt die Spielweise ihrer Vorlage.
+
 ## 0.8.1 beta (2026-12-05)
 
 - **Neues App-Icon:** Die FK Audio Suite trägt jetzt das Markenlogo statt des Platzhalters: unter Windows .exe,
@@ -135,32 +182,6 @@
   gespeicherten Zustand standen, und kann neu hinzugekommene so setzen, dass alte Projekte klingen
   wie zuvor.
 
-- **Spurhöhe je Spur:** Die Unterkante eines Spurkopfs lässt sich ziehen; die Spur bekommt eine
-  eigene Höhe (56 bis 400 Pixel), ein Doppelklick auf die Kante nimmt sie zurück. Genauso lässt
-  sich die Tempolage der Signaturspur an der Unterkante höher ziehen (bis 240 Pixel), damit
-  Tempoverläufe genauer zu zeichnen sind.
-- **Höhe aller Spuren:** Neben den Buttons „Spuren kleiner/größer“ jetzt auch Shift+G / Shift+H,
-  Alt+Mausrad und Ansicht › Spurhöhe (alle Spuren) mit Klein, Mittel, Groß. Das setzt eigene
-  Höhen einzelner Spuren zurück. Alle Höhen werden mit dem Projekt gespeichert (bisher nach jedem
-  Start wieder 72 Pixel); ältere Programmversionen ignorieren die Angaben.
-- **Spurfarben frei wählbar:** Im Farbmenü von Spur und Ordner öffnet „Eigene Farbe...“ eine
-  Farbwahl (Farbfeld, Regler, Hex-Wert); „Übernehmen“ setzt die Farbe als einen Undo-Schritt.
-  Das Farbmenü des Ordners hakt die aktuelle Farbe jetzt ab wie das der Spur.
-- **Tempopunkte auswählen und bearbeiten:** Ein Klick wählt einen Tempopunkt der Signaturspur aus
-  (heller Ring). Entf entfernt ihn, Enter öffnet ein Zahlenfeld für das Tempo, Pfeil hoch/runter
-  ändert es um 1 BPM (mit Shift um 0,1). Der Rechtsklick auf einen Tempopunkt öffnet jetzt ein
-  Menü (Tempo einstellen, Rampe, Entfernen), statt ihn sofort zu löschen. Der erste Punkt bleibt;
-  der Versuch, ihn zu entfernen, wird gemeldet. Ziehen und Doppelklick wie bisher.
-- **Loop-Bereich entfernen:** Rechtsklick auf den Loop-Bereich im Lineal entfernt ihn (auch
-  Transport › Loop-Bereich entfernen, als Tastaturbefehl belegbar). Ohne Loop-Bereich bleibt Loop
-  aus: Der Loop-Button und die Taste sagen dann, dass erst ein Bereich im Lineal zu ziehen ist,
-  statt dass die Wiedergabe mit einer Warnung stehen bleibt. Punch geht mit dem Bereich aus.
-  Projekte, die „Loop an“ ohne Bereich gespeichert haben, öffnen mit Loop aus. Die Taste für
-  Loop schaltet Punch jetzt ab wie der Button.
-- **Key Editor: Noten duplizieren.** Strg+D oder der neue Button in der Werkzeugleiste des Editors
-  kopiert die ausgewählten Noten direkt hinter die Auswahl (am nächsten Rasterschritt); die Kopien
-  sind danach ausgewählt, sodass sich ein Muster durch Wiederholen fortsetzen lässt. Kopien, auch
-  die mit Alt+Ziehen, behalten jetzt die Spielweise ihrer Vorlage.
 - **Startkarte:** Beim Start liegt eine Karte über dem Fenster: Logo, Version und Build, Links zur
   Website, zum Changelog und zum Quellcode, die Feedback-Adresse `report@fk-audiosuite.com` und
   darunter FK Rig, FK Grand, FK Drums und FK Wave mit Logo und Link (Deutsch oder Englisch nach der

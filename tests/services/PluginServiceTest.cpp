@@ -81,6 +81,31 @@ TEST_CASE ("PluginService: einsetzen, umgehen, entfernen", "[services][plugins]"
     REQUIRE_FALSE (unknown.has_value());
 }
 
+TEST_CASE ("PluginService: alle Effekte einer Spur auf einmal umgehen und einschalten", "[services][plugins]")
+{
+    TestEnvironment env;
+    PluginEnvironment plugins (env);
+    auto& service = plugins.pluginService;
+    auto* other = *env.trackService.createAudioTrack ("Guitar");
+    REQUIRE (service.insertPlugin (*plugins.track, plugins.idOf ("FK EQ")).has_value());
+    REQUIRE (service.insertPlugin (*plugins.track, plugins.idOf ("FK Gain")).has_value());
+    REQUIRE (service.insertPlugin (*other, plugins.idOf ("FK Gain")).has_value());
+    REQUIRE (service.hasEnabledInserts ({ plugins.track }));
+
+    REQUIRE (service.setAllInsertsEnabled ({ plugins.track }, false) == 2);
+
+    REQUIRE_FALSE (service.hasEnabledInserts ({ plugins.track }));
+    REQUIRE (service.hasEnabledInserts ({ other })); // andere Spuren bleiben unberührt
+    REQUIRE (service.setAllInsertsEnabled ({ plugins.track }, false) == 0);
+
+    // Mehrere Spuren (Ordner): alle auf einmal, ein Undo-Schritt.
+    REQUIRE (service.setAllInsertsEnabled ({ plugins.track, other }, true) == 2);
+    REQUIRE (service.setAllInsertsEnabled ({ plugins.track, other }, false) == 3);
+    env.projectService.undo();
+    REQUIRE (service.hasEnabledInserts ({ plugins.track }));
+    REQUIRE (service.hasEnabledInserts ({ other }));
+}
+
 TEST_CASE ("PluginService: Reihenfolge der Inserts bleibt, Editor ist erzeugbar", "[services][plugins]")
 {
     TestEnvironment env;

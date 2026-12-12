@@ -291,6 +291,15 @@ KeyEditor::KeyEditor (Services services)
     viewport.setScrollBarsShown (true, true);
 
     addAndMakeVisible (titleLabel);
+    layerBox.setTooltip (TRANS ("Layer: the track of the folder you are editing. The notes of the other tracks are shown half transparent"));
+    layerBox.onChange = [this]
+    {
+        const auto index = static_cast<std::size_t> (layerBox.getSelectedId() - 1);
+
+        if (index < layers.size() && layers[index].clipId != clipId)
+            setClip (layers[index].clipId);
+    };
+    addChildComponent (layerBox);
     addAndMakeVisible (gridBox);
     addAndMakeVisible (quantiseButton);
     functionsButton.onClick = [this] { showFunctionsMenu(); };
@@ -342,12 +351,54 @@ void KeyEditor::setClip (const juce::String& newClipId)
     if (stepInput != nullptr && stepInput->isActive() && stepInput->getClipId() != newClipId)
         stepInput->stop();
 
+    // Ein Clip außerhalb der Layer (Doppelklick auf einen einzelnen Clip): wieder nur dieser Clip.
+    if (std::ranges::none_of (layers, [&newClipId] (const Layer& layer) { return layer.clipId == newClipId; }))
+        layers.clear();
+
     clipId = newClipId;
     reload();
     stepInputChanged();
 
     // Beim Öffnen auf C3 scrollen, dort liegt das meiste.
     viewport.setViewPosition (0, (NoteGrid::numNotes - 1 - 72) * NoteGrid::rowHeight);
+}
+
+void KeyEditor::setLayers (std::vector<Layer> newLayers, const juce::String& activeClipId)
+{
+    layers = std::move (newLayers);
+    setClip (activeClipId);
+}
+
+void KeyEditor::refreshLayers()
+{
+    layerBox.clear (juce::dontSendNotification);
+    std::vector<NoteGrid::GhostNote> ghosts;
+
+    for (std::size_t i = 0; i < layers.size(); ++i)
+    {
+        const auto& layer = layers[i];
+        layerBox.addItem (layer.name, static_cast<int> (i) + 1);
+
+        if (layer.clipId == clipId)
+        {
+            layerBox.setSelectedId (static_cast<int> (i) + 1, juce::dontSendNotification);
+            continue;
+        }
+
+        const auto other = midiClips.getClip (layer.clipId);
+
+        if (! other)
+            continue; // Clip inzwischen gelöscht: Layer bleibt in der Liste, zeigt aber nichts
+
+        // Noten zählen ab ihrem Clip-Anfang; hier ab dem Anfang des aktiven Clips.
+        const double offsetBeats = timeline.secondsToBeats (other->startSeconds) - clipStartBeats;
+
+        for (const auto& note : other->notes)
+            ghosts.push_back ({ note.noteNumber, note.startBeats + offsetBeats, note.lengthBeats, layer.colour });
+    }
+
+    grid.setGhostNotes (std::move (ghosts));
+    layerBox.setVisible (layers.size() > 1 && clipId.isNotEmpty());
 }
 
 juce::String KeyEditor::getClipId() const
@@ -378,6 +429,12 @@ void KeyEditor::resized()
 
     titleLabel.setBounds (toolbar.removeFromLeft (200));
     toolbar.removeFromLeft (theme::spacingMedium);
+
+    if (layerBox.isVisible())
+    {
+        layerBox.setBounds (toolbar.removeFromLeft (160));
+        toolbar.removeFromLeft (theme::spacingMedium);
+    }
 
     for (auto* button : { &selectToolButton, &drawToolButton, &eraseToolButton, &previewButton })
     {
@@ -551,6 +608,7 @@ void KeyEditor::reload()
             lane->setClip (std::nullopt);
 
         titleLabel.setText ({}, juce::dontSendNotification);
+        refreshLayers();
         resized();
         return;
     }
@@ -573,6 +631,7 @@ void KeyEditor::reload()
     clipStartBeats = timeline.secondsToBeats (clip->startSeconds);
     clipLengthBeats = clip->lengthBeats;
     grid.setClip (*clip);
+    refreshLayers();
     velocityLane.setClip (*clip);
     articulationLane.setClip (*clip);
     clipTrackId = clip->trackId;

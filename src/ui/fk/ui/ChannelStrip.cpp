@@ -71,8 +71,20 @@ ChannelStrip::ChannelStrip (services::TrackService& trackService,
         if (const auto result = mixer.setPhaseInverted (track, phaseButton.getToggleState()); ! result)
             reportError (result.error());
     };
+    effectsButton.setButtonText ("FX");
+    effectsButton.setColour (juce::TextButton::buttonOnColourId, theme::accent);
+    effectsButton.setTooltip (TRANS ("All effects of this track on or bypassed (the instrument stays on)"));
+    effectsButton.onClick = [this]
+    {
+        // Leuchtet = mindestens ein Insert arbeitet: Klick umgeht alle. Sonst schaltet er alle ein.
+        plugins.setAllInsertsEnabled ({ &track }, ! plugins.hasEnabledInserts ({ &track }));
+    };
     addAndMakeVisible (trimKnob);
     addAndMakeVisible (phaseButton);
+    addAndMakeVisible (effectsButton);
+
+    // Klicks auf Regler und Knöpfe kommen hier mit an: Jeder Griff in den Kanalzug wählt die Spur aus.
+    addMouseListener (this, true);
 
     panSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     panSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
@@ -167,6 +179,8 @@ void ChannelStrip::refresh()
     phaseButton.setToggleState (mixer.isPhaseInverted (track), juce::dontSendNotification);
 
     const auto inserts = plugins.getInserts (track);
+    effectsButton.setEnabled (! inserts.empty());
+    effectsButton.setToggleState (plugins.hasEnabledInserts ({ &track }), juce::dontSendNotification);
 
     for (std::size_t i = 0; i < insertSlots.size(); ++i)
     {
@@ -219,6 +233,30 @@ void ChannelStrip::paint (juce::Graphics& g)
     g.drawVerticalLine (getWidth() - 1, 0.0f, static_cast<float> (getHeight()));
 }
 
+void ChannelStrip::paintOverChildren (juce::Graphics& g)
+{
+    if (! selected)
+        return;
+
+    g.setColour (theme::accent);
+    g.drawRect (getLocalBounds().withTrimmedRight (1), 1);
+}
+
+void ChannelStrip::setSelected (bool shouldBeSelected)
+{
+    if (selected == shouldBeSelected)
+        return;
+
+    selected = shouldBeSelected;
+    repaint();
+}
+
+void ChannelStrip::mouseDown (const juce::MouseEvent&)
+{
+    if (! selected && onSelected)
+        onSelected();
+}
+
 void ChannelStrip::resized()
 {
     constexpr int slotHeight = 20;
@@ -247,11 +285,13 @@ void ChannelStrip::resized()
     area.removeFromTop (theme::spacingSmall);
     {
         auto trimRow = area.removeFromTop (24);
-        const auto rowWidth = 24 + theme::spacingSmall + 24;
-        trimRow = trimRow.withSizeKeepingCentre (rowWidth, 24);
+        const auto rowWidth = 24 + theme::spacingSmall + 24 + theme::spacingSmall + 28;
+        trimRow = trimRow.withSizeKeepingCentre (juce::jmin (rowWidth, trimRow.getWidth()), 24);
         trimKnob.setBounds (trimRow.removeFromLeft (24));
         trimRow.removeFromLeft (theme::spacingSmall);
-        phaseButton.setBounds (trimRow);
+        phaseButton.setBounds (trimRow.removeFromLeft (24));
+        trimRow.removeFromLeft (theme::spacingSmall);
+        effectsButton.setBounds (trimRow);
     }
     area.removeFromTop (theme::spacingSmall);
     panSlider.setBounds (area.removeFromTop (panSize).withSizeKeepingCentre (panSize, panSize));

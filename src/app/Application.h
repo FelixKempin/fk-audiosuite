@@ -78,6 +78,7 @@ public:
 
 private:
     void runHeadlessPluginScan();
+    void writeFactoryTemplates();
     void runHeadlessPlaybackBenchmark (const juce::String& commandLine);
     void installBundledPlugins();
     void startLogging();

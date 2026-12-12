@@ -54,6 +54,9 @@ public:
     /// Doppelklick auf einen MIDI-Clip: im Key Editor öffnen.
     std::function<void (const juce::String& clipId)> onOpenMidiClip;
 
+    /// Button im Ordnerkopf: alle MIDI-Spuren des Ordners im Key Editor öffnen (als Layer).
+    std::function<void (services::FolderHandle* folder)> onOpenFolderMidi;
+
     /// Doppelklick auf einen Audio-Clip (Spur und Clip), für den Sample-Editor.
     std::function<void (services::TrackHandle* track, const juce::String& clipId)> onOpenAudioClip;
 
@@ -62,6 +65,10 @@ public:
 
     /// Bake-Menü im Spurkopf: backen oder lösen (das Projektfenster ruft den BakeService).
     std::function<void (services::TrackHandle* track, BakeAction action)> onBakeRequested;
+
+    /// Kontextmenü von Spurkopf oder Ordner: alle Effekte dieser Spuren umgehen (false) oder einschalten
+    /// (true). Das Projektfenster ruft den PluginService.
+    std::function<void (const std::vector<services::TrackHandle*>& tracks, bool enabled)> onEffectsEnabledRequested;
 
     /// Clip-Auswahl hat sich geändert (Buttons im Projektfenster aktivieren/deaktivieren).
     std::function<void()> onClipSelectionChanged;
@@ -89,6 +96,13 @@ public:
 
     [[nodiscard]] services::TrackHandle* getSelectedTrack() const noexcept;
 
+    /// Wählt die Spur aus (wie ein Klick in ihren Kopf); die MixConsole ruft das, wenn dort ein Kanal
+    /// angeklickt wird. nullptr hebt die Auswahl auf.
+    void selectTrack (services::TrackHandle* track);
+
+    /// Rollt die Spurliste so, dass die Zeile der Spur ganz zu sehen ist.
+    void revealTrack (services::TrackHandle* track);
+
     // Clip-Auswahl (UI_CONCEPT.md §Clip-Auswahl). Kennungen statt Zeiger: Ein Umbau der Zeilen
     // ändert die Auswahl nicht; gelöschte Clips fallen beim nächsten Umbau heraus.
     [[nodiscard]] std::vector<juce::String> getSelectedClipIds() const;
@@ -108,11 +122,15 @@ public:
     void setTrackHeight (int height);
     [[nodiscard]] int getTrackHeight() const;
     static constexpr int minTrackHeight = services::TrackService::minTrackHeight;
-    static constexpr int maxTrackHeight = 160;
+    static constexpr int maxTrackHeight = 240;
     static constexpr int smallTrackHeight = minTrackHeight;
     static constexpr int mediumTrackHeight = services::TrackService::defaultTrackHeight;
     static constexpr int largeTrackHeight = 120;
     static constexpr int trackHeightStep = 16;
+
+    /// Die Höhe aller Spuren hat sich geändert (Knopf, Mausrad, Regler, Projektwechsel): Der Regler in
+    /// der Werkzeugleiste folgt.
+    std::function<void (int height)> onTrackHeightChanged;
 
     /// Eigene Höhe einer Spur (Ziehen an der Unterkante ihres Kopfs); 0 nimmt sie zurück.
     void setRowHeight (services::TrackHandle& track, int height);
@@ -271,7 +289,6 @@ private:
 
     void rebuildRows();
     void layoutRows();
-    void selectTrack (services::TrackHandle* track);
     void pushClipSelectionToRows();
     void pruneClipSelection();
     void repaintPlayheadAt (int laneX);
@@ -325,6 +342,7 @@ private:
     std::vector<FolderRow> folderRows;
     std::vector<RowSlot> rowOrder;
     int lastPlayheadX = -1;
+    int reportedTrackHeight = 0;                ///< zuletzt über onTrackHeightChanged gemeldet
     std::optional<ReorderTarget> reorderTarget; ///< beim Ziehen einer Spur oder eines Ordners
 
     /// Lasso oder Bereich im Aufziehen (lokale Koordinaten).

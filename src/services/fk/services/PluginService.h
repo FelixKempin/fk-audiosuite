@@ -34,9 +34,9 @@ struct PluginInfo
 /// Ein eigenes Preset eines Plugins (für den Instrumenten-Browser).
 struct PluginPreset
 {
-    juce::String pluginId;   ///< Plugin, zu dem das Preset gehört (Kennung aus getAllPlugins)
+    juce::String pluginId; ///< Plugin, zu dem das Preset gehört (Kennung aus getAllPlugins)
     juce::String pluginName;
-    juce::String name;       ///< Preset-Name
+    juce::String name; ///< Preset-Name
 };
 
 /// Ein eingesetztes Plugin in einem Insert-Slot.
@@ -170,6 +170,14 @@ public:
                                                          const juce::String& sourceTrackId);
     [[nodiscard]] core::Result<void> setInsertEnabled (const juce::String& insertId, bool shouldBeEnabled);
 
+    /// Schaltet alle Inserts der genannten Spuren auf einmal ein oder aus (Bypass aller Effekte einer Spur,
+    /// eines Ordners samt Unterspuren). Instrumente bleiben an, gebackene Inserts bleiben, wie sie sind.
+    /// Ein Undo-Schritt. Liefert die Zahl der umgeschalteten Inserts.
+    int setAllInsertsEnabled (const std::vector<TrackHandle*>& tracks, bool shouldBeEnabled);
+
+    /// true, wenn auf einer der Spuren mindestens ein Insert eingeschaltet ist (für die Anzeige des Schalters).
+    [[nodiscard]] bool hasEnabledInserts (const std::vector<TrackHandle*>& tracks) const;
+
     /// Erzeugt die Bedienoberfläche des Plugins. Der Aufrufer besitzt sie und muss sie
     /// freigeben, bevor das Projekt wechselt (insertsChanged / projectChanged beachten).
     [[nodiscard]] core::Result<EditorPtr> createEditor (const juce::String& insertId);
@@ -205,9 +213,8 @@ private:
     [[nodiscard]] std::vector<PluginInfo> getAvailablePlugins (bool instruments) const;
     [[nodiscard]] std::vector<PluginInfo> collectPlugins (std::optional<bool> instruments, bool includeHidden) const;
     [[nodiscard]] juce::var loadPluginPrefs() const;
-    [[nodiscard]] core::Result<void> changePluginPref (const juce::String& pluginId,
-                                                      const juce::Identifier& property,
-                                                      const juce::var& value);
+    [[nodiscard]] core::Result<void>
+    changePluginPref (const juce::String& pluginId, const juce::Identifier& property, const juce::var& value);
     [[nodiscard]] juce::File presetFolderFor (const te::ExternalPlugin& plugin) const;
     [[nodiscard]] juce::File presetFolderFor (const juce::PluginDescription& description) const;
     [[nodiscard]] te::ExternalPlugin* findInsert (const juce::String& insertId) const;

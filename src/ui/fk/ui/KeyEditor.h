@@ -11,12 +11,11 @@
 #include "fk/services/TransportService.h"
 #include "fk/ui/ArticulationLane.h"
 #include "fk/ui/ControllerLane.h"
+#include "fk/ui/EditorRuler.h"
 #include "fk/ui/IconButton.h"
 #include "fk/ui/NoteGrid.h"
 #include "fk/ui/Tool.h"
 #include "fk/ui/VelocityLane.h"
-
-#include "fk/ui/EditorRuler.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
@@ -81,8 +80,21 @@ public:
     explicit KeyEditor (Services services);
     ~KeyEditor() override;
 
-    /// Zeigt den Clip; leere Kennung = nichts anzeigen.
+    /// Zeigt den Clip; leere Kennung = nichts anzeigen. Gehört der Clip nicht zu den Layern, entfallen sie.
     void setClip (const juce::String& clipId);
+
+    /// Ein Layer: ein MIDI-Clip einer Spur des Ordners, der im Key Editor geöffnet ist.
+    struct Layer
+    {
+        juce::String clipId;
+        juce::String name;   ///< Spurname, bei mehreren Clips der Spur mit Clip-Namen
+        juce::Colour colour; ///< Spurfarbe, für die Noten der inaktiven Layer
+    };
+
+    /// Ordner bearbeiten: alle MIDI-Clips des Ordners als Layer. Bearbeitet wird der aktive Layer
+    /// (Auswahlfeld in der Leiste); die Noten der anderen stehen halb durchsichtig dahinter.
+    void setLayers (std::vector<Layer> newLayers, const juce::String& activeClipId);
+    [[nodiscard]] const std::vector<Layer>& getLayers() const noexcept { return layers; }
     [[nodiscard]] juce::String getClipId() const;
 
     void paint (juce::Graphics& g) override;
@@ -94,6 +106,7 @@ private:
     void timerCallback() override; // Positionszeiger
     void signatureChanged() override;
     void reload();
+    void refreshLayers();
     void rebuildChordChoices();
     void insertChord();
     void showFunctionsMenu();
@@ -123,20 +136,22 @@ private:
     services::KeyPointInfo currentKey;
 
     juce::Label titleLabel;
+    juce::ComboBox layerBox; ///< aktiver Layer; nur sichtbar, wenn ein Ordner geöffnet ist
+    std::vector<Layer> layers;
     IconButton selectToolButton;
     IconButton drawToolButton;
     IconButton eraseToolButton;
     juce::ComboBox gridBox;   ///< Raster: Einrasten und Quantisieren (alle Notenwerte)
     juce::ComboBox lengthBox; ///< Länge neuer Noten; erster Eintrag "wie Raster"
     IconButton quantiseButton;
-    IconButton functionsButton; ///< MIDI-Funktionen: Länge, Legato, Transponieren, Humanize, Anschlag
-    IconButton duplicateButton; ///< Auswahl direkt dahinter kopieren (Strg+D)
+    IconButton functionsButton;       ///< MIDI-Funktionen: Länge, Legato, Transponieren, Humanize, Anschlag
+    IconButton duplicateButton;       ///< Auswahl direkt dahinter kopieren (Strg+D)
     IconButton quantiseOptionsButton; ///< Stärke, Swing, Groove
     IconButton stepInputButton;       ///< Step-Eingabe ein/aus
     IconButton stepBackButton;        ///< Step-Cursor einen Schritt zurück
     IconButton stepPauseButton;       ///< Step-Cursor weiter ohne Note (Pause)
     services::QuantiseSettings quantiseSettings;
-    juce::String grooveName;          ///< Clip, aus dem der Groove stammt (leer = keiner)
+    juce::String grooveName; ///< Clip, aus dem der Groove stammt (leer = keiner)
     services::StepInputService* stepInput = nullptr;
     services::ExpressionMapService* expressionMaps = nullptr;
     juce::ComboBox expressionMapBox; ///< Expression Map der Spur (Spielweisen)

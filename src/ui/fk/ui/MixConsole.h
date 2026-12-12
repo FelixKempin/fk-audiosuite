@@ -44,6 +44,12 @@ public:
     /// Öffnet (oder hebt) das Fenster eines Inserts; auch der Inspector nutzt das.
     void openInsertEditor (const juce::String& insertId);
 
+    /// Ein Kanalzug wurde angeklickt: Das Projektfenster wählt die Spur im Arrangement aus.
+    std::function<void (services::TrackHandle* track)> onTrackSelected;
+
+    /// Hebt den Kanalzug der im Arrangement ausgewählten Spur hervor und rollt ihn ins Bild.
+    void setSelectedTrack (services::TrackHandle* track);
+
     /// Ein Fenster ließ sich nicht öffnen (zum Beispiel gebackener Insert); Text für den Benutzer.
     std::function<void (const juce::String& message)> onError;
 
@@ -70,6 +76,7 @@ private:
     juce::Viewport viewport;
     juce::Component stripsContainer;
     std::vector<std::unique_ptr<ChannelStrip>> strips;
+    services::TrackHandle* selectedTrack = nullptr; ///< nur zum Vergleichen, wird nie dereferenziert
 
     juce::Label masterLabel;
     juce::Slider masterSlider;

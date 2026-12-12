@@ -319,6 +319,23 @@ The new project has the template's project settings, including its sample rate. 
 
 The notes in [§3](#3-creating-a-project) about dots in names and existing folders apply here too.
 
+### 9.2a Starting points
+
+Above your own templates, the menu of **New** (1) lists four **Starting points** that come with FK Audio Suite. They are not files: the project is built when you create it, with the plugins installed on your computer.
+
+| Starting point | What you get |
+|---|---|
+| **Orchestra (tutti)** | A full symphony orchestra with FK Orchestra, in score order: woodwinds (piccolo to contrabassoon), brass, percussion, harp and celesta, strings. One folder and one bus per section, all buses into an **Orchestra Bus**; pan by seating; expression maps for strings, woodwinds, brass and timpani |
+| **String orchestra** | Violins I and II, violas, cellos and double basses with FK Orchestra on a **Strings Bus** |
+| **Band** | FK Drums, bass, two guitars each recorded twice (left and right) and a solo guitar through FK Rig, lead vocal with two doubles, two backing vocals with doubles; buses for drums, guitars, vocals and backing vocals; FX tracks **Reverb** and **Delay** with sends |
+| **Singer-songwriter** | Lead vocal with two doubles, acoustic guitar with two microphones, piano (FK Grand), FX track **Reverb** |
+
+**To use a starting point,** click it, then choose name and place as for an empty project. The project is saved once right after it is built.
+
+- If a plugin is not installed, its tracks are created without it (instrument tracks get FK Synth) and a message names the missing plugins: *These plugins are not installed, their tracks were created without them: …*
+- Change whatever you like and save the result as your own template ([§9.1](#91-saving-a-template)).
+- `--write-factory-templates <folder>` on the command line writes the four starting points as template files into a folder, for example your templates folder. Existing files are kept.
+
 ### 9.3 Updating a template
 
 To change a template, create a project from it, make your changes and save it as a template again under the same name. The old template is replaced.

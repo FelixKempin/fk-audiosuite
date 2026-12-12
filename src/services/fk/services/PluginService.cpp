@@ -587,6 +587,40 @@ core::Result<void> PluginService::setInsertEnabled (const juce::String& insertId
     return {};
 }
 
+int PluginService::setAllInsertsEnabled (const std::vector<TrackHandle*>& tracks, bool shouldBeEnabled)
+{
+    int numChanged = 0;
+    projectService.beginUndoStep (shouldBeEnabled ? TRANS ("Enable all effects") : TRANS ("Bypass all effects"));
+
+    for (auto* track : tracks)
+    {
+        if (track == nullptr)
+            continue;
+
+        for (auto* plugin : getExternalPlugins (*track))
+        {
+            if (plugin->isSynth() || bakeLock::isPluginLocked (*plugin) || plugin->isEnabled() == shouldBeEnabled)
+                continue;
+
+            plugin->setEnabled (shouldBeEnabled);
+            ++numChanged;
+        }
+    }
+
+    return numChanged;
+}
+
+bool PluginService::hasEnabledInserts (const std::vector<TrackHandle*>& tracks) const
+{
+    for (auto* track : tracks)
+        if (track != nullptr)
+            for (auto* plugin : getExternalPlugins (*track))
+                if (! plugin->isSynth() && plugin->isEnabled())
+                    return true;
+
+    return false;
+}
+
 core::Result<EditorPtr> PluginService::createEditor (const juce::String& insertId)
 {
     auto* plugin = findInsert (insertId);

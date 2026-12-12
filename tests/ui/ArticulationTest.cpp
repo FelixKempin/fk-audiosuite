@@ -72,7 +72,7 @@ TEST_CASE ("B4: Spielweisen kommen als Kanal und Keyswitch beim Instrument an", 
     fk::services::ExpressionMapService maps { env.projectService, env.trackService, env.tempFolder.getChildFile ("Maps") };
     REQUIRE (env.projectService.createProject (env.tempFolder, "Spielweisen").has_value());
 
-    REQUIRE (maps.getMaps().size() == 2);
+    REQUIRE (maps.getMaps().size() == 5);
     auto* strings = *env.trackService.createInstrumentTrack ("Violinen", TestEnvironment::synthId (plugins));
     REQUIRE (maps.setMapForTrack (*strings, fk::services::ExpressionMapService::orchestraStringsId).has_value());
     REQUIRE (maps.getMapForTrack (*strings)->find ("pizz")->output.channel == 13);
@@ -133,7 +133,7 @@ TEST_CASE ("B4: Spielweisen kommen als Kanal und Keyswitch beim Instrument an", 
     const auto own = env.tempFolder.getChildFile ("eigen.json");
     REQUIRE (maps.exportMap (fk::services::ExpressionMapService::keyswitchesId, own).has_value());
     REQUIRE (maps.importMap (own).has_value());
-    REQUIRE (maps.getMaps().size() == 3);
+    REQUIRE (maps.getMaps().size() == 6);
 }
 
 TEST_CASE ("B4: Artikulations-Lane im Key Editor setzt Spielweisen per Klick", "[ui][articulation][b4]")
