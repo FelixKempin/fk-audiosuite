@@ -79,10 +79,11 @@ Ergebnis in `dist\out\`: `FK-Audio-Suite-<Version>-windows-x64-setup.exe` (Insta
 es auf Wunsch zusätzlich nach `C:\Program Files\Common Files\VST3` für andere DAWs. Audio unter
 Windows: WASAPI, DirectSound und ASIO.
 
-**Signieren** (freiwillig) übernimmt `windows/sign.ps1` mit Microsoft Trusted Signing, wenn die
-Variablen `FK_SIGN_ENDPOINT`, `FK_SIGN_ACCOUNT`, `FK_SIGN_PROFILE` und die Anmeldung
-(`AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`) gesetzt sind. Fehlen sie oder schlägt
-das Signieren fehl, wird unsigniert weitergebaut.
+**Signieren** der Windows-Programme übernimmt `sign/fksign.py` (Brücke: `windows/sign.ps1`), für
+alle FK-Produkte gleich: Regeln je Reife in `sign/policy.json`, Anmeldung bei Azure Artifact Signing
+ohne gespeichertes Geheimnis (OIDC), Prüfung jeder Signatur, Bericht `*.signing.json`. Ohne die
+Variable `FK_SIGN_ENDPOINT` bleibt alles unsigniert; mit `FK_SIGN_ENFORCE=1` gibt es ohne gültige
+Signatur kein Windows-Release. Alles Weitere: `sign/README.md`.
 
 ## 5. CI (GitHub Actions)
 
@@ -108,5 +109,6 @@ MSVC-Warnungen sind vorerst keine Fehler. Sobald der Windows-Build sauber ist:
 | `package-linux.sh`, `package-windows.ps1` | AppImage bzw. Installer + Zip, Prüfsummen, Manifest |
 | `linux/fk-audio-suite.desktop` | Starter-Eintrag im AppImage |
 | `windows/fk-audio-suite.iss` | Inno-Setup-Skript für den Installer |
-| `windows/sign.ps1` | Signieren mit Trusted Signing, wenn eingerichtet |
+| `sign/` | Signieren der Windows-Programme für alle FK-Produkte: `fksign.py`, Regeln, Tests (`sign/README.md`) |
+| `windows/sign.ps1` | Brücke der Pack-Skripte zu `sign/fksign.py` |
 | `windows/Release-Windows.cmd` | Doppelklick-Start von `release-windows.ps1` |

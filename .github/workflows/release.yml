@@ -88,6 +88,14 @@ jobs:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.platforms == 'beide' || inputs.platforms == 'windows' }}
     runs-on: windows-2022
     timeout-minutes: 180
+    # Signieren (dist/sign/README.md): Der Job läuft im Environment "signing" (Freigabe durch Felix,
+    # nur Tags fk-audio-suite/* und main). Azure vertraut genau diesem Repo und Environment (OIDC);
+    # gespeichert ist kein Geheimnis. Ohne die Variable FK_SIGN_ENDPOINT bleibt alles unsigniert und
+    # das Environment leer.
+    environment: ${{ vars.FK_SIGN_ENDPOINT != '' && 'signing' || '' }}
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -100,17 +108,47 @@ jobs:
           $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ }
           if (-not $iscc) { choco install innosetup -y --no-progress }
 
-      - name: Bauen, testen, verpacken
+      # Signierwerkzeug von Microsoft (Dlib für SignTool) aus NuGet; nur wenn Signieren eingerichtet ist.
+      - name: Signierwerkzeug
+        if: ${{ vars.FK_SIGN_ENDPOINT != '' }}
+        shell: pwsh
+        env:
+          DLIB_VERSION: ${{ vars.FK_SIGN_DLIB_VERSION }}
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP 'fk-sign-dlib'
+          $nugetArgs = @('install', 'Microsoft.ArtifactSigning.Client', '-OutputDirectory', $target, '-NonInteractive', '-Source', 'https://api.nuget.org/v3/index.json')
+          if ($env:DLIB_VERSION) { $nugetArgs += @('-Version', $env:DLIB_VERSION) }
+          nuget @nugetArgs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $dll = Get-ChildItem $target -Recurse -Filter Azure.CodeSigning.Dlib.dll | Where-Object { $_.FullName -match '\\x64\\' } | Select-Object -First 1
+          if (-not $dll) { Write-Host '::error::Azure.CodeSigning.Dlib.dll (x64) nicht im Paket gefunden'; exit 1 }
+          Add-Content $env:GITHUB_ENV "FK_SIGN_DLIB=$($dll.FullName)"
+
+      # fksign.py meldet sich erst unmittelbar vor dem Signieren mit einem frischen OIDC-Token an (eine
+      # Anmeldung am Anfang wäre nach dem Bauen abgelaufen); dafür braucht der Schritt diese Adresse.
+      - name: OIDC für das Signieren freigeben
+        if: ${{ vars.FK_SIGN_ENDPOINT != '' }}
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        with:
+          script: |
+            core.exportVariable('ACTIONS_ID_TOKEN_REQUEST_URL', process.env.ACTIONS_ID_TOKEN_REQUEST_URL || '')
+            core.exportVariable('ACTIONS_ID_TOKEN_REQUEST_TOKEN', process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN || '')
+            core.setSecret(process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN || 'leer')
+
+      - name: Bauen, testen, signieren, verpacken
         shell: pwsh
         working-directory: FKAudioSuite
         env:
-          # Signieren nur, wenn eingerichtet (dist/windows/sign.ps1 im DAW-Repo); sonst unsigniert.
+          # Signieren nur, wenn eingerichtet (dist/sign); sonst unsigniert. Variablen, keine Secrets.
+          FK_RELEASE_CHANNEL: ${{ vars.FK_RELEASE_CHANNEL || 'beta' }}
+          FK_SIGN_PROVIDER: ${{ vars.FK_SIGN_ENDPOINT != '' && 'azure-artifact-signing' || '' }}
           FK_SIGN_ENDPOINT: ${{ vars.FK_SIGN_ENDPOINT }}
           FK_SIGN_ACCOUNT: ${{ vars.FK_SIGN_ACCOUNT }}
           FK_SIGN_PROFILE: ${{ vars.FK_SIGN_PROFILE }}
-          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          FK_SIGN_PUBLISHER: ${{ vars.FK_SIGN_PUBLISHER }}
+          FK_SIGN_ENFORCE: ${{ vars.FK_SIGN_ENFORCE }}
+          AZURE_TENANT_ID: ${{ vars.FK_SIGN_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ vars.FK_SIGN_CLIENT_ID }}
         run: |
           & dist\release-windows.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

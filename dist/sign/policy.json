@@ -1,0 +1,16 @@
+{
+  "comment": "Signing rules for Windows builds of every FK product. tracks: off | optional | required per release track. products.<key>: enabled false switches a product off, tracks overrides single tracks. enforce: false = rollout (a failure is reported, the build goes on unsigned); true = no valid signature, no release. FK_SIGN_ENFORCE and FK_SIGN_MODE in the environment override this file for one run.",
+  "version": 1,
+  "enforce": false,
+  "default": "required",
+  "tracks": {
+    "dev": "off",
+    "internal": "optional",
+    "alpha": "required",
+    "beta": "required",
+    "early-access": "required",
+    "stable": "required",
+    "hotfix": "required"
+  },
+  "products": {}
+}

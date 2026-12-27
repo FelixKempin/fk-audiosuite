@@ -26,6 +26,12 @@ ArchitecturesInstallIn64BitMode=x64compatible
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+; Signieren (dist\sign): ISCC bekommt /Sfksign=... und /DFkSign=1, dann signiert Inno Setup den
+; Deinstaller und den Installer selbst.
+#ifdef FkSign
+SignTool=fksign $f
+SignedUninstaller=yes
+#endif
 
 [Languages]
 Name: "german"; MessagesFile: "compiler:Languages\German.isl"

@@ -37,8 +37,9 @@ if (Test-Path $plugins) {
     Write-Host 'Hinweis: keine Plugins in dist\out\plugins (fetch-plugins.ps1), Paket ohne Lite-Plugins.'
 }
 
-# Programm und Plugins signieren, wenn Trusted Signing eingerichtet ist (windows\sign.ps1).
-$null = Invoke-FkSign @($stage)
+# Programm und Plugins signieren und prüfen (windows\sign.ps1 -> sign\fksign.py, Regeln in
+# sign\policy.json). Ist Signieren für diese Reife Pflicht und eingeschaltet, bricht ein Fehler hier ab.
+$null = Invoke-FkSign @($stage) -Product 'fk-audio-suite'
 
 # Zip: oberster Ordner "FK Audio Suite\".
 $zip = Join-Path $FkOut "$FkArtifactBase.zip"
@@ -52,14 +53,21 @@ $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\I
 if ($iscc) {
     Write-Host '==> Installer bauen (Inno Setup)'
     $bundled = if (Test-Path (Join-Path $stage 'VST3')) { 'True' } else { 'False' }
+    # Mit eingerichtetem Signieren signiert Inno Setup auch den Deinstaller (Schalter FkSign).
+    $signArgs = @(Get-FkSignInnoArgs -Product 'fk-audio-suite')
     & $iscc "/DAppVersion=$FkVersion" "/DSourceDir=$stage" "/DOutputDir=$FkOut" "/DOutputBase=$FkArtifactBase-setup" "/DBundledPlugins=$bundled" `
-        (Join-Path $PSScriptRoot 'windows\fk-audio-suite.iss')
+        @signArgs (Join-Path $PSScriptRoot 'windows\fk-audio-suite.iss')
     if ($LASTEXITCODE -ne 0) { throw 'Inno Setup fehlgeschlagen' }
     $primary = Join-Path $FkOut "$FkArtifactBase-setup.exe"
-    $null = Invoke-FkSign @($primary)
+    $null = Invoke-FkSign @($primary) -Product 'fk-audio-suite'
 } else {
     Write-Host 'Hinweis: Inno Setup nicht gefunden, nur das Zip wurde gebaut.'
 }
+
+# Schlussprüfung der fertigen Pakete (auch der Programme im Zip) und Bericht *.signing.json; erst
+# danach die Prüfsummen. Bricht ab, wenn Signieren Pflicht ist und etwas fehlt.
+$signReport = Complete-FkSign -Product 'fk-audio-suite' -Version $FkVersion -Out $FkOut `
+    -Files (@($zip, $primary) | Select-Object -Unique)
 
 foreach ($file in @($zip, $primary) | Select-Object -Unique) {
     $hash = (Get-FileHash -Algorithm SHA256 $file).Hash.ToLower()
@@ -86,10 +94,11 @@ if ($FkChannel -in @('alpha', 'beta', 'stable') -and $py) {
     foreach ($item in @(@($primary, 'installer'), @($zip, 'portable'))) {
         $file, $package = $item
         if (-not (Test-Path $file)) { continue }
-        $signed = if ((Get-AuthenticodeSignature $(if ($package -eq 'portable') { Join-Path $stage 'FK Audio Suite.exe' } else { $file })).Status -eq 'Valid') { 'signed' } else { 'none' }
+        $signed = Get-FkSignState $signReport (Split-Path -Leaf $file)
+        $signArgs = if ($signed -eq 'signed') { @('--signature-method', [string]$signReport.provider) } else { @() }
         & $py (Join-Path $PSScriptRoot 'write-manifest.py') --out $FkOut --file (Split-Path -Leaf $file) `
             --product fk-audio-suite --family fk-audio --version $FkVersion --track $FkChannel `
-            --os windows --arch x86_64 --package $package --signature $signed --os-min 10
+            --os windows --arch x86_64 --package $package --signature $signed @signArgs --os-min 10
         if ($LASTEXITCODE -ne 0) { throw 'Manifest v1 fehlgeschlagen' }
     }
 } elseif ($FkChannel -in @('alpha', 'beta', 'stable')) {
