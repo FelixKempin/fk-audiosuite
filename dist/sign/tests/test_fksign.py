@@ -32,6 +32,7 @@ POLICY = {
     "products": {"fk-off": {"enabled": False}, "fk-loose": {"tracks": {"beta": "optional"}}},
 }  # fmt: skip
 ENV = {"FK_SIGN_PUBLISHER": "FK Test"}
+UMLAUT = "FK-TEST UG (haftungsbeschränkt)"  # the real publisher's name has an umlaut, too
 
 
 def make_pe(path: Path, payload: bytes = b"") -> Path:
@@ -292,6 +293,15 @@ class Signing(Case):
                 fksign.Lock(folder, wait=0).__enter__()
         fksign.Lock(folder, wait=0).__enter__()  # free again after the first run
 
+    def test_publisher_with_umlaut(self):
+        self.assertEqual(fksign.unescape("CN=FK-TEST UG (haftungsbeschr\\xC3\\xA4nkt), O=x"),
+                         f"CN={UMLAUT}, O=x")  # fmt: skip
+        self.assertTrue(fksign.same_name("FK-Test UG (haftungsbeschra\u0308nkt)", UMLAUT))
+        self.assertFalse(fksign.same_name("FK-TEST UG", UMLAUT))
+        result = {"state": "valid", "subject": f'CN="{UMLAUT}", O="{UMLAUT}", C=DE'}
+        self.assertTrue(fksign.is_ours(result, UMLAUT))
+        self.assertEqual(fksign.common_name("/C=DE/O=x/CN=" + UMLAUT), UMLAUT)
+
     def test_no_secret_in_output(self):
         os.environ["AZURE_CLIENT_SECRET"] = "s3cr3t-value"
         self.addCleanup(os.environ.pop, "AZURE_CLIENT_SECRET")
@@ -400,12 +410,12 @@ class RealSignature(Case):
     def setUp(self):
         super().setUp()
         key, cert, self.p12 = self.tmp / "k.pem", self.tmp / "c.pem", self.tmp / "c.p12"
-        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", str(key),
-                        "-out", str(cert), "-days", "2", "-subj", "/CN=FK Test/O=FK Test",
+        subprocess.run(["openssl", "req", "-x509", "-utf8", "-newkey", "rsa:2048", "-nodes", "-keyout", str(key),
+                        "-out", str(cert), "-days", "2", "-subj", f"/CN={UMLAUT}/O={UMLAUT}",
                         "-addext", "extendedKeyUsage=codeSigning"], check=True, capture_output=True)  # fmt: skip
         subprocess.run(["openssl", "pkcs12", "-export", "-inkey", str(key), "-in", str(cert),
                         "-out", str(self.p12), "-passout", "pass:test"], check=True, capture_output=True)  # fmt: skip
-        self.env = {**ENV, "FK_SIGN_PROVIDER": "pkcs12", "FK_SIGN_PKCS12": str(self.p12),
+        self.env = {"FK_SIGN_PUBLISHER": UMLAUT, "FK_SIGN_PROVIDER": "pkcs12", "FK_SIGN_PKCS12": str(self.p12),
                     "FK_SIGN_PKCS12_PASSWORD": "test", "FK_SIGN_CAFILE": str(cert),
                     "FK_SIGN_OSSLSIGNCODE": OSSL, "FK_SIGN_TIMESTAMP_URL": "",
                     "FK_SIGN_REQUIRE_TIMESTAMP": "0"}  # fmt: skip
@@ -423,7 +433,7 @@ class RealSignature(Case):
         exe = stage / "FK Rig.exe"
         self.assertTrue(fksign.has_signature(exe))
         result = fksign.verify_file(exe, self.env)
-        self.assertEqual((result["state"], fksign.common_name(result["subject"])), ("valid", "FK Test"))
+        self.assertEqual((result["state"], fksign.common_name(result["subject"])), ("valid", UMLAUT))
         # Repeat: nothing is signed again.
         _, again = self.run_sign([stage])
         self.assertEqual({r["action"] for r in again}, {"already-signed"})

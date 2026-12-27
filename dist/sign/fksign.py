@@ -192,7 +192,7 @@ def decide(policy: dict, product: str, track: str, env=os.environ) -> tuple[str,
 def run(command: list[str], *, timeout: int = 600, env: dict | None = None) -> tuple[int, str]:
     try:
         done = subprocess.run(  # noqa: S603 - fixed tools, arguments as a list
-            command, capture_output=True, text=True, timeout=timeout, env=env, errors="replace"
+            command, capture_output=True, timeout=timeout, env=env, encoding="utf-8", errors="replace"
         )
     except FileNotFoundError as exc:
         raise SignError(f"Werkzeug fehlt: {command[0]}") from exc
@@ -454,13 +454,35 @@ _PS_VERIFY = (
     "[pscustomobject]@{ status = [string]$s.Status; message = $s.StatusMessage; "
     "subject = $s.SignerCertificate.Subject; issuer = $s.SignerCertificate.Issuer; "
     "thumbprint = $s.SignerCertificate.Thumbprint; "
-    "tsa = $s.TimeStamperCertificate.Subject } | ConvertTo-Json -Compress"
+    "tsa = $s.TimeStamperCertificate.Subject } | ConvertTo-Json -Compress | "
+    # Base64: the publisher's name has an umlaut, and the console's code page must not touch it.
+    "ForEach-Object { 'FKSIGN:' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($_)) }"
 )
 
 
 def common_name(subject: str) -> str:
     match = re.search(r"(?:^|[,/]\s*)CN\s*=\s*(\"[^\"]+\"|[^,/]+)", subject or "")
     return match.group(1).strip().strip('"') if match else ""
+
+
+def unescape(text: str) -> str:
+    """osslsigncode prints non-ASCII bytes of a name as \\xC3\\xA4: back to text (UTF-8)."""
+
+    def decode(match):
+        raw = bytes(int(pair, 16) for pair in re.findall(r"\\x([0-9A-Fa-f]{2})", match.group(0)))
+        return raw.decode("utf-8", errors="replace")
+
+    return re.sub(r"(?:\\x[0-9A-Fa-f]{2})+", decode, text)
+
+
+def same_name(a: str, b: str) -> bool:
+    """Names compared as a person reads them: composed or decomposed umlauts, any case."""
+    import unicodedata
+
+    def norm(value):
+        return " ".join(unicodedata.normalize("NFC", value).casefold().split())
+
+    return norm(a) == norm(b)
 
 
 def verify_file(path: Path, env=os.environ) -> dict:
@@ -473,8 +495,11 @@ def verify_file(path: Path, env=os.environ) -> dict:
         shell = shutil.which("pwsh") or shutil.which("powershell") or "powershell"
         code, output = run([shell, "-NoProfile", "-NonInteractive", "-Command", _PS_VERIFY, str(path)], timeout=120)
         try:
-            data = json.loads(output[output.index("{") : output.rindex("}") + 1])
-        except ValueError as exc:
+            import base64
+
+            packed = re.search(r"FKSIGN:([A-Za-z0-9+/=]+)", output)
+            data = json.loads(base64.b64decode(packed.group(1)).decode("utf-8"))
+        except (ValueError, AttributeError) as exc:
             raise SignError(f"Prüfung von {path.name} gab keine Antwort: {output[-200:]}") from exc
         status = data.get("status", "")
         state = "valid" if status == "Valid" else "unsigned" if status == "NotSigned" else "invalid"
@@ -495,6 +520,7 @@ def verify_file(path: Path, env=os.environ) -> dict:
     if env.get("FK_SIGN_CAFILE"):  # a test certificate's own root
         command += ["-CAfile", env["FK_SIGN_CAFILE"], "-TSA-CAfile", env["FK_SIGN_CAFILE"]]
     code, output = run(command, timeout=120)
+    output = unescape(output)
     if "No signature found" in output or "does not have any embedded signature" in output:
         state = "unsigned"
     else:
@@ -517,7 +543,7 @@ def is_ours(result: dict, publisher: str) -> bool:
     """A valid signature of our publisher (any valid one if no name is set)."""
     if result["state"] != "valid":
         return False
-    return not publisher or common_name(result["subject"]).casefold() == publisher.casefold()
+    return not publisher or same_name(common_name(result["subject"]), publisher)
 
 
 # --- sign ------------------------------------------------------------------
@@ -727,7 +753,7 @@ def final_report(files, *, product, track, version, out, policy=None, env=os.env
         "files": [{k: v for k, v in r.items() if k != "path"} for r in records],
         "signatures_used": sum(1 for r in records if r["action"] == "signed"),
         "errors": [f"{r['file']}: {r['error']}" for r in failed]
-        + [f"{p['filename']}: unsigniert: {', '.join(p['unsigned'][:5])}" for p in relevant if p["unsigned"]]
+        + [f"{p['filename']}: ohne gültige Signatur: {', '.join(p['unsigned'][:5])}" for p in relevant if p["unsigned"]]
         + [f"{p['filename']}: nicht von {publisher or 'uns'} signiert" for p in relevant
            if p["state"] != "signed" and not p["unsigned"] and mode != "off"],
     }  # fmt: skip
