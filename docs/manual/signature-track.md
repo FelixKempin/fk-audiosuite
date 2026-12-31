@@ -198,7 +198,7 @@ The keys work after a click into the tempo row (it then has the keyboard focus):
 
 The tempo row is 18 pixels high at first. To draw tempo changes more precisely, make it taller:
 
-1. Point at the bottom edge of the signature track, below the row names on the left. The pointer becomes an up-down arrow and a blue line appears (tooltip: *Drag: make the tempo lane taller or lower, double-click: default height*).
+1. Point at the bottom edge of the **Tempo** row, below its name on the left. The pointer becomes an up-down arrow and a blue line appears (tooltip: *Drag: make the tempo lane taller or lower, double-click: default height*).
 2. Drag down to make the tempo row taller, up to make it lower.
 
 - The tempo row can be between **18** and **240** pixels high. The **Time signature** and **Key** rows keep their 18 pixels.
@@ -366,7 +366,7 @@ If an action in the signature track is not possible, the project window shows a 
 | Move a tempo point | Drag it sideways (not the first point) |
 | Jump ↔ ramp | Double-click the tempo point, or right-click › **Ramp to the next point** |
 | Remove a tempo point | Select it and press **Delete**, or right-click › **Remove tempo point** (not the first point) |
-| Taller tempo row | Drag the bottom edge of the signature track below the row names (18–240 pixels); double-click resets |
+| Taller tempo row | Drag the bottom edge of the Tempo row below its name (18–240 pixels); double-click resets |
 | Project tempo, exact value | Double-click the tempo in the transport bar and type it |
 | Tempo range | 20–300 BPM |
 | Insert or change a time signature | Click in the **Time signature** row, choose from the menu |

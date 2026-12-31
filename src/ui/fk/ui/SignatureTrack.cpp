@@ -166,14 +166,16 @@ void SignatureTrack::setTempoLaneHeight (int height)
     if (onHeightChanged)
         onHeightChanged();
 
+    resized(); // Griff an die neue Unterkante der Tempolage
     repaint();
 }
 
 void SignatureTrack::resized()
 {
-    // Griff an der Unterkante, nur unter den Lagennamen: Rechts davon gehört die Kante der Tonartlage.
+    // Griff an der Unterkante der Tempolage, nur unter ihrem Namen: Dort sucht man ihn, und rechts davon
+    // gehört die Fläche den Tempopunkten.
     heightHandle.setBounds (
-        0, getHeight() - TrackHeightHandle::thickness, theme::trackHeaderWidth, TrackHeightHandle::thickness);
+        0, tempoLaneHeight - TrackHeightHandle::thickness, theme::trackHeaderWidth, TrackHeightHandle::thickness);
 }
 
 void SignatureTrack::refresh()
@@ -185,6 +187,8 @@ void SignatureTrack::refresh()
 
         if (onHeightChanged)
             onHeightChanged();
+
+        resized();
     }
 
     tempoPoints = signature.getTempoPoints();

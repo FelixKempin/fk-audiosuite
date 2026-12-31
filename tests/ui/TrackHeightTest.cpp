@@ -179,7 +179,7 @@ TEST_CASE ("ArrangeView: Tempolage der Signaturspur an der Unterkante höher zie
     REQUIRE (f.signature.getTempoLaneHeight() == fk::ui::SignatureTrack::laneHeight + 60);
     REQUIRE (signatureTrack->getHeight() == fk::ui::SignatureTrack::totalHeight + 60);
     REQUIRE (lane0.getScreenY() == laneScreenY + 60);
-    REQUIRE (handle.getBottom() == signatureTrack->getHeight());
+    REQUIRE (handle.getBottom() == f.signature.getTempoLaneHeight()); // Griff wandert mit der Tempolage
 
     // Grenzen: nie niedriger als eine Lage, nie höher als das Maximum.
     dragHandle (handle, -1000);

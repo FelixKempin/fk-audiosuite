@@ -21,7 +21,7 @@ namespace fk::ui
 /// senkrecht BPM) und per Doppelklick zwischen Sprung und Rampe umschalten; der ausgewählte Punkt
 /// wird mit Entf entfernt, sein Tempo mit Enter (Zahlenfeld) oder den Pfeiltasten geändert, und
 /// der Rechtsklick öffnet dasselbe als Menü. Links stehen die Lagennamen in Spurkopf-Breite.
-/// Die Tempolage lässt sich an der Unterkante der Signaturspur (unter den Lagennamen) höher ziehen,
+/// Die Tempolage lässt sich an ihrer Unterkante (unter dem Namen „Tempo“) höher ziehen,
 /// damit Tempoverläufe genauer zu zeichnen sind; die Höhe liegt im Projekt.
 class SignatureTrack final : public juce::Component,
                              public juce::SettableTooltipClient,

@@ -473,7 +473,7 @@ Automatisch geprüft: Duplizieren im Key Editor (Taste, Button, Raster, Undo, Sp
 - [ ] Doppelklick auf die Kante: Spur hat wieder die Höhe der anderen.
 - [ ] Spur mit aufgeklappter Automation und mit Take-Lanes: Der Griff sitzt an der Unterkante der Spur selbst; Automationslagen bleiben 60 Pixel hoch.
 - [ ] In der Zeitachse (rechts vom Spurkopf) greift die Kante nicht: Clips lassen sich dort wie bisher am unteren Rand anfassen.
-- [ ] Unterkante der Signaturspur unter den Lagennamen nach unten ziehen: Die Tempolage wird höher, Tempopunkte lassen sich feiner ziehen, die BPM-Werte stehen neben den Punkten; Marker- und Spurzeilen rücken nach unten. Doppelklick: wieder 18 Pixel.
+- [ ] Unterkante der Tempolage unter dem Namen „Tempo“ nach unten ziehen: Die Tempolage wird höher, Tempopunkte lassen sich feiner ziehen, die BPM-Werte stehen neben den Punkten; Marker- und Spurzeilen rücken nach unten. Doppelklick: wieder 18 Pixel.
 - [ ] Höhen einstellen, speichern, Programm neu starten, Projekt öffnen: alle Höhen wie vorher. Ohne Speichern schließen: keine Frage wegen der Höhen allein (Ansicht), Höhen sind dann nicht gemerkt.
 
 ### Höhe aller Spuren
